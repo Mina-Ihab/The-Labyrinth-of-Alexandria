@@ -1,7 +1,15 @@
 package com.alexu.cse223.labyrinth.domain.engine;
 
 import com.alexu.cse223.labyrinth.domain.events.GameEvent;
-import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
+import com.alexu.cse223.labyrinth.domain.model.enums.Direction;
+import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.GameFinishedException;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.IllegalMoveException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,10 +33,10 @@ public class TurnEngine {
         }
 
         Position current = hero.getPosition();
-        Position next = new Position(current.getX() + direction.dx(),
-                                     current.getY() + direction.dy());
+        Position next = new Position(current.x() + direction.dx(),
+                                     current.y() + direction.dy());
 
-        if (!maze.isInside(next)) {
+        if (!maze.isWithinBounds(next)) {
             throw new IllegalMoveException("Cannot move outside the grid");
         }
         if (maze.cellAt(next) == CellType.WALL) {
