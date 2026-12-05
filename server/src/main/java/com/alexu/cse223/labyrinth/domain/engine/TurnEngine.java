@@ -1,6 +1,5 @@
 package com.alexu.cse223.labyrinth.domain.engine;
 
-import com.alexu.cse223.labyrinth.domain.events.GameEvent;
 import com.alexu.cse223.labyrinth.domain.model.GameState;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
@@ -11,41 +10,90 @@ import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.GameFinishedException;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.IllegalMoveException;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class TurnEngine {
+
     private final GameState state;
     private final Maze maze;
     private final Hero hero;
 
+    // TODO: RandomSource, enemies, gem spawner, event publisher
     public TurnEngine(GameState state, Maze maze, Hero hero) {
         this.state = state;
         this.maze = maze;
         this.hero = hero;
     }
 
-    public TurnResult move(Direction direction) {
-        List<GameEvent> events = new ArrayList<>();
-
-        if (state.getStatus() != GameStatus.PLAYING) {
-            throw new GameFinishedException("The game is already finished");
+    /**
+     * Plays one turn. The hero moves one cell, the effect of the new cell is
+     * applied, and the turn counter goes up by one.
+     *
+     * @param dir the direction the hero wants to move in
+     * @throws GameFinishedException if the game is already WON or LOST
+     * @throws IllegalMoveException  if the target cell is a wall or off the grid;
+     *                               the turn is not consumed in this case
+     */
+    public void move(Direction dir) {
+        if (state.isFinished()) {
+            throw new GameFinishedException();
         }
 
-        Position current = hero.getPosition();
-        Position next = new Position(current.x() + direction.dx(),
-                                     current.y() + direction.dy());
+        Position target = hero.getPosition().step(dir);
 
-        if (!maze.isWithinBounds(next)) {
-            throw new IllegalMoveException("Cannot move outside the grid");
-        }
-        if (maze.cellAt(next) == CellType.WALL) {
-            throw new IllegalMoveException("Cannot move into a wall");
+        // inBounds has to come first, otherwise getCell can run off the array
+        if (!maze.inBounds(target) || maze.getCell(target) == CellType.WALL) {
+            throw new IllegalMoveException(dir);
         }
 
-        hero.setPosition(next);
-        state.setTurn(state.getTurn() + 1);
+        // the turn only counts once we know the move is legal
+        state.nextTurn();
+        hero.moveTo(target);
+        applyCellEffect(target);
 
-        return new TurnResult(state, events);
+        // no need to move enemies if the hero just won or lost
+        if (!state.isFinished()) {
+            // TODO: moveEnemies();
+            // TODO: checkCollisions();
+            // TODO: maybeSpawnGem();
+        }
+
+        // TODO: publish events
+    }
+
+    private void applyCellEffect(Position pos) {
+        switch (maze.getCell(pos)) {
+            case WELL:
+                loseLifeAndReset();
+                break;
+            case LOOPHOLE:
+                teleport(pos);
+                break;
+            case EXIT:
+                state.setStatus(GameStatus.WON);
+                break;
+            default:
+                // FLOOR / ENTRANCE: nothing happens
+                break;
+        }
+        // TODO: gem pickup
+    }
+
+    // The hero lands on the partner loophole and we stop there. We never call
+    // applyCellEffect on the partner, so it can't send him straight back.
+    // On his next move he leaves the cell, and if he steps on a loophole again
+    // it works normally.
+    private void teleport(Position from) {
+        Position partner = maze.getPartner(from);
+        hero.moveTo(partner);
+        // TODO: publish TeleportedThroughLoophole
+    }
+
+    // Shared by wells now, and by enemy contact later (same rule).
+    private void loseLifeAndReset() {
+        hero.loseLife();
+        hero.moveTo(maze.getEntrance());
+        if (hero.getLives() <= 0) {
+            state.setStatus(GameStatus.LOST);
+        }
+        // TODO: publish LifeLost
     }
 }

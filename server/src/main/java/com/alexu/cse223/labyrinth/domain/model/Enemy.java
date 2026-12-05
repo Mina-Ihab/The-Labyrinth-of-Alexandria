@@ -1,7 +1,10 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
+
 /**
- * Represents the enemy class, that holds the enemy's position.
+ * Represents a patrolling guardian (enemy) in the labyrinth, holding its current grid position
+ * and enforcing which cell types an enemy is allowed to enter.
  */
 public class Enemy {
     private Position position;
@@ -36,5 +39,19 @@ public class Enemy {
         }
 
         this.position = position;
+    }
+
+    /**
+     * Checks whether an enemy is legally allowed to enter a cell of the given type.
+     * Per Section 2.3 of the specification, enemies never enter WALL, WELL, or LOOPHOLE cells.
+     *
+     * @param cellType the type of the candidate target cell (may be null if out of bounds).
+     * @return {@code true} if the cell is FLOOR, ENTRANCE, or EXIT; {@code false} otherwise.
+     */
+    public static boolean canEnter(CellType cellType) {
+        // Reject null (out-of-bounds) and forbidden terrain types (WALL, WELL, LOOPHOLE).
+        return cellType == CellType.FLOOR
+                || cellType == CellType.ENTRANCE
+                || cellType == CellType.EXIT;
     }
 }
