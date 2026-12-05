@@ -1,6 +1,5 @@
-package com.alexu.cse223.labyrinth;
+package com.alexu.cse223.labyrinth.domain.engine;
 
-import com.alexu.cse223.labyrinth.domain.engine.TurnEngine;
 import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
 import com.alexu.cse223.labyrinth.domain.model.enums.Direction;
