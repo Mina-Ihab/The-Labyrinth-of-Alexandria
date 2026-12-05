@@ -1,8 +1,7 @@
-package com.alexu.cse223.labyrinth.domain.engine;
+package com.alexu.cse223.labyrinth.domain.model.input;
 
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
-import com.alexu.cse223.labyrinth.domain.model.TextMazeLoader;
 import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

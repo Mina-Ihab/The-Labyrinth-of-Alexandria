@@ -37,21 +37,22 @@ Domain Layer (com.alexu.cse223.labyrinth.domain)
 
 ---
 
-## 3. Quick Start (At Most 3 Commands)
-
-> **Note:** Client and full REST endpoints are scheduled for Weeks 2–3. The commands below will be finalized once the Angular client is scaffolded.
+## 3. Quick Start
 
 1. **Run the Spring Boot server (Java 25 required):**
    ```bash
    cd server && ./mvnw spring-boot:run
    ```
-2. **Run the Angular client (Week 3):**
+2. **Install dependencies and run the Angular client** (requires Node.js and npm):
    ```bash
-   cd client && npm install && npm start
+   cd client
+   npm install
+   npm start
    ```
+   Open `http://localhost:4200/` in your browser. Keep the client and server running in separate terminals; stop either with `Ctrl+C`.
 3. **Run the server test suite & coverage report:**
    ```bash
-   cd server && ./mvnw test
+   cd server && ./mvnw clean verify
    ```
 
 ---

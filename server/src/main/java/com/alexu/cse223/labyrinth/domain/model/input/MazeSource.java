@@ -1,4 +1,4 @@
-package com.alexu.cse223.labyrinth.domain.model.interfaces;
+package com.alexu.cse223.labyrinth.domain.model.input;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 
 import java.io.IOException;
