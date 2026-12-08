@@ -1,8 +1,8 @@
 <h1>The Labyrinth of Alexandria</h1>
 
-<button (click)="startGame()">Start Game</button>
-
-@if (game) {
+@if (!game) {
+  <app-start-game-form (gameStarted)="game = $event" />
+} @else {
   <app-maze-board
     [mazeId]="game.mazeId"
     [gameId]="game.gameId"

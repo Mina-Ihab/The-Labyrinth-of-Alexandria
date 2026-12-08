@@ -10,6 +10,7 @@ import { MazeDto } from '../models/maze-dto.model';
 import { GameStatus } from '../models/game-status.model';
 import { GameSummaryDto } from '../models/game-summary-dto.model';
 import { MoveRequest } from '../models/move-request.model';
+import { StartGameRequest } from '../models/start-game-request.model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,14 +24,13 @@ export class GameApiService {
    * @param mazeId the selected maze id.
    * @param level the level of the game (easy, medium, or hard).
    */
-  createGame(playerName: string, mazeId: string, level: Level) {
-    const body = {
-      playerName: playerName,
-      mazeId: mazeId,
-      level: level,
-    };
-    return this.http.post<GameStateDto>('/api/games', body);
-  }
+    createGame(playerName: string, mazeId: string, level: Level, seed?: number) {
+      const body: StartGameRequest = { playerName, mazeId, level };
+      if (seed !== undefined) {
+        body.seed = seed;
+      }
+      return this.http.post<GameStateDto>('/api/games', body);
+    }
 
   /**
    * Get a specific game from the api directory.

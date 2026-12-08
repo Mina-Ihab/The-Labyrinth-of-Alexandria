@@ -1,0 +1,39 @@
+<form class="start-form" (ngSubmit)="start()">
+  <h2>New Game</h2>
+
+  <label>
+    Player name
+    <input name="playerName" type="text" maxlength="20" [(ngModel)]="playerName" />
+  </label>
+
+  <label>
+    Maze
+    <select name="maze" [(ngModel)]="mazeId">
+      @for (m of mazes(); track m.id) {
+        <option [value]="m.id">{{ m.id }} ({{ m.width }}×{{ m.height }})</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Level
+    <select name="level" [(ngModel)]="level">
+      @for (l of levels(); track l) {
+        <option [value]="l">{{ l }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Seed (optional)
+    <input name="seed" type="number" placeholder="random" [(ngModel)]="seed" />
+  </label>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  <button type="submit" [disabled]="!canStart()">
+    {{ loading() ? 'Starting...' : 'Start Game' }}
+  </button>
+</form>
