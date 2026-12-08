@@ -1,0 +1,29 @@
+@if (maze) {
+  <div class="maze-container">
+    <div class="maze-header">
+      <h2>The Labyrinth of Alexandria</h2>
+      <p>Explore the maze and find the exit.</p>
+    </div>
+
+    <div
+      class="maze-grid"
+      [style.grid-template-columns]="'repeat(' + maze.width + ', 1fr)'"
+    >
+      @for (row of maze.cells; track $index; let y = $index) {
+        @for (cell of row; track $index) {
+          <div class="maze-cell" [class]="cell.toLowerCase()">
+            @if (isHero($index, y)) {
+              <span class="hero">H</span>
+            } @else if (isEnemy($index, y)) {
+              <span class="enemy">E</span>
+            } @else if (isGem($index, y)) {
+              <span class="gem">G</span>
+            } @else {
+              {{ cell }}
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+}

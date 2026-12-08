@@ -1,4 +1,4 @@
-import { GameStatus } from './game-state.model';
+import { GameStatus } from './game-status.model';
 import { Position } from './position.model';
 import { LifeLossCause } from './life-loss-cause.model';
 
