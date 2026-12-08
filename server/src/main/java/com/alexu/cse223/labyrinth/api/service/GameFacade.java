@@ -1,0 +1,253 @@
+package com.alexu.cse223.labyrinth.api.service;
+
+import org.springframework.stereotype.Service;
+
+import com.alexu.cse223.labyrinth.api.dto.HudDTO;
+import com.alexu.cse223.labyrinth.api.dto.GameSummaryDTO;
+import com.alexu.cse223.labyrinth.api.dto.GameStateDTO;
+import com.alexu.cse223.labyrinth.api.dto.MazeDTO;
+import com.alexu.cse223.labyrinth.api.dto.MazeInfoDTO;
+import com.alexu.cse223.labyrinth.api.dto.MoveRequest;
+import com.alexu.cse223.labyrinth.api.dto.MoveResponseDTO;
+import com.alexu.cse223.labyrinth.api.dto.StartGameRequest;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
+import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
+import com.alexu.cse223.labyrinth.domain.model.enums.Level;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
+import com.alexu.cse223.labyrinth.todo.GameRegistry;
+import com.alexu.cse223.labyrinth.todo.GameSession;
+import com.alexu.cse223.labyrinth.todo.GameSessionBuilder;
+import com.alexu.cse223.labyrinth.todo.HudDtoAdapter;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Service 
+public class GameFacade {
+    private final GameRegistry registry;
+    private final HudDtoAdapter hudDtoAdapter = new HudDtoAdapter();
+    
+    /**
+     * Receives the registry as explicit dependencies.
+     * Session assembly itself is delegated to GameSessionBuilder.
+     */
+    public GameFacade(GameRegistry registry) {
+        this.registry = registry;
+    }
+
+    /**
+     * Builds the maze catalog without sending every cell grid. The client can
+     * request a maze's full layout separately when needed.
+     *
+     * @return one summary per registered maze, or an empty list when none exist
+     */
+    public List<MazeInfoDTO> listMazes() {
+        List<MazeInfoDTO> result = new ArrayList<>();
+
+        for (String id : registry.listMazeIds()) {
+            Maze maze = registry.getMaze(id);
+            result.add(toMazeInfoDTO(id, maze));
+        }
+        return result;
+    }
+
+    /**
+     * Creates the detailed response for a maze. The registry ID is supplied
+     * separately because a Maze stores its layout, not its catalog ID.
+     *
+     * @param mazeId ID of the maze to retrieve
+     * @return the maze dimensions and cells in row/column order
+     */
+    public MazeDTO getMaze(String mazeId) {
+        Maze maze = registry.getMaze(mazeId);
+        return toMazeDTO(mazeId, maze);
+    }
+
+    /**
+     * Exposes the supported difficulty choices so clients can build their
+     * level selector from the server's enum instead of duplicating its values.
+     *
+     * @return all available game levels
+     */
+    public List<Level> listLevels() {
+        return List.of(Level.values());
+    }
+
+    /**
+     * Creates a session from the requested maze and options, then asks the
+     * registry to store it by game ID. Separate sessions can use the same maze
+     * while keeping their game state independent. An unknown maze in this
+     * request is treated as invalid input rather than a missing URL resource.
+     *
+     * @param request player, maze, difficulty, and optional seed for the game
+     * @return the initial state to send back to the client
+     * @throws IllegalArgumentException if the requested maze is not registered
+     */
+    public GameStateDTO startGame(StartGameRequest request) {
+        Maze maze;
+        try {
+            maze = registry.getMaze(request.mazeId());
+        } catch (NotFoundException exception) {
+            throw new IllegalArgumentException("Unknown maze: " + request.mazeId(), exception);
+        }
+
+        GameSession session = new GameSessionBuilder()
+                .gameId(UUID.randomUUID().toString())
+                .playerName(request.playerName())
+                .mazeId(request.mazeId())
+                .maze(maze)
+                .level(request.level())
+                .seed(request.seed())
+                .build();
+
+        registry.saveGame(session);
+        return toGameStateDTO(session, List.of());
+    }
+
+    /**
+     * Looks up a saved session and returns a snapshot without changing the game.
+     *
+     * @param gameId ID assigned when the session was created
+     * @return the current state of that session
+     */
+    public GameStateDTO getGame(String gameId) {
+        GameSession session = registry.getGame(gameId);
+        return toGameStateDTO(session, List.of());
+    }
+
+    /**
+     * Applies one requested move, then returns the updated state and events
+     * emitted during that turn. Move and finished-game errors are left for the
+     * API error handling layer to translate into HTTP responses.
+     *
+     * @param gameId ID of the saved game to advance
+     * @param request direction selected by the player
+     * @return the new game state and HUD for Angular to display after the move
+     */
+    public MoveResponseDTO moveGame(String gameId, MoveRequest request) {
+        GameSession session = registry.getGame(gameId);
+        session.getTurnEngine().move(request.direction());
+        List<String> events = session.getEventLogListener().drainEvents();
+        return new MoveResponseDTO(
+                toGameStateDTO(session, events),
+                hudDtoAdapter.toHudDto(session)
+        );
+    }
+
+    /**
+     * Builds the HUD view for a saved game using its latest projected state.
+     * The adapter also computes the bearing for the HUD response.
+     *
+     * @param gameId ID of the game whose HUD is requested
+     * @return the current HUD values for that game
+     */
+    public HudDTO getHud(String gameId) {
+        GameSession session = registry.getGame(gameId);
+        return hudDtoAdapter.toHudDto(session);
+    }
+
+    /**
+     * Rebuilds a game from its original configuration and replaces the saved
+     * session, preserving its game ID, player, maze, level, and seed.
+     *
+     * @param gameId ID of the game to restart
+     * @return the reset game state with no turn events
+     */
+    public GameStateDTO restartGame(String gameId) {
+        GameSession previousSession = registry.getGame(gameId);
+        GameSession restartedSession = new GameSessionBuilder()
+                .gameId(previousSession.getGameId())
+                .playerName(previousSession.getPlayerName())
+                .mazeId(previousSession.getMazeId())
+                .maze(previousSession.getMaze())
+                .level(previousSession.getLevel())
+                .seed(previousSession.getState().getSeed())
+                .build();
+
+        registry.saveGame(restartedSession);
+        return toGameStateDTO(restartedSession, List.of());
+    }
+
+    /**
+     * Removes a saved game. The registry reports an error if the ID is unknown,
+     * allowing the API layer to return a not-found response.
+     *
+     * @param gameId ID of the game to remove
+     */
+    public void deleteGame(String gameId) {
+        registry.removeGame(gameId);
+    }
+
+    /**
+     * Builds the saved-games list. Summaries keep this response compact; the
+     * full board and entity positions are available from the single-game route.
+     * A null status means the caller did not request filtering.
+     *
+     * @param status optional status filter (PLAYING, WON, or LOST), or null
+     * @return matching summaries, or an empty list when no games match
+     */
+    public List<GameSummaryDTO> listGames(GameStatus status) {
+        return registry.listGames().stream()
+                .filter(session -> status == null || session.getState().getStatus() == status)
+                .map(session -> new GameSummaryDTO(
+                        session.getGameId(),
+                        session.getPlayerName(),
+                        session.getMazeId(),
+                        session.getLevel(),
+                        session.getState().getStatus(),
+                        session.getState().getTurn(),
+                        session.getHero().getLives(),
+                        session.getState().getGemsCollected()
+                ))
+                .toList();
+    }
+
+    /**
+     * Projects the registry ID and maze dimensions into the catalog DTO.
+     * Keeping this conversion here avoids mixing API response construction
+     * into the registry.
+     */
+    private MazeInfoDTO toMazeInfoDTO(String mazeId, Maze maze) {
+        return new MazeInfoDTO(mazeId, maze.getWidth(), maze.getHeight());
+    }
+
+    /**
+     * Copies the domain maze into the API grid, with each row indexed by y and
+     * each column indexed by x. The response also carries the registry ID.
+     */
+    private MazeDTO toMazeDTO(String mazeId, Maze maze) {
+        CellType[][] cells = new CellType[maze.getHeight()][maze.getWidth()];
+        for (int y = 0; y < maze.getHeight(); y++) {
+            for (int x = 0; x < maze.getWidth(); x++) {
+                cells[y][x] = maze.cellAt(new Position(x, y));
+            }
+        }
+
+        return new MazeDTO(mazeId, maze.getWidth(), maze.getHeight(), cells);
+    }
+
+    /**
+     * Projects the session's current state and the supplied event names into
+     * the API response. Start and get-game requests pass an empty event list;
+     * move requests pass the events collected for that turn.
+     */
+    private GameStateDTO toGameStateDTO(GameSession session, List<String> events) {
+        return new GameStateDTO(
+                session.getGameId(),
+                session.getMazeId(),
+                session.getState().getStatus(),
+                session.getLevel(),
+                session.getHero().getLives(),
+                session.getState().getTurn(),
+                session.getState().getGemsCollected(),
+                session.getState().getSeed(),
+                session.getHero().getPosition(),
+                session.getEnemies().stream().map(enemy -> enemy.getPosition()).toList(),
+                session.getActiveGems().stream().map(gem -> gem.getPosition()).toList(),
+                events
+        );
+    }
+}
