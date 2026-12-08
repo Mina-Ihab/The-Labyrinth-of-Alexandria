@@ -1,15 +1,18 @@
 import { Position } from './position.model';
+import { GameStatus } from './game-status.model';
 import { Level } from './level.model';
 
-export type GameStatus = 'IN_PROGRESS' | 'WON' | 'LOST';
-
-export interface GameState {
+export interface GameStateDto {
   gameId: string;
+  mazeId: string;
   status: GameStatus;
   level: Level;
   lives: number;
   turn: number;
   gems: number;
+  seed: number;
   hero: Position;
   enemies: Position[];
+  gemsOnBoard: Position[];
+  events: string[];
 }

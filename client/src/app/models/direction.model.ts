@@ -1,2 +1,2 @@
-export type Direction = 'up' | 'down' | 'left' | 'right';
-export const DIRECTIONS: Direction[] = ['up', 'down', 'left', 'right'];
+export type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
+export const DIRECTIONS: Direction[] = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
