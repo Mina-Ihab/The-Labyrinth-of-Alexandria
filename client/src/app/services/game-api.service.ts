@@ -1,27 +1,35 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Level } from '../models/level.model';
-import { GameState } from '../models/game-state.model';
+import { GameStateDto } from '../models/game-state-dto.model';
 import { Direction } from '../models/direction.model';
-import { Hud } from '../models/hud.model';
+import { HudDto } from '../models/hud-dto.model';
+import { MoveResponseDTO } from '../models/move-response-dto.model';
+import { MazeInfoDto } from '../models/maze-info-dto.model';
+import { MazeDto } from '../models/maze-dto.model';
+import { GameStatus } from '../models/game-status.model';
+import { GameSummaryDto } from '../models/game-summary-dto.model';
+import { MoveRequest } from '../models/move-request.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class GameApiService {
   private http = inject(HttpClient);
 
   /**
    * Create new game with the maze id and the level of the game.
+   * @param playerName the user's character name.
    * @param mazeId the selected maze id.
    * @param level the level of the game (easy, medium, or hard).
    */
-  createGame(mazeId: string, level: Level) {
+  createGame(playerName: string, mazeId: string, level: Level) {
     const body = {
+      playerName: playerName,
       mazeId: mazeId,
-      level: level
+      level: level,
     };
-    return this.http.post<GameState>('/api/games', body);
+    return this.http.post<GameStateDto>('/api/games', body);
   }
 
   /**
@@ -29,7 +37,7 @@ export class GameApiService {
    * @param gameId of the game to be retrieved.
    */
   getGame(gameId: string) {
-    return this.http.get<GameState>(`/api/games/${gameId}`);
+    return this.http.get<GameStateDto>(`/api/games/${gameId}`);
   }
 
   /**
@@ -38,11 +46,11 @@ export class GameApiService {
    * @param direction of the movement of the character.
    */
   makeMove(gameId: string, direction: Direction) {
-    const body = {
-      direction: direction
+    const body: MoveRequest = {
+      direction: direction,
     };
 
-    return this.http.post<GameState>(`/api/games/${gameId}/moves`, body);
+    return this.http.post<MoveResponseDTO>(`/api/games/${gameId}/moves`, body);
   }
 
   /**
@@ -50,7 +58,7 @@ export class GameApiService {
    * @param gameId of the game, to get its hud.
    */
   getHud(gameId: string) {
-    return this.http.get<Hud>(`/api/games/${gameId}/hud`);
+    return this.http.get<HudDto>(`/api/games/${gameId}/hud`);
   }
 
   /**
@@ -58,7 +66,7 @@ export class GameApiService {
    * @param gameId of the game to be restarted
    */
   restartGame(gameId: string) {
-    return this.http.post<GameState>(`/api/games/${gameId}/restart`, null);
+    return this.http.post<GameStateDto>(`/api/games/${gameId}/restart`, null);
   }
 
   /**
@@ -67,5 +75,37 @@ export class GameApiService {
    */
   deleteGame(gameId: string) {
     return this.http.delete<void>(`/api/games/${gameId}`);
+  }
+
+  /**
+   * Get information about all the mazes.
+   */
+  listMazes() {
+    return this.http.get<MazeInfoDto[]>(`/api/mazes`);
+  }
+
+  /**
+   * Get specific maze by its id.
+   * @param mazeId of the selected maze.
+   */
+  getMaze(mazeId: string) {
+    return this.http.get<MazeDto>(`/api/mazes/${mazeId}`);
+  }
+
+  /**
+   * Get all the game difficulty levels.
+   */
+  getLevels() {
+    return this.http.get<Level[]>(`/api/levels`);
+  }
+
+  /**
+   * Get all games, optionally filtered by their status.
+   * @param status used to filter the game.
+   */
+  listGames(status?: GameStatus) {
+    return this.http.get<GameSummaryDto[]>(`/api/games`, {
+      params: status ? { status } : {},
+    });
   }
 }
