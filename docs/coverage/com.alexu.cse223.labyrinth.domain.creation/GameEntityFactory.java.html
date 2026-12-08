@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameEntityFactory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.creation</a> &gt; <span class="el_source">GameEntityFactory.java</span></div><h1>GameEntityFactory.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.creation;
+
+import com.alexu.cse223.labyrinth.domain.engine.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.Gem;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
+import com.alexu.cse223.labyrinth.domain.model.enums.Level;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.GreedyChaseStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.RandomWalkStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.ShortestPathChaseStrategy;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Abstract Factory / Factory Method for creating game entities and difficulty-specific
+ * enemy movement strategies.
+ * &lt;p&gt;
+ * Centralizing entity instantiation here ensures that adding a new enemy variant,
+ * gem type, or difficulty level only requires updating this creation hierarchy rather
+ * than hunting down {@code new Enemy()} or {@code new Gem()} calls across the engine.
+ */
+public abstract class GameEntityFactory {
+
+    private static final int EASY_ENEMY_COUNT = 2;
+    private static final int MEDIUM_ENEMY_COUNT = 3;
+    private static final int HARD_ENEMY_COUNT = 4;
+    private static final int MEDIUM_SENSING_RADIUS = 5;
+
+    /**
+     * Protected constructor for subclasses representing each difficulty tier.
+     */
+<span class="fc" id="L37">    protected GameEntityFactory() {</span>
+<span class="fc" id="L38">    }</span>
+
+    /**
+     * Factory Method returning the concrete {@link GameEntityFactory} for the given difficulty level.
+     *
+     * @param level the chosen difficulty level.
+     * @return a factory configured for {@code level}.
+     * @throws IllegalArgumentException if {@code level} is {@code null}.
+     */
+    public static GameEntityFactory forLevel(Level level) {
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (level == null) {</span>
+<span class="fc" id="L49">            throw new IllegalArgumentException(&quot;Difficulty level must not be null.&quot;);</span>
+        }
+<span class="fc bfc" id="L51" title="All 3 branches covered.">        return switch (level) {</span>
+<span class="fc" id="L52">            case EASY -&gt; new EasyEntityFactory();</span>
+<span class="fc" id="L53">            case MEDIUM -&gt; new MediumEntityFactory();</span>
+<span class="fc" id="L54">            case HARD -&gt; new HardEntityFactory();</span>
+        };
+    }
+
+    /**
+     * Creates the hero at the maze's entrance with starting lives.
+     *
+     * @param maze the maze the hero is entering.
+     * @return a newly initialized {@link Hero}.
+     * @throws IllegalArgumentException if {@code maze} is {@code null}.
+     */
+    public Hero createHero(Maze maze) {
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (maze == null) {</span>
+<span class="nc" id="L67">            throw new IllegalArgumentException(&quot;Maze must not be null.&quot;);</span>
+        }
+<span class="fc" id="L69">        return new Hero(maze.entrance());</span>
+    }
+
+    /**
+     * Creates a gem at the specified board position.
+     *
+     * @param position the grid cell where the gem is placed.
+     * @return a new {@link Gem} at {@code position}.
+     * @throws IllegalArgumentException if {@code position} is {@code null}.
+     */
+    public Gem createGem(Position position) {
+<span class="fc" id="L80">        return new Gem(position);</span>
+    }
+
+    /**
+     * Creates the {@link EnemyMovementStrategy} corresponding to this factory's difficulty level.
+     *
+     * @return the difficulty-appropriate movement strategy.
+     */
+    public abstract EnemyMovementStrategy createEnemyStrategy();
+
+    /**
+     * Returns the default number of enemies spawned for this difficulty level.
+     *
+     * @return the default enemy count (at least 2 per specification).
+     */
+    public abstract int defaultEnemyCount();
+
+    /**
+     * Spawns the default number of enemies for this factory's difficulty level on distinct
+     * {@link CellType#FLOOR} cells away from the hero's starting position.
+     *
+     * @param maze      the maze to populate.
+     * @param heroStart the hero's initial position (excluded from enemy spawns).
+     * @param random    the seeded random source used to pick spawn cells deterministically.
+     * @return an unmodifiable or mutable list of newly created {@link Enemy} instances.
+     * @throws IllegalArgumentException if any argument is {@code null}.
+     */
+    public List&lt;Enemy&gt; createEnemies(Maze maze, Position heroStart, RandomSource random) {
+<span class="fc" id="L108">        return createEnemies(maze, heroStart, random, defaultEnemyCount());</span>
+    }
+
+    /**
+     * Spawns {@code count} enemies on distinct {@link CellType#FLOOR} cells away from
+     * {@code heroStart} using deterministic row-major candidate scanning and {@code random}.
+     *
+     * @param maze      the maze to populate.
+     * @param heroStart the hero's initial position (excluded from enemy spawns).
+     * @param random    the seeded random source used to pick spawn cells deterministically.
+     * @param count     requested number of enemies to spawn (must be non-negative).
+     * @return a list of newly created {@link Enemy} instances (capped by available floor cells).
+     * @throws IllegalArgumentException if {@code maze}, {@code heroStart}, or {@code random} is {@code null},
+     *                                  or if {@code count} is negative.
+     */
+    public List&lt;Enemy&gt; createEnemies(Maze maze, Position heroStart, RandomSource random, int count) {
+<span class="pc bpc" id="L124" title="3 of 6 branches missed.">        if (maze == null || heroStart == null || random == null) {</span>
+<span class="nc" id="L125">            throw new IllegalArgumentException(&quot;Maze, heroStart, and random must not be null.&quot;);</span>
+        }
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">        if (count &lt; 0) {</span>
+<span class="nc" id="L128">            throw new IllegalArgumentException(&quot;Enemy count must not be negative.&quot;);</span>
+        }
+
+        // Collect all valid FLOOR cells in deterministic row-major order (y, then x)
+        // so that a fixed seed always produces the exact same enemy placements.
+<span class="fc" id="L133">        List&lt;Position&gt; candidates = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L136">                Position pos = new Position(x, y);</span>
+<span class="fc bfc" id="L137" title="All 4 branches covered.">                if (!pos.equals(heroStart) &amp;&amp; maze.cellAt(pos) == CellType.FLOOR) {</span>
+<span class="fc" id="L138">                    candidates.add(pos);</span>
+                }
+            }
+        }
+
+<span class="fc" id="L143">        int targetCount = Math.min(count, candidates.size());</span>
+<span class="fc" id="L144">        List&lt;Enemy&gt; enemies = new ArrayList&lt;&gt;(targetCount);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        for (int i = 0; i &lt; targetCount; i++) {</span>
+<span class="fc" id="L146">            int chosenIndex = random.nextInt(candidates.size());</span>
+<span class="fc" id="L147">            Position spawnPos = candidates.remove(chosenIndex);</span>
+<span class="fc" id="L148">            enemies.add(new Enemy(spawnPos));</span>
+        }
+<span class="fc" id="L150">        return enemies;</span>
+    }
+
+    /**
+     * Concrete factory for {@link Level#EASY}: 2 enemies with {@link RandomWalkStrategy}.
+     */
+    private static final class EasyEntityFactory extends GameEntityFactory {
+        @Override
+        public EnemyMovementStrategy createEnemyStrategy() {
+<span class="fc" id="L159">            return new RandomWalkStrategy();</span>
+        }
+
+        @Override
+        public int defaultEnemyCount() {
+<span class="fc" id="L164">            return EASY_ENEMY_COUNT;</span>
+        }
+    }
+
+    /**
+     * Concrete factory for {@link Level#MEDIUM}: 3 enemies with {@link GreedyChaseStrategy}.
+     */
+    private static final class MediumEntityFactory extends GameEntityFactory {
+        @Override
+        public EnemyMovementStrategy createEnemyStrategy() {
+<span class="fc" id="L174">            return new GreedyChaseStrategy(MEDIUM_SENSING_RADIUS);</span>
+        }
+
+        @Override
+        public int defaultEnemyCount() {
+<span class="fc" id="L179">            return MEDIUM_ENEMY_COUNT;</span>
+        }
+    }
+
+    /**
+     * Concrete factory for {@link Level#HARD}: 4 enemies with {@link ShortestPathChaseStrategy}.
+     */
+    private static final class HardEntityFactory extends GameEntityFactory {
+        @Override
+        public EnemyMovementStrategy createEnemyStrategy() {
+<span class="fc" id="L189">            return new ShortestPathChaseStrategy();</span>
+        }
+
+        @Override
+        public int defaultEnemyCount() {
+<span class="fc" id="L194">            return HARD_ENEMY_COUNT;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

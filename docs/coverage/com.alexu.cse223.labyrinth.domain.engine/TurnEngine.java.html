@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TurnEngine.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.engine</a> &gt; <span class="el_source">TurnEngine.java</span></div><h1>TurnEngine.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.engine;
+
+import com.alexu.cse223.labyrinth.domain.events.EnemyMoved;
+import com.alexu.cse223.labyrinth.domain.events.GameEnded;
+import com.alexu.cse223.labyrinth.domain.events.GameEventPublisher;
+import com.alexu.cse223.labyrinth.domain.events.GemCollected;
+import com.alexu.cse223.labyrinth.domain.events.GemSpawned;
+import com.alexu.cse223.labyrinth.domain.events.HeroMoved;
+import com.alexu.cse223.labyrinth.domain.events.LifeLost;
+import com.alexu.cse223.labyrinth.domain.events.TeleportedThroughLoophole;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.Gem;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.enums.Direction;
+import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.GameFinishedException;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.IllegalMoveException;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+
+/**
+ * Orchestrates the turn-based game loop:
+ * &lt;ol&gt;
+ *     &lt;li&gt;Validate game status and hero move direction.&lt;/li&gt;
+ *     &lt;li&gt;Advance the hero and apply cell effects / initial collisions.&lt;/li&gt;
+ *     &lt;li&gt;Move each enemy according to the injected {@link EnemyMovementStrategy}.&lt;/li&gt;
+ *     &lt;li&gt;Re-check enemy collisions against the hero.&lt;/li&gt;
+ *     &lt;li&gt;Attempt to spawn a gem via {@link GemSpawner}.&lt;/li&gt;
+ *     &lt;li&gt;Publish domain events at each step to notify registered observers.&lt;/li&gt;
+ * &lt;/ol&gt;
+ */
+public class TurnEngine {
+
+    private final GameState state;
+    private final Maze maze;
+    private final Hero hero;
+    private final List&lt;Enemy&gt; enemies;
+    private final List&lt;Gem&gt; activeGems;
+    private final CollisionResolver resolver;
+    private final GemSpawner spawner;
+    private final EnemyMovementStrategy enemyStrategy;
+    private final GameEventPublisher eventPublisher;
+    private final Random random;
+
+    /**
+     * Convenience constructor when enemy strategy, event publisher, and random source
+     * are not explicitly supplied (useful for isolated unit tests).
+     *
+     * @param state      mutable game state.
+     * @param maze       the maze grid.
+     * @param hero       the player's hero.
+     * @param enemies    list of patrolling enemies.
+     * @param activeGems list of active gems on the board.
+     * @param resolver   collision and cell-effect resolver.
+     * @param spawner    gem spawner.
+     */
+    public TurnEngine(GameState state, Maze maze, Hero hero,
+                      List&lt;Enemy&gt; enemies, List&lt;Gem&gt; activeGems,
+                      CollisionResolver resolver, GemSpawner spawner) {
+<span class="fc" id="L66">        this(state, maze, hero, enemies, activeGems, resolver, spawner,</span>
+<span class="fc" id="L67">                null, new GameEventPublisher(), new Random(state.getSeed()));</span>
+<span class="fc" id="L68">    }</span>
+
+    /**
+     * Full constructor injecting all domain collaborators, including the enemy movement
+     * strategy, event publisher, and seeded {@link Random}.
+     *
+     * @param state          mutable game state.
+     * @param maze           the maze grid.
+     * @param hero           the player's hero.
+     * @param enemies        list of patrolling enemies.
+     * @param activeGems     list of active gems on the board.
+     * @param resolver       collision and cell-effect resolver.
+     * @param spawner        gem spawner.
+     * @param enemyStrategy  strategy governing enemy movement, or {@code null} to keep enemies stationary.
+     * @param eventPublisher observer-pattern publisher for domain events.
+     * @param random         seeded PRNG shared with enemy strategies.
+     */
+    public TurnEngine(GameState state, Maze maze, Hero hero,
+                      List&lt;Enemy&gt; enemies, List&lt;Gem&gt; activeGems,
+                      CollisionResolver resolver, GemSpawner spawner,
+                      EnemyMovementStrategy enemyStrategy,
+                      GameEventPublisher eventPublisher,
+<span class="fc" id="L90">                      Random random) {</span>
+<span class="fc" id="L91">        this.state = state;</span>
+<span class="fc" id="L92">        this.maze = maze;</span>
+<span class="fc" id="L93">        this.hero = hero;</span>
+<span class="fc" id="L94">        this.enemies = enemies;</span>
+<span class="fc" id="L95">        this.activeGems = activeGems;</span>
+<span class="fc" id="L96">        this.resolver = resolver;</span>
+<span class="fc" id="L97">        this.spawner = spawner;</span>
+<span class="fc" id="L98">        this.enemyStrategy = enemyStrategy;</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        this.eventPublisher = (eventPublisher != null) ? eventPublisher : new GameEventPublisher();</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        this.random = (random != null) ? random : new Random(state.getSeed());</span>
+<span class="fc" id="L101">    }</span>
+
+    /**
+     * Plays one turn: the hero moves, cell effects and collisions are resolved,
+     * enemies move, collisions are checked again, and a gem may spawn.
+     *
+     * @param dir the direction the hero wants to move in
+     * @throws GameFinishedException if the game is already WON or LOST
+     * @throws IllegalMoveException  if the target is a wall or off the grid;
+     *                               the turn is not consumed in this case
+     */
+    public void move(Direction dir) {
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (state.getStatus() != GameStatus.PLAYING) {</span>
+<span class="fc" id="L114">            throw new GameFinishedException(&quot;The game is already finished.&quot;);</span>
+        }
+
+<span class="fc" id="L117">        Position previousHeroPos = hero.getPosition();</span>
+<span class="fc" id="L118">        Position target = previousHeroPos.move(dir);</span>
+
+        // isWalkable is false for walls and for off-grid cells
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (!maze.isWalkable(target)) {</span>
+<span class="fc" id="L122">            throw new IllegalMoveException(&quot;Cannot move &quot; + dir + &quot; from &quot; + previousHeroPos);</span>
+        }
+
+        // The turn only counts once the move is known to be legal
+<span class="fc" id="L126">        state.setTurn(state.getTurn() + 1);</span>
+<span class="fc" id="L127">        hero.setPosition(target);</span>
+<span class="fc" id="L128">        eventPublisher.publish(new HeroMoved(previousHeroPos, target));</span>
+
+<span class="fc" id="L130">        CollisionResult heroStep =</span>
+<span class="fc" id="L131">                resolver.resolveHeroStep(maze, hero, enemies, activeGems, state);</span>
+<span class="fc" id="L132">        publishCollisionEvents(heroStep);</span>
+
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        if (state.getStatus() != GameStatus.PLAYING) {</span>
+<span class="nc" id="L135">            return;</span>
+        }
+
+<span class="fc" id="L138">        moveEnemies();</span>
+
+<span class="fc" id="L140">        CollisionResult enemyStep =</span>
+<span class="fc" id="L141">                resolver.resolveEnemyCollisions(maze, hero, enemies, state);</span>
+<span class="fc" id="L142">        publishCollisionEvents(enemyStep);</span>
+
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">        if (state.getStatus() != GameStatus.PLAYING) {</span>
+<span class="nc" id="L145">            return;</span>
+        }
+
+<span class="fc" id="L148">        Optional&lt;Gem&gt; spawned = spawner.trySpawn(maze, hero, enemies, activeGems);</span>
+<span class="fc" id="L149">        spawned.ifPresent(gem -&gt; eventPublisher.publish(new GemSpawned(gem)));</span>
+<span class="fc" id="L150">    }</span>
+
+    /**
+     * Advances each enemy one cell using {@link #enemyStrategy}, ensuring no two enemies
+     * occupy the same cell and publishing {@link EnemyMoved} when an enemy's position changes.
+     */
+    private void moveEnemies() {
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (enemyStrategy == null) {</span>
+<span class="fc" id="L158">            return;</span>
+        }
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        for (Enemy enemy : enemies) {</span>
+<span class="fc" id="L161">            Position oldPos = enemy.getPosition();</span>
+<span class="fc" id="L162">            Position nextPos = enemyStrategy.nextPosition(enemy, hero, maze, enemies, random);</span>
+<span class="pc bpc" id="L163" title="3 of 6 branches missed.">            if (nextPos != null &amp;&amp; !nextPos.equals(oldPos) &amp;&amp; !isOccupiedByOtherEnemy(enemy, nextPos)) {</span>
+<span class="fc" id="L164">                enemy.setPosition(nextPos);</span>
+<span class="fc" id="L165">                eventPublisher.publish(new EnemyMoved(oldPos, nextPos));</span>
+            }
+<span class="fc" id="L167">        }</span>
+<span class="fc" id="L168">    }</span>
+
+    private boolean isOccupiedByOtherEnemy(Enemy movingEnemy, Position target) {
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (Enemy other : enemies) {</span>
+<span class="pc bpc" id="L172" title="1 of 4 branches missed.">            if (other != movingEnemy &amp;&amp; other.getPosition().equals(target)) {</span>
+<span class="nc" id="L173">                return true;</span>
+            }
+<span class="fc" id="L175">        }</span>
+<span class="fc" id="L176">        return false;</span>
+    }
+
+    /**
+     * Translates a {@link CollisionResult} into domain events and publishes them in order.
+     */
+    private void publishCollisionEvents(CollisionResult result) {
+<span class="pc bpc" id="L183" title="3 of 4 branches missed.">        if (result.teleportFrom() != null &amp;&amp; result.teleportTo() != null) {</span>
+<span class="nc" id="L184">            eventPublisher.publish(new TeleportedThroughLoophole(result.teleportFrom(), result.teleportTo()));</span>
+        }
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        if (result.collectedGem() != null) {</span>
+<span class="nc" id="L187">            eventPublisher.publish(new GemCollected(state.getGemsCollected()));</span>
+        }
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        if (result.lifeLossCause() != null) {</span>
+<span class="nc" id="L190">            eventPublisher.publish(new LifeLost(result.lifeLossCause(), hero.getLives()));</span>
+        }
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">        if (result.resultingStatus() != GameStatus.PLAYING) {</span>
+<span class="nc" id="L193">            eventPublisher.publish(new GameEnded(result.resultingStatus()));</span>
+        }
+<span class="fc" id="L195">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

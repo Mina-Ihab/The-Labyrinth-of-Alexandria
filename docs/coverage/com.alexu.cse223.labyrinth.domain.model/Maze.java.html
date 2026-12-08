@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Maze.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">Maze.java</span></div><h1>Maze.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Represents a maze as a 2D grid of cells.
+ * Each cell is represented as an enumerator of CellType.
+ * The maze provides operations for checking cells, locating entrance and exits,
+ * check if the player is able to walk, and identify the loophole partner.
+ */
+public class Maze {
+    private static final int MIN_MAZE_SIZE = 8;
+    private static final int MAX_MAZE_SIZE = 40;
+
+    private final int width;
+    private final int height;
+    private final CellType[][] cells;
+    private final Map&lt;Position, Position&gt; loopholePairs;
+
+    /**
+     * Construct a maze with specific dimensions, cells, and loophole pairs map.
+     * @param w the width of the maze (number of columns).
+     * @param h the height of the maze (number of rows).
+     * @param cells the 2D arrays containing the cell types.
+     * @param loopholePairs the map that connect the loophole with its pair.
+     * @throws IllegalArgumentException if the arguments is not satisfying the requirements.
+     */
+<span class="fc" id="L33">    public Maze(int w, int h, CellType[][] cells, Map&lt;Position, Position&gt; loopholePairs) {</span>
+
+        // Validating the argument
+<span class="pc bpc" id="L36" title="2 of 8 branches missed.">        if ((w &lt; MIN_MAZE_SIZE || h &lt; MIN_MAZE_SIZE) ||</span>
+                (w &gt; MAX_MAZE_SIZE || h &gt; MAX_MAZE_SIZE)) {
+<span class="fc" id="L38">            throw new IllegalArgumentException(&quot;Maze dimensions must be (8 ≤ W,H ≤ 40).&quot;);</span>
+        }
+
+<span class="fc bfc" id="L41" title="All 4 branches covered.">        if (cells == null || loopholePairs == null) {</span>
+<span class="fc" id="L42">            throw new IllegalArgumentException(&quot;Maze data cannot be null.&quot;);</span>
+        }
+
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (cells.length != h) {</span>
+<span class="fc" id="L46">            throw new IllegalArgumentException(&quot;Invalid number of rows.&quot;);</span>
+        }
+
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        for (CellType[] row : cells) {</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">            if (row == null || row.length != w) {</span>
+<span class="fc" id="L51">                throw new IllegalArgumentException(&quot;Invalid number of columns.&quot;);</span>
+            }
+        }
+
+<span class="fc" id="L55">        this.width = w;</span>
+<span class="fc" id="L56">        this.height = h;</span>
+
+<span class="fc" id="L58">        this.cells = new CellType[h][w];</span>
+
+        // Cloning each row from the cells (argument) to the maze attribute
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int row = 0; row &lt; h; row++) {</span>
+<span class="fc" id="L62">            this.cells[row] = cells[row].clone();</span>
+        }
+
+        // Cloning the loopholePairs map into the maze attribute
+<span class="fc" id="L66">        this.loopholePairs = new HashMap&lt;&gt;(loopholePairs);</span>
+<span class="fc" id="L67">    }</span>
+
+    /**
+     * Return the type of the cell at a specific position.
+     * @param position the position of the cell to get its type.
+     * @return the type of the cell.
+     */
+    public CellType cellAt(Position position) {
+
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (!isWithinBounds(position)) {</span>
+<span class="fc" id="L77">            return null;</span>
+        }
+
+<span class="fc" id="L80">        return cells[position.y()][position.x()];</span>
+    }
+
+    /**
+     * Loop throw all the cells and return the position of the entrance.
+     * @return the position of the entrance.
+     * @throws IllegalStateException when there is no entrance in the maze.
+     */
+    public Position entrance() {
+        int entranceRow;
+        int entranceCol;
+
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (entranceRow = 0; entranceRow &lt; this.height; entranceRow++) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            for (entranceCol = 0; entranceCol &lt; this.width; entranceCol++) {</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">                if (cellAt(new Position(entranceCol, entranceRow)) == CellType.ENTRANCE) {</span>
+<span class="fc" id="L95">                    return new Position(entranceCol, entranceRow);</span>
+                }
+            }
+        }
+
+<span class="fc" id="L100">        throw new IllegalStateException(&quot;Maze has no entrance.&quot;);</span>
+    }
+
+    /**
+     * Loop throw all the cells and return a list of positions of all the exits.
+     * @return the positions list of the exits.
+     * @throws IllegalStateException when there is no exit in the maze.
+     */
+    public List&lt;Position&gt; exits() {
+        int entranceRow;
+        int entranceCol;
+
+<span class="fc" id="L112">        List&lt;Position&gt; exitsList = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (entranceRow = 0; entranceRow &lt; this.height; entranceRow++) {</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            for (entranceCol = 0; entranceCol &lt; this.width; entranceCol++) {</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                if (cellAt(new Position(entranceCol, entranceRow)) == CellType.EXIT) {</span>
+<span class="fc" id="L117">                    exitsList.add(new Position(entranceCol, entranceRow));</span>
+                }
+            }
+        }
+
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (exitsList.isEmpty()) {</span>
+<span class="fc" id="L123">            throw new IllegalStateException(&quot;Maze has no exits.&quot;);</span>
+        }
+
+<span class="fc" id="L126">        return exitsList;</span>
+    }
+
+    /**
+     * Return the position of the other pair of specified loophole position.
+     * @param loopholePosition the position of one loophole.
+     * @return the other pair of the loophole's position.
+     */
+    public Position loopholePartner(Position loopholePosition) {
+
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        if (!isWithinBounds(loopholePosition)) {</span>
+<span class="fc" id="L137">            return null;</span>
+        }
+
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (cellAt(loopholePosition) != CellType.LOOPHOLE) {</span>
+<span class="fc" id="L141">            return null;</span>
+        }
+
+<span class="fc" id="L144">        return loopholePairs.get(loopholePosition);</span>
+    }
+
+    /**
+     * Check whether the player can walk to a specified position.
+     * @param position the position of the cell.
+     * @return True if the player can walk to that cell, otherwise False
+     */
+    public boolean isWalkable(Position position) {
+
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        if (!isWithinBounds(position)) {</span>
+<span class="fc" id="L155">            return false;</span>
+        }
+
+<span class="fc" id="L158">        CellType cellType = cellAt(position);</span>
+<span class="fc bfc" id="L159" title="All 10 branches covered.">        return (</span>
+                cellType == CellType.ENTRANCE ||
+                cellType == CellType.FLOOR ||
+                cellType == CellType.WELL ||
+                cellType == CellType.EXIT ||
+                cellType == CellType.LOOPHOLE
+        );
+    }
+
+    /**
+     * @return the maze's width.
+     */
+    public int getWidth() {
+<span class="fc" id="L172">        return this.width;</span>
+    }
+
+    /**
+     * @return the maze's height.
+     */
+    public int getHeight() {
+<span class="fc" id="L179">        return this.height;</span>
+    }
+
+    /**
+     * Check whether a specified position is in the boundaries of the maze.
+     * @param position represents the position to be checked.
+     * @return True if the position is inside the boundary,
+     * Otherwise False if it is outside or position is null.
+     */
+    public boolean isWithinBounds(Position position) {
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        if (position == null) {</span>
+<span class="fc" id="L190">            throw new IllegalArgumentException(&quot;Positions must be a non null value.&quot;);</span>
+        }
+
+<span class="fc" id="L193">        int row = position.y();</span>
+<span class="fc" id="L194">        int col = position.x();</span>
+
+<span class="pc bpc" id="L196" title="3 of 8 branches missed.">        return row &gt;= 0 &amp;&amp; row &lt; this.height &amp;&amp; col &gt;= 0 &amp;&amp; col &lt; this.width;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

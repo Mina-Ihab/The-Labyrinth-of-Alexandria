@@ -16,10 +16,10 @@ import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
 import com.alexu.cse223.labyrinth.domain.model.enums.Level;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
-import com.alexu.cse223.labyrinth.todo.GameRegistry;
-import com.alexu.cse223.labyrinth.todo.GameSession;
-import com.alexu.cse223.labyrinth.todo.GameSessionBuilder;
-import com.alexu.cse223.labyrinth.todo.HudDtoAdapter;
+import com.alexu.cse223.labyrinth.adapter.HudDtoAdapter;
+import com.alexu.cse223.labyrinth.domain.creation.GameSession;
+import com.alexu.cse223.labyrinth.domain.creation.GameSessionBuilder;
+import com.alexu.cse223.labyrinth.repository.GameRegistry;
 
 import java.util.ArrayList;
 import java.util.List;

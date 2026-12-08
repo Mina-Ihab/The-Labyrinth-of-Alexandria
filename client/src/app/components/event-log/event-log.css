@@ -1,0 +1,76 @@
+.event-log {
+  border: 1px solid #2e3440;
+  border-radius: 8px;
+  padding: 12px;
+  background: #141820;
+  color: #e5e9f0;
+  max-height: 260px;
+  overflow-y: auto;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.event-log-title {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #d8dee9;
+}
+
+.event-log-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #8892a4;
+}
+
+.event-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-log-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.event-turn {
+  min-width: 28px;
+  font-weight: 600;
+  color: #81a1c1;
+}
+
+.event-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.badge-move {
+  background: #242b38;
+  color: #d8dee9;
+}
+
+.badge-danger {
+  background: #4c1d24;
+  color: #fca5a5;
+}
+
+.badge-gem {
+  background: #1a3a2a;
+  color: #86efac;
+}
+
+.badge-portal {
+  background: #2e214d;
+  color: #c4b5fd;
+}
+
+.badge-end {
+  background: #3f2f12;
+  color: #fde68a;
+}

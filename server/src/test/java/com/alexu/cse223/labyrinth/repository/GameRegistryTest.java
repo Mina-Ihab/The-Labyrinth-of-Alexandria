@@ -2,8 +2,7 @@ package com.alexu.cse223.labyrinth.repository;
 
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
-import com.alexu.cse223.labyrinth.todo.GameRegistry;
-import com.alexu.cse223.labyrinth.todo.GameSession;
+import com.alexu.cse223.labyrinth.domain.creation.GameSession;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

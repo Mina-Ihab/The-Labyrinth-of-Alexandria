@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventLogListener.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.events</a> &gt; <span class="el_source">EventLogListener.java</span></div><h1>EventLogListener.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.events;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Observer that records human-readable descriptions of domain events emitted
+ * during a turn so the API layer can return them to the client.
+ * &lt;p&gt;
+ * Each call to {@link #drainEvents()} returns the accumulated event messages
+ * for the latest turn and clears the internal buffer for the next turn.
+ */
+<span class="fc" id="L13">public class EventLogListener implements GameEventObserver {</span>
+
+    // Stores formatted event descriptions in the exact order they occurred during a turn.
+<span class="fc" id="L16">    private final List&lt;String&gt; pendingEvents = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Formats and appends a received domain event to the pending log buffer.
+     *
+     * @param event the domain event emitted by {@link GameEventPublisher}; ignored if {@code null}.
+     */
+    @Override
+    public void onEvent(GameEvent event) {
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        if (event == null) {</span>
+<span class="nc" id="L26">            return;</span>
+        }
+
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (event instanceof HeroMoved moved) {</span>
+<span class="fc" id="L30">            pendingEvents.add(&quot;HERO_MOVED: (&quot; + moved.newPosition().x() + &quot;, &quot; + moved.newPosition().y() + &quot;)&quot;);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        } else if (event instanceof EnemyMoved enemyMoved) {</span>
+<span class="fc" id="L32">            pendingEvents.add(&quot;ENEMY_MOVED: (&quot; + enemyMoved.newPosition().x() + &quot;, &quot; + enemyMoved.newPosition().y() + &quot;)&quot;);</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        } else if (event instanceof LifeLost lifeLost) {</span>
+<span class="nc" id="L34">            pendingEvents.add(&quot;LIFE_LOST: &quot; + lifeLost.lifeLossCause() + &quot; (lives=&quot; + lifeLost.remainingLives() + &quot;)&quot;);</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        } else if (event instanceof GemCollected gemCollected) {</span>
+<span class="nc" id="L36">            pendingEvents.add(&quot;GEM_COLLECTED: total=&quot; + gemCollected.totalGemCollected());</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        } else if (event instanceof GemSpawned gemSpawned) {</span>
+<span class="fc" id="L38">            pendingEvents.add(&quot;GEM_SPAWNED: (&quot; + gemSpawned.gem().getPosition().x()</span>
+<span class="fc" id="L39">                    + &quot;, &quot; + gemSpawned.gem().getPosition().y() + &quot;)&quot;);</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        } else if (event instanceof TeleportedThroughLoophole tp) {</span>
+<span class="nc" id="L41">            pendingEvents.add(&quot;TELEPORTED: (&quot; + tp.fromPosition().x() + &quot;, &quot; + tp.fromPosition().y()</span>
+<span class="nc" id="L42">                    + &quot;) -&gt; (&quot; + tp.toPosition().x() + &quot;, &quot; + tp.toPosition().y() + &quot;)&quot;);</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        } else if (event instanceof GameEnded ended) {</span>
+<span class="nc" id="L44">            pendingEvents.add(&quot;GAME_ENDED: &quot; + ended.gameStatus());</span>
+        }
+<span class="fc" id="L46">    }</span>
+
+    /**
+     * Returns all events recorded since the last drain and clears the buffer.
+     *
+     * @return an immutable snapshot of event descriptions for the completed turn.
+     */
+    public List&lt;String&gt; drainEvents() {
+<span class="fc" id="L54">        List&lt;String&gt; snapshot = List.copyOf(pendingEvents);</span>
+<span class="fc" id="L55">        pendingEvents.clear();</span>
+<span class="fc" id="L56">        return snapshot;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

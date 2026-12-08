@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GemSpawner.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.engine</a> &gt; <span class="el_source">GemSpawner.java</span></div><h1>GemSpawner.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.engine;
+
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.Gem;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * Spawns collectible {@link Gem}s on unoccupied {@link CellType#FLOOR} cells at the end of a turn.
+ * &lt;p&gt;
+ * All randomness is driven by an injected {@link Random} instance (never {@code Math.random()})
+ * so that games created with a fixed seed replay identically.
+ */
+public class GemSpawner {
+
+    /** Default per-turn probability of spawning a gem when below the board cap (Section 2.2). */
+    public static final double DEFAULT_SPAWN_PROBABILITY = 0.15;
+
+    /** Default maximum number of active gems allowed on the board simultaneously (Section 2.2). */
+    public static final int DEFAULT_MAX_GEMS = 3;
+
+    // Injected PRNG so unit tests can supply a seeded Random for deterministic behavior.
+    private final Random random;
+
+    // Probability in [0.0, 1.0] that a gem spawns on a given turn.
+    private final double spawnProbability;
+
+    // Upper bound on active gems present on the board at once.
+    private final int maxGems;
+
+    /**
+     * Creates a {@code GemSpawner} using the default spawn probability ({@value #DEFAULT_SPAWN_PROBABILITY})
+     * and default maximum gem cap ({@value #DEFAULT_MAX_GEMS}).
+     *
+     * @param random the seeded random generator used for spawn rolls and cell selection.
+     * @throws IllegalArgumentException if {@code random} is null.
+     */
+    public GemSpawner(Random random) {
+<span class="nc" id="L48">        this(random, DEFAULT_SPAWN_PROBABILITY, DEFAULT_MAX_GEMS);</span>
+<span class="nc" id="L49">    }</span>
+
+    /**
+     * Creates a {@code GemSpawner} with custom spawn probability and board cap.
+     *
+     * @param random           the seeded random generator used for spawn rolls and cell selection.
+     * @param spawnProbability probability in {@code [0.0, 1.0]} of spawning a gem on a turn.
+     * @param maxGems          maximum number of active gems allowed on the board ({@code &gt;= 0}).
+     * @throws IllegalArgumentException if {@code random} is null, {@code spawnProbability} is outside
+     *                                  {@code [0.0, 1.0]}, or {@code maxGems} is negative.
+     */
+<span class="fc" id="L60">    public GemSpawner(Random random, double spawnProbability, int maxGems) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (random == null) {</span>
+<span class="fc" id="L62">            throw new IllegalArgumentException(&quot;Random instance must not be null.&quot;);</span>
+        }
+<span class="fc bfc" id="L64" title="All 6 branches covered.">        if (Double.isNaN(spawnProbability) || spawnProbability &lt; 0.0 || spawnProbability &gt; 1.0) {</span>
+<span class="fc" id="L65">            throw new IllegalArgumentException(&quot;Spawn probability must be between 0.0 and 1.0.&quot;);</span>
+        }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (maxGems &lt; 0) {</span>
+<span class="fc" id="L68">            throw new IllegalArgumentException(&quot;Max gems must be greater than or equal to 0.&quot;);</span>
+        }
+
+<span class="fc" id="L71">        this.random = random;</span>
+<span class="fc" id="L72">        this.spawnProbability = spawnProbability;</span>
+<span class="fc" id="L73">        this.maxGems = maxGems;</span>
+<span class="fc" id="L74">    }</span>
+
+    /**
+     * Attempts to spawn a single gem on a free {@link CellType#FLOOR} cell.
+     * &lt;p&gt;
+     * A spawn occurs only if:
+     * &lt;ol&gt;
+     *     &lt;li&gt;{@code activeGems.size() &lt; maxGems}&lt;/li&gt;
+     *     &lt;li&gt;{@code random.nextDouble() &lt; spawnProbability}&lt;/li&gt;
+     *     &lt;li&gt;At least one {@code FLOOR} cell is unoccupied by the hero, any enemy, or any existing gem.&lt;/li&gt;
+     * &lt;/ol&gt;
+     * When a gem is spawned, it is added directly to {@code activeGems} and returned.
+     *
+     * @param maze       the maze grid to inspect for {@code FLOOR} cells.
+     * @param hero       the hero whose current position must not be spawned on.
+     * @param enemies    the active enemies whose positions must not be spawned on.
+     * @param activeGems the mutable list of gems currently on the board; updated if a gem spawns.
+     * @return an {@link Optional} containing the newly spawned {@link Gem}, or empty if no gem spawned.
+     * @throws IllegalArgumentException if any argument is null.
+     */
+    public Optional&lt;Gem&gt; trySpawn(Maze maze, Hero hero, List&lt;Enemy&gt; enemies, List&lt;Gem&gt; activeGems) {
+<span class="pc bpc" id="L95" title="4 of 8 branches missed.">        if (maze == null || hero == null || enemies == null || activeGems == null) {</span>
+<span class="nc" id="L96">            throw new IllegalArgumentException(&quot;Maze, hero, enemies, and activeGems must not be null.&quot;);</span>
+        }
+
+        // Step 1: Respect the board cap (G). Never exceed maxGems active gems.
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (activeGems.size() &gt;= maxGems) {</span>
+<span class="fc" id="L101">            return Optional.empty();</span>
+        }
+
+        // Step 2: Roll against the configured spawn probability (p).
+        // Using nextDouble() &lt; p ensures p = 0.0 never spawns and p = 1.0 always attempts to spawn.
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (random.nextDouble() &gt;= spawnProbability) {</span>
+<span class="fc" id="L107">            return Optional.empty();</span>
+        }
+
+        // Step 3: Build a fast lookup set of all currently occupied positions
+        // so we do not spawn a gem on top of the hero, an enemy, or another gem.
+<span class="fc" id="L112">        Set&lt;Position&gt; occupied = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L113">        occupied.add(hero.getPosition());</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (Enemy enemy : enemies) {</span>
+<span class="fc" id="L115">            occupied.add(enemy.getPosition());</span>
+<span class="fc" id="L116">        }</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (Gem gem : activeGems) {</span>
+<span class="fc" id="L118">            occupied.add(gem.getPosition());</span>
+<span class="fc" id="L119">        }</span>
+
+        // Step 4: Scan the maze grid in deterministic row-major order (y then x)
+        // so that seeded Random.nextInt(freeCells.size()) always picks the exact same cell.
+<span class="fc" id="L123">        List&lt;Position&gt; freeFloorCells = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L126">                Position candidate = new Position(x, y);</span>
+<span class="fc bfc" id="L127" title="All 4 branches covered.">                if (maze.cellAt(candidate) == CellType.FLOOR &amp;&amp; !occupied.contains(candidate)) {</span>
+<span class="fc" id="L128">                    freeFloorCells.add(candidate);</span>
+                }
+            }
+        }
+
+        // Step 5: If the board has no free FLOOR cells left, skip spawning gracefully.
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        if (freeFloorCells.isEmpty()) {</span>
+<span class="fc" id="L135">            return Optional.empty();</span>
+        }
+
+        // Step 6: Choose one free cell uniformly at random, create the Gem, and record it.
+<span class="fc" id="L139">        Position chosen = freeFloorCells.get(random.nextInt(freeFloorCells.size()));</span>
+<span class="fc" id="L140">        Gem spawned = new Gem(chosen);</span>
+<span class="fc" id="L141">        activeGems.add(spawned);</span>
+<span class="fc" id="L142">        return Optional.of(spawned);</span>
+    }
+
+    /**
+     * @return the configured per-turn spawn probability in {@code [0.0, 1.0]}.
+     */
+    public double getSpawnProbability() {
+<span class="nc" id="L149">        return spawnProbability;</span>
+    }
+
+    /**
+     * @return the configured maximum number of simultaneous gems on the board.
+     */
+    public int getMaxGems() {
+<span class="nc" id="L156">        return maxGems;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

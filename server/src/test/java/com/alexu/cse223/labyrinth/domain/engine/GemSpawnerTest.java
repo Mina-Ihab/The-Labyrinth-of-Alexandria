@@ -125,8 +125,8 @@ class GemSpawnerTest {
         cells[6][6] = CellType.EXIT;
         Maze maze = new Maze(size, size, cells, Map.of());
 
-        // Hero stands on the only FLOOR cell (1,2).
-        Hero hero = new Hero(new Position(1, 2));
+        // Hero stands on the only FLOOR cell (x=2, y=1).
+        Hero hero = new Hero(new Position(2, 1));
         List<Gem> activeGems = new ArrayList<>();
 
         GemSpawner spawner = new GemSpawner(new Random(7L), 1.0, 3);

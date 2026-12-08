@@ -1,0 +1,20 @@
+<section class="event-log" aria-label="Game Event Log">
+  <h3 class="event-log-title">Event Log</h3>
+
+  @if (events$ | async; as entries) {
+    @if (entries.length === 0) {
+      <p class="event-log-empty">No events recorded yet.</p>
+    } @else {
+      <ul class="event-log-list">
+        @for (entry of entries; track $index) {
+          <li class="event-log-item">
+            <span class="event-turn">T{{ entry.turn }}</span>
+            <span class="event-badge" [class]="badgeClass(entry.message)">
+              {{ entry.message }}
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

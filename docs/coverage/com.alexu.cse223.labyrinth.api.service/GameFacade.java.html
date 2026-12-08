@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameFacade.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api.service</a> &gt; <span class="el_source">GameFacade.java</span></div><h1>GameFacade.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api.service;
+
+import org.springframework.stereotype.Service;
+
+import com.alexu.cse223.labyrinth.api.dto.HudDTO;
+import com.alexu.cse223.labyrinth.api.dto.GameSummaryDTO;
+import com.alexu.cse223.labyrinth.api.dto.GameStateDTO;
+import com.alexu.cse223.labyrinth.api.dto.MazeDTO;
+import com.alexu.cse223.labyrinth.api.dto.MazeInfoDTO;
+import com.alexu.cse223.labyrinth.api.dto.MoveRequest;
+import com.alexu.cse223.labyrinth.api.dto.MoveResponseDTO;
+import com.alexu.cse223.labyrinth.api.dto.StartGameRequest;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
+import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
+import com.alexu.cse223.labyrinth.domain.model.enums.Level;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
+import com.alexu.cse223.labyrinth.adapter.HudDtoAdapter;
+import com.alexu.cse223.labyrinth.domain.creation.GameSession;
+import com.alexu.cse223.labyrinth.domain.creation.GameSessionBuilder;
+import com.alexu.cse223.labyrinth.repository.GameRegistry;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Service 
+public class GameFacade {
+    private final GameRegistry registry;
+<span class="fc" id="L31">    private final HudDtoAdapter hudDtoAdapter = new HudDtoAdapter();</span>
+    
+    /**
+     * Receives the registry as explicit dependencies.
+     * Session assembly itself is delegated to GameSessionBuilder.
+     */
+<span class="fc" id="L37">    public GameFacade(GameRegistry registry) {</span>
+<span class="fc" id="L38">        this.registry = registry;</span>
+<span class="fc" id="L39">    }</span>
+
+    /**
+     * Builds the maze catalog without sending every cell grid. The client can
+     * request a maze's full layout separately when needed.
+     *
+     * @return one summary per registered maze, or an empty list when none exist
+     */
+    public List&lt;MazeInfoDTO&gt; listMazes() {
+<span class="nc" id="L48">        List&lt;MazeInfoDTO&gt; result = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        for (String id : registry.listMazeIds()) {</span>
+<span class="nc" id="L51">            Maze maze = registry.getMaze(id);</span>
+<span class="nc" id="L52">            result.add(toMazeInfoDTO(id, maze));</span>
+<span class="nc" id="L53">        }</span>
+<span class="nc" id="L54">        return result;</span>
+    }
+
+    /**
+     * Creates the detailed response for a maze. The registry ID is supplied
+     * separately because a Maze stores its layout, not its catalog ID.
+     *
+     * @param mazeId ID of the maze to retrieve
+     * @return the maze dimensions and cells in row/column order
+     */
+    public MazeDTO getMaze(String mazeId) {
+<span class="nc" id="L65">        Maze maze = registry.getMaze(mazeId);</span>
+<span class="nc" id="L66">        return toMazeDTO(mazeId, maze);</span>
+    }
+
+    /**
+     * Exposes the supported difficulty choices so clients can build their
+     * level selector from the server's enum instead of duplicating its values.
+     *
+     * @return all available game levels
+     */
+    public List&lt;Level&gt; listLevels() {
+<span class="nc" id="L76">        return List.of(Level.values());</span>
+    }
+
+    /**
+     * Creates a session from the requested maze and options, then asks the
+     * registry to store it by game ID. Separate sessions can use the same maze
+     * while keeping their game state independent. An unknown maze in this
+     * request is treated as invalid input rather than a missing URL resource.
+     *
+     * @param request player, maze, difficulty, and optional seed for the game
+     * @return the initial state to send back to the client
+     * @throws IllegalArgumentException if the requested maze is not registered
+     */
+    public GameStateDTO startGame(StartGameRequest request) {
+        Maze maze;
+        try {
+<span class="nc" id="L92">            maze = registry.getMaze(request.mazeId());</span>
+<span class="nc" id="L93">        } catch (NotFoundException exception) {</span>
+<span class="nc" id="L94">            throw new IllegalArgumentException(&quot;Unknown maze: &quot; + request.mazeId(), exception);</span>
+<span class="nc" id="L95">        }</span>
+
+<span class="nc" id="L97">        GameSession session = new GameSessionBuilder()</span>
+<span class="nc" id="L98">                .gameId(UUID.randomUUID().toString())</span>
+<span class="nc" id="L99">                .playerName(request.playerName())</span>
+<span class="nc" id="L100">                .mazeId(request.mazeId())</span>
+<span class="nc" id="L101">                .maze(maze)</span>
+<span class="nc" id="L102">                .level(request.level())</span>
+<span class="nc" id="L103">                .seed(request.seed())</span>
+<span class="nc" id="L104">                .build();</span>
+
+<span class="nc" id="L106">        registry.saveGame(session);</span>
+<span class="nc" id="L107">        return toGameStateDTO(session, List.of());</span>
+    }
+
+    /**
+     * Looks up a saved session and returns a snapshot without changing the game.
+     *
+     * @param gameId ID assigned when the session was created
+     * @return the current state of that session
+     */
+    public GameStateDTO getGame(String gameId) {
+<span class="nc" id="L117">        GameSession session = registry.getGame(gameId);</span>
+<span class="nc" id="L118">        return toGameStateDTO(session, List.of());</span>
+    }
+
+    /**
+     * Applies one requested move, then returns the updated state and events
+     * emitted during that turn. Move and finished-game errors are left for the
+     * API error handling layer to translate into HTTP responses.
+     *
+     * @param gameId ID of the saved game to advance
+     * @param request direction selected by the player
+     * @return the new game state and HUD for Angular to display after the move
+     */
+    public MoveResponseDTO moveGame(String gameId, MoveRequest request) {
+<span class="nc" id="L131">        GameSession session = registry.getGame(gameId);</span>
+<span class="nc" id="L132">        session.getTurnEngine().move(request.direction());</span>
+<span class="nc" id="L133">        List&lt;String&gt; events = session.getEventLogListener().drainEvents();</span>
+<span class="nc" id="L134">        return new MoveResponseDTO(</span>
+<span class="nc" id="L135">                toGameStateDTO(session, events),</span>
+<span class="nc" id="L136">                hudDtoAdapter.toHudDto(session)</span>
+        );
+    }
+
+    /**
+     * Builds the HUD view for a saved game using its latest projected state.
+     * The adapter also computes the bearing for the HUD response.
+     *
+     * @param gameId ID of the game whose HUD is requested
+     * @return the current HUD values for that game
+     */
+    public HudDTO getHud(String gameId) {
+<span class="nc" id="L148">        GameSession session = registry.getGame(gameId);</span>
+<span class="nc" id="L149">        return hudDtoAdapter.toHudDto(session);</span>
+    }
+
+    /**
+     * Rebuilds a game from its original configuration and replaces the saved
+     * session, preserving its game ID, player, maze, level, and seed.
+     *
+     * @param gameId ID of the game to restart
+     * @return the reset game state with no turn events
+     */
+    public GameStateDTO restartGame(String gameId) {
+<span class="nc" id="L160">        GameSession previousSession = registry.getGame(gameId);</span>
+<span class="nc" id="L161">        GameSession restartedSession = new GameSessionBuilder()</span>
+<span class="nc" id="L162">                .gameId(previousSession.getGameId())</span>
+<span class="nc" id="L163">                .playerName(previousSession.getPlayerName())</span>
+<span class="nc" id="L164">                .mazeId(previousSession.getMazeId())</span>
+<span class="nc" id="L165">                .maze(previousSession.getMaze())</span>
+<span class="nc" id="L166">                .level(previousSession.getLevel())</span>
+<span class="nc" id="L167">                .seed(previousSession.getState().getSeed())</span>
+<span class="nc" id="L168">                .build();</span>
+
+<span class="nc" id="L170">        registry.saveGame(restartedSession);</span>
+<span class="nc" id="L171">        return toGameStateDTO(restartedSession, List.of());</span>
+    }
+
+    /**
+     * Removes a saved game. The registry reports an error if the ID is unknown,
+     * allowing the API layer to return a not-found response.
+     *
+     * @param gameId ID of the game to remove
+     */
+    public void deleteGame(String gameId) {
+<span class="nc" id="L181">        registry.removeGame(gameId);</span>
+<span class="nc" id="L182">    }</span>
+
+    /**
+     * Builds the saved-games list. Summaries keep this response compact; the
+     * full board and entity positions are available from the single-game route.
+     * A null status means the caller did not request filtering.
+     *
+     * @param status optional status filter (PLAYING, WON, or LOST), or null
+     * @return matching summaries, or an empty list when no games match
+     */
+    public List&lt;GameSummaryDTO&gt; listGames(GameStatus status) {
+<span class="nc" id="L193">        return registry.listGames().stream()</span>
+<span class="nc bnc" id="L194" title="All 4 branches missed.">                .filter(session -&gt; status == null || session.getState().getStatus() == status)</span>
+<span class="nc" id="L195">                .map(session -&gt; new GameSummaryDTO(</span>
+<span class="nc" id="L196">                        session.getGameId(),</span>
+<span class="nc" id="L197">                        session.getPlayerName(),</span>
+<span class="nc" id="L198">                        session.getMazeId(),</span>
+<span class="nc" id="L199">                        session.getLevel(),</span>
+<span class="nc" id="L200">                        session.getState().getStatus(),</span>
+<span class="nc" id="L201">                        session.getState().getTurn(),</span>
+<span class="nc" id="L202">                        session.getHero().getLives(),</span>
+<span class="nc" id="L203">                        session.getState().getGemsCollected()</span>
+                ))
+<span class="nc" id="L205">                .toList();</span>
+    }
+
+    /**
+     * Projects the registry ID and maze dimensions into the catalog DTO.
+     * Keeping this conversion here avoids mixing API response construction
+     * into the registry.
+     */
+    private MazeInfoDTO toMazeInfoDTO(String mazeId, Maze maze) {
+<span class="nc" id="L214">        return new MazeInfoDTO(mazeId, maze.getWidth(), maze.getHeight());</span>
+    }
+
+    /**
+     * Copies the domain maze into the API grid, with each row indexed by y and
+     * each column indexed by x. The response also carries the registry ID.
+     */
+    private MazeDTO toMazeDTO(String mazeId, Maze maze) {
+<span class="nc" id="L222">        CellType[][] cells = new CellType[maze.getHeight()][maze.getWidth()];</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="nc bnc" id="L224" title="All 2 branches missed.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="nc" id="L225">                cells[y][x] = maze.cellAt(new Position(x, y));</span>
+            }
+        }
+
+<span class="nc" id="L229">        return new MazeDTO(mazeId, maze.getWidth(), maze.getHeight(), cells);</span>
+    }
+
+    /**
+     * Projects the session's current state and the supplied event names into
+     * the API response. Start and get-game requests pass an empty event list;
+     * move requests pass the events collected for that turn.
+     */
+    private GameStateDTO toGameStateDTO(GameSession session, List&lt;String&gt; events) {
+<span class="nc" id="L238">        return new GameStateDTO(</span>
+<span class="nc" id="L239">                session.getGameId(),</span>
+<span class="nc" id="L240">                session.getMazeId(),</span>
+<span class="nc" id="L241">                session.getState().getStatus(),</span>
+<span class="nc" id="L242">                session.getLevel(),</span>
+<span class="nc" id="L243">                session.getHero().getLives(),</span>
+<span class="nc" id="L244">                session.getState().getTurn(),</span>
+<span class="nc" id="L245">                session.getState().getGemsCollected(),</span>
+<span class="nc" id="L246">                session.getState().getSeed(),</span>
+<span class="nc" id="L247">                session.getHero().getPosition(),</span>
+<span class="nc" id="L248">                session.getEnemies().stream().map(enemy -&gt; enemy.getPosition()).toList(),</span>
+<span class="nc" id="L249">                session.getActiveGems().stream().map(gem -&gt; gem.getPosition()).toList(),</span>
+                events
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

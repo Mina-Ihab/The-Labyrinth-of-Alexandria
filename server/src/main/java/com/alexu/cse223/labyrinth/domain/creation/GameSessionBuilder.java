@@ -1,0 +1,233 @@
+package com.alexu.cse223.labyrinth.domain.creation;
+
+import com.alexu.cse223.labyrinth.domain.engine.CollisionResolver;
+import com.alexu.cse223.labyrinth.domain.engine.GemSpawner;
+import com.alexu.cse223.labyrinth.domain.engine.RandomSource;
+import com.alexu.cse223.labyrinth.domain.engine.SeededRandomSource;
+import com.alexu.cse223.labyrinth.domain.engine.TurnEngine;
+import com.alexu.cse223.labyrinth.domain.events.EventLogListener;
+import com.alexu.cse223.labyrinth.domain.events.GameEventPublisher;
+import com.alexu.cse223.labyrinth.domain.events.HudProjector;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.Gem;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
+import com.alexu.cse223.labyrinth.domain.model.enums.Level;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Builder pattern for assembling a fully wired {@link GameSession}.
+ * <p>
+ * Separates optional configuration parameters ({@code seed}, {@code gemRate},
+ * {@code maxGems}, {@code enemyCount}) from construction logic so new optional
+ * settings can be added without telescoping constructors or breaking callers.
+ */
+public class GameSessionBuilder {
+
+    // Generator used only to pick a default seed when the caller omits an explicit seed.
+    private static final Random DEFAULT_SEED_GENERATOR = new Random();
+
+    private String gameId;
+    private String playerName;
+    private String mazeId;
+    private Maze maze;
+    private Level level;
+    private Long seed;
+    private double gemRate = GemSpawner.DEFAULT_SPAWN_PROBABILITY;
+    private int maxGems = GemSpawner.DEFAULT_MAX_GEMS;
+    private Integer enemyCount;
+
+    /**
+     * Sets the unique identifier for the session.
+     *
+     * @param gameId non-blank game session ID.
+     * @return this builder for chaining.
+     */
+    public GameSessionBuilder gameId(String gameId) {
+        this.gameId = gameId;
+        return this;
+    }
+
+    /**
+     * Sets the player's display name.
+     *
+     * @param playerName non-blank player name.
+     * @return this builder for chaining.
+     */
+    public GameSessionBuilder playerName(String playerName) {
+        this.playerName = playerName;
+        return this;
+    }
+
+    /**
+     * Sets the catalog identifier of the maze.
+     *
+     * @param mazeId non-blank maze ID.
+     * @return this builder for chaining.
+     */
+    public GameSessionBuilder mazeId(String mazeId) {
+        this.mazeId = mazeId;
+        return this;
+    }
+
+    /**
+     * Sets the {@link Maze} layout for the session.
+     *
+     * @param maze the validated maze instance.
+     * @return this builder for chaining.
+     */
+    public GameSessionBuilder maze(Maze maze) {
+        this.maze = maze;
+        return this;
+    }
+
+    /**
+     * Sets the difficulty {@link Level}, which determines enemy count and movement strategy.
+     *
+     * @param level the difficulty level.
+     * @return this builder for chaining.
+     */
+    public GameSessionBuilder level(Level level) {
+        this.level = level;
+        return this;
+    }
+
+    /**
+     * Sets an optional random seed for deterministic replay. If {@code null}, a seed
+     * is generated automatically when {@link #build()} is called.
+     *
+     * @param seed optional seed value, or {@code null}.
+     * @return this builder for chaining.
+     */
+    public GameSessionBuilder seed(Long seed) {
+        this.seed = seed;
+        return this;
+    }
+
+    /**
+     * Sets the per-turn gem spawn probability.
+     *
+     * @param gemRate probability in {@code [0.0, 1.0]}.
+     * @return this builder for chaining.
+     */
+    public GameSessionBuilder gemRate(double gemRate) {
+        this.gemRate = gemRate;
+        return this;
+    }
+
+    /**
+     * Sets the maximum number of gems simultaneously active on the board.
+     *
+     * @param maxGems non-negative gem cap.
+     * @return this builder for chaining.
+     */
+    public GameSessionBuilder maxGems(int maxGems) {
+        this.maxGems = maxGems;
+        return this;
+    }
+
+    /**
+     * Overrides the default enemy count provided by {@link GameEntityFactory}.
+     *
+     * @param enemyCount explicit non-negative enemy count, or {@code null} to use level default.
+     * @return this builder for chaining.
+     */
+    public GameSessionBuilder enemyCount(Integer enemyCount) {
+        this.enemyCount = enemyCount;
+        return this;
+    }
+
+    /**
+     * Validates configuration, instantiates domain entities via {@link GameEntityFactory},
+     * subscribes observers to {@link GameEventPublisher}, and returns the wired {@link GameSession}.
+     *
+     * @return a ready-to-play {@link GameSession}.
+     * @throws IllegalArgumentException if any required field is missing/invalid.
+     */
+    public GameSession build() {
+        validateRequiredFields();
+
+        long resolvedSeed = (seed != null) ? seed : DEFAULT_SEED_GENERATOR.nextLong();
+        Random engineRandom = new Random(resolvedSeed);
+        RandomSource spawnRandom = new SeededRandomSource(resolvedSeed);
+
+        GameEntityFactory factory = GameEntityFactory.forLevel(level);
+        Hero hero = factory.createHero(maze);
+
+        int resolvedEnemyCount = (enemyCount != null) ? enemyCount : factory.defaultEnemyCount();
+        List<Enemy> enemies = factory.createEnemies(maze, hero.getPosition(), spawnRandom, resolvedEnemyCount);
+        EnemyMovementStrategy strategy = factory.createEnemyStrategy();
+
+        GameState state = new GameState(0, 0, GameStatus.PLAYING, Instant.now(), resolvedSeed);
+        List<Gem> activeGems = new ArrayList<>();
+
+        CollisionResolver resolver = new CollisionResolver();
+        GemSpawner spawner = new GemSpawner(engineRandom, gemRate, maxGems);
+
+        // Wire the Observer pattern: HudProjector and EventLogListener react to TurnEngine events.
+        GameEventPublisher publisher = new GameEventPublisher();
+        HudProjector hudProjector = new HudProjector(
+                hero.getPosition(),
+                hero.getLives(),
+                state.getGemsCollected(),
+                state.getStatus(),
+                null
+        );
+        EventLogListener eventLogListener = new EventLogListener();
+        publisher.subscribe(hudProjector);
+        publisher.subscribe(eventLogListener);
+
+        TurnEngine turnEngine = new TurnEngine(
+                state,
+                maze,
+                hero,
+                enemies,
+                activeGems,
+                resolver,
+                spawner,
+                strategy,
+                publisher,
+                engineRandom
+        );
+
+        return new GameSession(
+                gameId,
+                playerName,
+                mazeId,
+                maze,
+                level,
+                state,
+                hero,
+                enemies,
+                activeGems,
+                turnEngine,
+                hudProjector,
+                eventLogListener
+        );
+    }
+
+    private void validateRequiredFields() {
+        if (gameId == null || gameId.isBlank()) {
+            throw new IllegalArgumentException("gameId must not be null or blank.");
+        }
+        if (playerName == null || playerName.isBlank()) {
+            throw new IllegalArgumentException("playerName must not be null or blank.");
+        }
+        if (mazeId == null || mazeId.isBlank()) {
+            throw new IllegalArgumentException("mazeId must not be null or blank.");
+        }
+        if (maze == null) {
+            throw new IllegalArgumentException("maze must not be null.");
+        }
+        if (level == null) {
+            throw new IllegalArgumentException("level must not be null.");
+        }
+    }
+}

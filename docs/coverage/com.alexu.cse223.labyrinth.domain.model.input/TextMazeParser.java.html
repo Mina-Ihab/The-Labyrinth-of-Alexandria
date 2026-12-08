@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TextMazeParser.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model.input</a> &gt; <span class="el_source">TextMazeParser.java</span></div><h1>TextMazeParser.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model.input;
+
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Loads a maze from a plain text file, where each character represents one cell.
+ * Matching digits from '1' to '9' represent paired loopholes.
+ */
+
+<span class="fc" id="L20">record ParsedMaze(CellType[][] grid, Map&lt;Position, Position&gt; pairs) {}</span>
+
+<span class="fc" id="L22">public class TextMazeParser {</span>
+
+    /**
+     * Read a text file and convert each character into a cell type.
+     * The width is the length of the first line, and every other line must match it.
+     * @param filename the path to the text maze file.
+     * @return the parsed cell grid and loophole pairs.
+     * @throws IllegalArgumentException if a row is uneven, a symbol is unknown,
+     * or a loophole digit does not appear exactly twice.
+     * @throws RuntimeException if the file cannot be read.
+     */
+    public ParsedMaze parse(String filename) {
+        CellType[][] maze;
+<span class="fc" id="L35">        Map&lt;Character, Position&gt; seen = new HashMap&lt;&gt;();      // digit -&gt; first cell</span>
+<span class="fc" id="L36">        Map&lt;Position, Position&gt; pairs = new HashMap&lt;&gt;();      // cell -&gt; partner cell</span>
+<span class="fc" id="L37">        Set&lt;Character&gt; completedDigits = new HashSet&lt;&gt;();    // digits already paired</span>
+
+        try {
+<span class="fc" id="L40">            List&lt;String&gt; lines = Files.readAllLines(Paths.get(filename));</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            if (lines.isEmpty()) {</span>
+<span class="fc" id="L42">                throw new IllegalArgumentException(&quot;Maze file is empty: &quot; + filename);</span>
+            }
+
+<span class="fc" id="L45">            int row = lines.size();</span>
+<span class="fc" id="L46">            int col = lines.get(0).length();</span>
+<span class="fc" id="L47">            maze = new CellType[row][col];</span>
+
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            for (int i = 0; i &lt; row; i++) {</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                if (lines.get(i).length() != col) {</span>
+<span class="fc" id="L51">                    throw new IllegalArgumentException(&quot;Row &quot; + i + &quot; has wrong length&quot;);</span>
+                }
+
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                for (int j = 0; j &lt; col; j++) {</span>
+<span class="fc" id="L55">                    char c = lines.get(i).charAt(j);</span>
+
+<span class="fc bfc" id="L57" title="All 4 branches covered.">                    if (c &gt;= '1' &amp;&amp; c &lt;= '9') {              // loophole digit</span>
+<span class="fc" id="L58">                        maze[i][j] = CellType.LOOPHOLE;</span>
+<span class="fc" id="L59">                        Position here = new Position(j, i);</span>
+                        // i = array row (y); j = array column (x).
+
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                        if (seen.containsKey(c)) {</span>
+<span class="fc" id="L63">                            completedDigits.add(c);</span>
+<span class="fc" id="L64">                            Position other = seen.remove(c); // the twin</span>
+<span class="fc" id="L65">                            pairs.put(here, other);</span>
+<span class="fc" id="L66">                            pairs.put(other, here);</span>
+<span class="fc" id="L67">                        } </span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                        else if (completedDigits.contains(c)) {</span>
+<span class="fc" id="L69">                            throw new IllegalArgumentException(</span>
+                                    &quot;Loophole digit appears more than twice: &quot; + c);
+                        } 
+                        else {
+<span class="fc" id="L73">                            seen.put(c, here);</span>
+                        }
+<span class="fc" id="L75">                    } </span>
+                    else {
+<span class="fc" id="L77">                        maze[i][j] = toCell(c);</span>
+                    }
+                }
+            }
+        } 
+<span class="fc" id="L82">        catch (IOException e) {</span>
+<span class="fc" id="L83">            throw new RuntimeException(&quot;Failed to load maze from &quot; + filename, e);</span>
+<span class="fc" id="L84">        }</span>
+
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (!seen.isEmpty()) {                               // leftover = no partner</span>
+<span class="fc" id="L87">            throw new IllegalArgumentException(&quot;Loophole without a partner: &quot; + seen.keySet());</span>
+        }
+
+<span class="fc" id="L90">        return new ParsedMaze(maze, pairs);</span>
+    }
+
+    /**
+     * Translate one non-digit text symbol into its cell type.
+     * @param s the character read from the file.
+     * @return the cell type that the symbol represents.
+     * @throws IllegalArgumentException if the symbol is unknown.
+     */
+    private CellType toCell(char s) {
+<span class="fc bfc" id="L100" title="All 6 branches covered.">        return switch (s) {</span>
+<span class="fc" id="L101">            case '#' -&gt; CellType.WALL;</span>
+<span class="fc" id="L102">            case '.' -&gt; CellType.FLOOR;</span>
+<span class="fc" id="L103">            case 'S' -&gt; CellType.ENTRANCE;</span>
+<span class="fc" id="L104">            case 'E' -&gt; CellType.EXIT;</span>
+<span class="fc" id="L105">            case 'W' -&gt; CellType.WELL;</span>
+<span class="fc" id="L106">            default -&gt; throw new IllegalArgumentException(&quot;Unknown maze cell: &quot; + s);</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

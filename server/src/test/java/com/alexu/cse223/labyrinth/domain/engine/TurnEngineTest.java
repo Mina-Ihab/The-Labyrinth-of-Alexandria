@@ -1,6 +1,11 @@
 package com.alexu.cse223.labyrinth.domain.engine;
 
-import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.Gem;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
 import com.alexu.cse223.labyrinth.domain.model.enums.Direction;
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
@@ -8,33 +13,53 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.GameFinishedException;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.IllegalMoveException;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for {@link TurnEngine} verifying turn progression, illegal moves,
+ * and rejection of moves on finished games.
+ */
 class TurnEngineTest {
 
     private TurnEngine engineWithHeroAt(int x, int y, GameState state) {
-        CellType[][] cells = {
-            { CellType.WALL, CellType.WALL,  CellType.WALL },
-            { CellType.WALL, CellType.FLOOR, CellType.FLOOR },
-            { CellType.WALL, CellType.WALL,  CellType.WALL }
-        };
-        // we should use something like mock loopholePairs here
-        return new TurnEngine(state, new Maze(3, 3, cells, loopholePairs), new Hero(new Position(x, y)));
+        // Maze requires at least 8x8 dimensions per Maze constructor validation.
+        int size = 8;
+        CellType[][] cells = new CellType[size][size];
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                boolean border = (r == 0 || c == 0 || r == size - 1 || c == size - 1);
+                cells[r][c] = border ? CellType.WALL : CellType.FLOOR;
+            }
+        }
+        cells[1][1] = CellType.ENTRANCE;
+        cells[6][6] = CellType.EXIT;
+
+        Maze maze = new Maze(size, size, cells, Map.of());
+        Hero hero = new Hero(new Position(x, y));
+        List<Enemy> enemies = new ArrayList<>();
+        List<Gem> activeGems = new ArrayList<>();
+        CollisionResolver resolver = new CollisionResolver();
+        GemSpawner spawner = new GemSpawner(new Random(state.getSeed()), 0.0, 3);
+
+        return new TurnEngine(state, maze, hero, enemies, activeGems, resolver, spawner);
     }
 
     @Test
     void moveAfterGameFinishedThrows() {
-        // we should use something like mock here for the attributes
-        GameState state = new GameState(startingTurn, gemsCollected, status, startedAt, seed);
-        state.setStatus(GameStatus.WON);
+        GameState state = new GameState(0, 0, GameStatus.WON, Instant.now(), 42L);
         TurnEngine engine = engineWithHeroAt(1, 1, state);
         assertThrows(GameFinishedException.class, () -> engine.move(Direction.RIGHT));
     }
 
     @Test
     void moveIntoWallThrowsAndTurnDoesNotAdvance() {
-        // we should use something like mock here for the attributes
-        GameState state = new GameState(startingTurn, gemsCollected, status, startedAt, seed);
+        GameState state = new GameState(0, 0, GameStatus.PLAYING, Instant.now(), 42L);
         TurnEngine engine = engineWithHeroAt(1, 1, state);
         assertThrows(IllegalMoveException.class, () -> engine.move(Direction.UP));
         assertEquals(0, state.getTurn());
@@ -42,11 +67,9 @@ class TurnEngineTest {
 
     @Test
     void validMoveAdvancesTurn() {
-        // we should use something like mock here for the attributes
-        GameState state = new GameState(startingTurn, gemsCollected, status, startedAt, seed);
+        GameState state = new GameState(0, 0, GameStatus.PLAYING, Instant.now(), 42L);
         TurnEngine engine = engineWithHeroAt(1, 1, state);
         engine.move(Direction.RIGHT);
         assertEquals(1, state.getTurn());
     }
 }
-

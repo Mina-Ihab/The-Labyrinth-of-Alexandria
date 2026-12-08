@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.config</a> &gt; <span class="el_source">AppConfig.java</span></div><h1>AppConfig.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.config;
+
+import com.alexu.cse223.labyrinth.domain.model.input.MazeSource;
+import com.alexu.cse223.labyrinth.domain.model.input.TextMazeLoader;
+import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+/**
+ * Spring configuration wiring the GoF {@link GameRegistry} Singleton into the IoC container,
+ * pre-loading the built-in maze catalog on startup, and enabling CORS for the Angular SPA.
+ */
+@Configuration
+<span class="fc" id="L24">public class AppConfig implements WebMvcConfigurer {</span>
+
+    /**
+     * Exposes the GoF {@link GameRegistry} Singleton as a Spring-managed bean so
+     * {@code GameFacade} receives it via constructor injection.
+     *
+     * @return the single {@link GameRegistry} instance.
+     */
+    @Bean
+    public GameRegistry gameRegistry() {
+<span class="fc" id="L34">        return GameRegistry.getInstance();</span>
+    }
+
+    /**
+     * Loads the bundled maze files ({@code maze-1} and {@code maze-2}) into {@link GameRegistry}
+     * when the Spring Boot application starts.
+     *
+     * @param registry the injected {@link GameRegistry} singleton.
+     * @return a {@link CommandLineRunner} executed once at startup.
+     */
+    @Bean
+    public CommandLineRunner loadDefaultMazes(GameRegistry registry) {
+<span class="fc" id="L46">        return args -&gt; {</span>
+<span class="fc" id="L47">            MazeSource loader = new TextMazeLoader();</span>
+<span class="fc" id="L48">            registerBundledMaze(registry, loader, &quot;maze-1&quot;, &quot;mazes/maze-1.txt&quot;);</span>
+<span class="fc" id="L49">            registerBundledMaze(registry, loader, &quot;maze-2&quot;, &quot;mazes/maze-2.txt&quot;);</span>
+<span class="fc" id="L50">        };</span>
+    }
+
+    /**
+     * Configures Cross-Origin Resource Sharing (CORS) so the Angular dev server
+     * ({@code http://localhost:4200}) can call all {@code /api/**} endpoints.
+     *
+     * @param registry Spring's CORS registry.
+     */
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+<span class="fc" id="L61">        registry.addMapping(&quot;/api/**&quot;)</span>
+<span class="fc" id="L62">                .allowedOrigins(&quot;http://localhost:4200&quot;)</span>
+<span class="fc" id="L63">                .allowedMethods(&quot;GET&quot;, &quot;POST&quot;, &quot;PUT&quot;, &quot;DELETE&quot;, &quot;OPTIONS&quot;)</span>
+<span class="fc" id="L64">                .allowedHeaders(&quot;*&quot;);</span>
+<span class="fc" id="L65">    }</span>
+
+    private void registerBundledMaze(GameRegistry registry,
+                                     MazeSource loader,
+                                     String mazeId,
+                                     String classpathLocation) throws IOException {
+<span class="fc" id="L71">        ClassPathResource resource = new ClassPathResource(classpathLocation);</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        if (!resource.exists()) {</span>
+<span class="nc" id="L73">            return;</span>
+        }
+        // Copy classpath resource to a temp file so TextMazeLoader (which reads via NIO Path) works
+        // both from exploded classes in dev and from a packaged Spring Boot JAR.
+<span class="fc" id="L77">        Path tempFile = Files.createTempFile(mazeId + &quot;-&quot;, &quot;.txt&quot;);</span>
+<span class="fc" id="L78">        try (InputStream in = resource.getInputStream()) {</span>
+<span class="fc" id="L79">            Files.copy(in, tempFile, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="fc" id="L80">            registry.registerMaze(mazeId, loader.load(tempFile.toString()));</span>
+        } finally {
+<span class="fc" id="L82">            Files.deleteIfExists(tempFile);</span>
+        }
+<span class="fc" id="L84">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

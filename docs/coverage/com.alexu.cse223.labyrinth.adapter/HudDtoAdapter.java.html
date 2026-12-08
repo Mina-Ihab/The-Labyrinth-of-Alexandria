@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HudDtoAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.adapter</a> &gt; <span class="el_source">HudDtoAdapter.java</span></div><h1>HudDtoAdapter.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.adapter;
+
+import com.alexu.cse223.labyrinth.api.dto.HudDTO;
+import com.alexu.cse223.labyrinth.domain.creation.GameSession;
+import com.alexu.cse223.labyrinth.domain.events.HudProjector;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+import java.util.List;
+
+/**
+ * Adapter pattern translating internal event-projected domain state ({@link HudProjector})
+ * and maze exit geometry into the REST API's {@link HudDTO} contract.
+ * &lt;p&gt;
+ * Isolates the domain's {@link HudProjector} from API DTO changes and encapsulates
+ * the compass bearing calculation towards the nearest exit.
+ */
+<span class="fc" id="L17">public class HudDtoAdapter {</span>
+
+    /**
+     * Adapts the given {@link GameSession}'s event-driven {@link HudProjector} snapshot
+     * into a {@link HudDTO} for the REST response.
+     *
+     * @param session the active or finished game session.
+     * @return a {@link HudDTO} containing lives, position, turn, bearing, gems, and level.
+     * @throws IllegalArgumentException if {@code session} is {@code null}.
+     */
+    public HudDTO toHudDto(GameSession session) {
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (session == null) {</span>
+<span class="fc" id="L29">            throw new IllegalArgumentException(&quot;GameSession must not be null.&quot;);</span>
+        }
+
+<span class="fc" id="L32">        HudProjector projector = session.getHudProjector();</span>
+<span class="fc" id="L33">        Position heroPos = projector.getHeroPosition();</span>
+<span class="fc" id="L34">        double bearing = computeBearingToNearestExit(heroPos, session.getMaze().exits());</span>
+
+<span class="fc" id="L36">        return new HudDTO(</span>
+<span class="fc" id="L37">                projector.getRemainingLives(),</span>
+                heroPos,
+<span class="fc" id="L39">                session.getState().getTurn(),</span>
+                bearing,
+<span class="fc" id="L41">                projector.getTotalGemsCollected(),</span>
+<span class="fc" id="L42">                session.getLevel()</span>
+        );
+    }
+
+    /**
+     * Computes the clockwise compass bearing in degrees {@code [0.0, 360.0)} from
+     * {@code heroPos} to the nearest exit cell (measured by Euclidean distance), where
+     * {@code 0.0°} points North (up, {@code -y}), {@code 90.0°} East (right, {@code +x}),
+     * {@code 180.0°} South (down, {@code +y}), and {@code 270.0°} West (left, {@code -x}).
+     *
+     * @param heroPos the hero's current position.
+     * @param exits   list of exit positions in the maze.
+     * @return compass bearing in degrees {@code [0.0, 360.0)}.
+     */
+    public double computeBearingToNearestExit(Position heroPos, List&lt;Position&gt; exits) {
+<span class="pc bpc" id="L57" title="3 of 6 branches missed.">        if (heroPos == null || exits == null || exits.isEmpty()) {</span>
+<span class="nc" id="L58">            return 0.0;</span>
+        }
+
+<span class="fc" id="L61">        Position nearest = exits.get(0);</span>
+<span class="fc" id="L62">        double bestDistSq = distanceSquared(heroPos, nearest);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int i = 1; i &lt; exits.size(); i++) {</span>
+<span class="fc" id="L64">            Position candidate = exits.get(i);</span>
+<span class="fc" id="L65">            double distSq = distanceSquared(heroPos, candidate);</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">            if (distSq &lt; bestDistSq) {</span>
+<span class="fc" id="L67">                bestDistSq = distSq;</span>
+<span class="fc" id="L68">                nearest = candidate;</span>
+            }
+        }
+
+<span class="fc" id="L72">        int dx = nearest.x() - heroPos.x();</span>
+<span class="fc" id="L73">        int dy = nearest.y() - heroPos.y();</span>
+<span class="pc bpc" id="L74" title="1 of 4 branches missed.">        if (dx == 0 &amp;&amp; dy == 0) {</span>
+<span class="nc" id="L75">            return 0.0;</span>
+        }
+
+        // Grid y increases downward, so North corresponds to -dy.
+<span class="fc" id="L79">        double degrees = Math.toDegrees(Math.atan2(dx, -dy));</span>
+<span class="fc" id="L80">        return (degrees + 360.0) % 360.0;</span>
+    }
+
+    private double distanceSquared(Position a, Position b) {
+<span class="fc" id="L84">        double dx = a.x() - b.x();</span>
+<span class="fc" id="L85">        double dy = a.y() - b.y();</span>
+<span class="fc" id="L86">        return dx * dx + dy * dy;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

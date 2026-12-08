@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameRegistry.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.repository</a> &gt; <span class="el_source">GameRegistry.java</span></div><h1>GameRegistry.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.repository;
+
+import com.alexu.cse223.labyrinth.domain.creation.GameSession;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Thread-safe GoF Singleton holding the shared in-memory catalog of {@link Maze}
+ * templates and active {@link GameSession} instances.
+ * &lt;p&gt;
+ * Implemented using the Initialization-on-Demand Holder idiom so that:
+ * &lt;ul&gt;
+ *     &lt;li&gt;Only one instance exists at the Java class level (even outside Spring in unit tests).&lt;/li&gt;
+ *     &lt;li&gt;Lazy, thread-safe initialization is guaranteed by the JVM class-loading specification.&lt;/li&gt;
+ *     &lt;li&gt;Spring can still inject it into {@code GameFacade} via a {@code @Bean} factory method
+ *         returning {@link #getInstance()}.&lt;/li&gt;
+ * &lt;/ul&gt;
+ */
+public final class GameRegistry {
+
+    // ConcurrentHashMaps guarantee thread-safe reads and writes across concurrent HTTP requests.
+<span class="fc" id="L28">    private final Map&lt;String, Maze&gt; mazes = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L29">    private final Map&lt;String, GameSession&gt; games = new ConcurrentHashMap&lt;&gt;();</span>
+
+    /**
+     * Private constructor prevents direct instantiation from outside this class.
+     */
+<span class="fc" id="L34">    private GameRegistry() {</span>
+<span class="fc" id="L35">    }</span>
+
+    /**
+     * Initialization-on-demand holder class loaded only on the first call to {@link #getInstance()}.
+     */
+    private static final class Holder {
+<span class="fc" id="L41">        private static final GameRegistry INSTANCE = new GameRegistry();</span>
+    }
+
+    /**
+     * Returns the single authoritative {@link GameRegistry} instance.
+     *
+     * @return the global singleton {@link GameRegistry}.
+     */
+    public static GameRegistry getInstance() {
+<span class="fc" id="L50">        return Holder.INSTANCE;</span>
+    }
+
+    /**
+     * Registers (or replaces) a maze template in the catalog under the given ID.
+     *
+     * @param mazeId non-blank unique identifier for the maze.
+     * @param maze   the validated {@link Maze} instance to store.
+     * @throws IllegalArgumentException if {@code mazeId} is null/blank or {@code maze} is null.
+     */
+    public void registerMaze(String mazeId, Maze maze) {
+<span class="fc bfc" id="L61" title="All 4 branches covered.">        if (mazeId == null || mazeId.isBlank()) {</span>
+<span class="fc" id="L62">            throw new IllegalArgumentException(&quot;Maze ID must not be null or blank.&quot;);</span>
+        }
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (maze == null) {</span>
+<span class="fc" id="L65">            throw new IllegalArgumentException(&quot;Maze must not be null.&quot;);</span>
+        }
+<span class="fc" id="L67">        mazes.put(mazeId, maze);</span>
+<span class="fc" id="L68">    }</span>
+
+    /**
+     * Retrieves a registered maze by its catalog ID.
+     *
+     * @param mazeId the maze identifier to look up.
+     * @return the stored {@link Maze}.
+     * @throws NotFoundException if no maze is registered under {@code mazeId}.
+     */
+    public Maze getMaze(String mazeId) {
+<span class="pc bpc" id="L78" title="2 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) {</span>
+<span class="nc" id="L79">            throw new NotFoundException(&quot;Unknown maze ID: &quot; + mazeId);</span>
+        }
+<span class="fc" id="L81">        Maze maze = mazes.get(mazeId);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (maze == null) {</span>
+<span class="fc" id="L83">            throw new NotFoundException(&quot;Maze not found: &quot; + mazeId);</span>
+        }
+<span class="fc" id="L85">        return maze;</span>
+    }
+
+    /**
+     * Returns an immutable snapshot of all registered maze IDs.
+     *
+     * @return set of available maze IDs.
+     */
+    public Set&lt;String&gt; listMazeIds() {
+<span class="fc" id="L94">        return Set.copyOf(mazes.keySet());</span>
+    }
+
+    /**
+     * Saves or replaces an active {@link GameSession} keyed by its {@code gameId}.
+     *
+     * @param session the session to store.
+     * @throws IllegalArgumentException if {@code session} or its {@code gameId} is null/blank.
+     */
+    public void saveGame(GameSession session) {
+<span class="pc bpc" id="L104" title="3 of 6 branches missed.">        if (session == null || session.getGameId() == null || session.getGameId().isBlank()) {</span>
+<span class="nc" id="L105">            throw new IllegalArgumentException(&quot;GameSession and its gameId must not be null or blank.&quot;);</span>
+        }
+<span class="fc" id="L107">        games.put(session.getGameId(), session);</span>
+<span class="fc" id="L108">    }</span>
+
+    /**
+     * Retrieves a saved game session by its ID.
+     *
+     * @param gameId the session identifier to look up.
+     * @return the matching {@link GameSession}.
+     * @throws NotFoundException if no session exists for {@code gameId}.
+     */
+    public GameSession getGame(String gameId) {
+<span class="pc bpc" id="L118" title="2 of 4 branches missed.">        if (gameId == null || gameId.isBlank()) {</span>
+<span class="nc" id="L119">            throw new NotFoundException(&quot;Unknown game ID: &quot; + gameId);</span>
+        }
+<span class="fc" id="L121">        GameSession session = games.get(gameId);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (session == null) {</span>
+<span class="fc" id="L123">            throw new NotFoundException(&quot;Game not found: &quot; + gameId);</span>
+        }
+<span class="fc" id="L125">        return session;</span>
+    }
+
+    /**
+     * Returns an immutable snapshot of all currently stored game sessions.
+     *
+     * @return collection of active and finished {@link GameSession} instances.
+     */
+    public Collection&lt;GameSession&gt; listGames() {
+<span class="fc" id="L134">        return List.copyOf(games.values());</span>
+    }
+
+    /**
+     * Removes a game session from the registry.
+     *
+     * @param gameId ID of the session to delete.
+     * @throws NotFoundException if no session exists for {@code gameId}.
+     */
+    public void removeGame(String gameId) {
+<span class="pc bpc" id="L144" title="2 of 6 branches missed.">        if (gameId == null || gameId.isBlank() || games.remove(gameId) == null) {</span>
+<span class="fc" id="L145">            throw new NotFoundException(&quot;Game not found: &quot; + gameId);</span>
+        }
+<span class="fc" id="L147">    }</span>
+
+    /**
+     * Clears all stored game sessions. Intended primarily for test isolation.
+     */
+    public void clearGames() {
+<span class="fc" id="L153">        games.clear();</span>
+<span class="fc" id="L154">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

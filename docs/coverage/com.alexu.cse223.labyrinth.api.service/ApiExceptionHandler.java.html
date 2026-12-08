@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ApiExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api.service</a> &gt; <span class="el_source">ApiExceptionHandler.java</span></div><h1>ApiExceptionHandler.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.alexu.cse223.labyrinth.api.dto.ErrorDTO;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.GameFinishedException;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.IllegalMoveException;
+import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
+
+@RestControllerAdvice
+<span class="fc" id="L19">public class ApiExceptionHandler {</span>
+<span class="fc" id="L20">    private static final Logger logger = LoggerFactory.getLogger(ApiExceptionHandler.class);</span>
+
+    /**
+     * Converts an illegal game move into a client error response.
+     *
+     * @param exception reason the move could not be completed
+     * @return a 400 response with the API error body
+     */
+    @ExceptionHandler(IllegalMoveException.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleIllegalMoveException(IllegalMoveException exception) {
+<span class="fc" id="L30">        return build(HttpStatus.BAD_REQUEST, &quot;ILLEGAL_MOVE&quot;, exception.getMessage());</span>
+    }
+
+    /**
+     * Converts an attempt to move a finished game into a conflict response.
+     *
+     * @param exception reason the game no longer accepts moves
+     * @return a 409 response with the API error body
+     */
+    @ExceptionHandler(GameFinishedException.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleGameFinishedException(GameFinishedException exception) {
+<span class="fc" id="L41">        return build(HttpStatus.CONFLICT, &quot;GAME_FINISHED&quot;, exception.getMessage());</span>
+    }
+
+    /**
+     * Reports a missing game or maze addressed by URL.
+     *
+     * @param exception description of the missing resource
+     * @return a 404 response with the API error body
+     */
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleNotFoundException(NotFoundException exception) {
+<span class="fc" id="L52">        return build(HttpStatus.NOT_FOUND, &quot;NOT_FOUND&quot;, exception.getMessage());</span>
+    }
+
+    /**
+     * Converts DTO constraint violations into a readable client error.
+     *
+     * @param exception validation failures from a request body
+     * @return a 400 response naming the first invalid field
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleValidationException(
+            MethodArgumentNotValidException exception) {
+<span class="nc" id="L64">        String message = exception.getBindingResult().getFieldErrors().stream()</span>
+<span class="nc" id="L65">                .findFirst()</span>
+<span class="nc" id="L66">                .map(error -&gt; error.getField() + &quot;: &quot;</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">                        + (error.getDefaultMessage() == null</span>
+<span class="nc" id="L68">                        ? &quot;is invalid&quot;</span>
+<span class="nc" id="L69">                        : error.getDefaultMessage()))</span>
+<span class="nc" id="L70">                .orElse(&quot;Request validation failed.&quot;);</span>
+<span class="nc" id="L71">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, message);</span>
+    }
+
+    /**
+     * Handles malformed JSON and JSON values that cannot be converted to DTO fields.
+     *
+     * @param exception parsing or conversion failure
+     * @return a 400 response without exposing parser internals
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleUnreadableBody(HttpMessageNotReadableException exception) {
+<span class="nc" id="L82">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, &quot;Malformed or invalid request body.&quot;);</span>
+    }
+
+    /**
+     * Handles query parameters that cannot be converted to the requested type.
+     *
+     * @param exception parameter conversion failure
+     * @return a 400 response naming the invalid parameter
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleTypeMismatch(
+            MethodArgumentTypeMismatchException exception) {
+<span class="nc" id="L94">        return build(</span>
+                HttpStatus.BAD_REQUEST,
+                &quot;BAD_REQUEST&quot;,
+<span class="nc" id="L97">                &quot;Invalid value for parameter '&quot; + exception.getName() + &quot;'.&quot;</span>
+        );
+    }
+
+    /**
+     * Converts invalid argument errors into a client error response.
+     *
+     * @param exception reason the supplied value is invalid
+     * @return a 400 response with the API error body
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleIllegalArgument(IllegalArgumentException exception) {
+<span class="nc" id="L109">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, exception.getMessage());</span>
+    }
+
+    /**
+     * Logs unexpected failures while returning a generic message to the client.
+     *
+     * @param exception unexpected server-side failure
+     * @return a 500 response without a stack trace or internal details
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleUnexpectedException(Exception exception) {
+<span class="nc" id="L120">        logger.error(&quot;Unhandled API exception&quot;, exception);</span>
+<span class="nc" id="L121">        return build(</span>
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                &quot;INTERNAL_SERVER_ERROR&quot;,
+                &quot;An unexpected error occurred.&quot;
+        );
+    }
+
+    /**
+     * Builds the shared error response body used by all handlers.
+     *
+     * @param status HTTP status for the response
+     * @param code stable error code for the client
+     * @param message safe description of the error
+     * @return response containing the status and error details
+     */
+    private ResponseEntity&lt;ErrorDTO&gt; build(HttpStatus status, String code, String message) {
+        // Exception messages may be null or blank; keep the error response useful.
+<span class="pc bpc" id="L138" title="2 of 4 branches missed.">        String safeMessage = message == null || message.isBlank() ? status.getReasonPhrase() : message;</span>
+<span class="fc" id="L139">        return ResponseEntity.status(status).body(new ErrorDTO(status.value(), code, safeMessage));</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

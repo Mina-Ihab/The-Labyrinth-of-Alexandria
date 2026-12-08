@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Hero.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">Hero.java</span></div><h1>Hero.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+/**
+ * Represents the main character attributes, such as the player position
+ * the player's lives, and a boolean flag for the teleportation of the player.
+ */
+public class Hero {
+    public static final int START_LIVES = 3;
+    public static final int MAX_LIVES = 5;
+
+    private Position position;
+    private int lives;
+
+    // boolean flag to prevent the player from having infinite teleportation.
+    private boolean justTeleported;
+
+    /**
+     * Construct a hero with his starter attribute.
+     * @param startPos the starting position of the player (entrance position).
+     * @throws IllegalArgumentException when the position is null value.
+     */
+<span class="fc" id="L22">    public Hero(Position startPos) {</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (startPos == null) {</span>
+<span class="fc" id="L24">            throw new IllegalArgumentException(&quot;Positions must be a non null value.&quot;);</span>
+        }
+
+<span class="fc" id="L27">        this.position = startPos;</span>
+<span class="fc" id="L28">        this.lives = START_LIVES;</span>
+<span class="fc" id="L29">        this.justTeleported = false;</span>
+<span class="fc" id="L30">    }</span>
+
+    /**
+     * Make the player lose a live, if his lives are not zero.
+     */
+    public void loseLife() {
+
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (this.lives == 0) {</span>
+<span class="fc" id="L38">            return;</span>
+        }
+
+<span class="fc" id="L41">        this.lives--;</span>
+<span class="fc" id="L42">    }</span>
+
+    /**
+     * Make the player gain a live, if his lives does not exceed the maximum lives (5).
+     */
+    public void gainLife() {
+
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (this.lives &gt;= MAX_LIVES) {</span>
+<span class="fc" id="L50">            return;</span>
+        }
+
+<span class="fc" id="L53">        this.lives++;</span>
+<span class="fc" id="L54">    }</span>
+
+    /**
+     * @return the player position
+     */
+    public Position getPosition() {
+<span class="fc" id="L60">        return position;</span>
+    }
+
+    /**
+     * Update the player's position to the new position.
+     * @param position the new position of the player.
+     * @throws IllegalArgumentException when the position is null value.
+     */
+    public void setPosition(Position position) {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (position == null) {</span>
+<span class="fc" id="L70">            throw new IllegalArgumentException(&quot;Positions must be a non null value.&quot;);</span>
+        }
+
+<span class="fc" id="L73">        this.position = position;</span>
+<span class="fc" id="L74">    }</span>
+
+    /**
+     * @return the number of lives of the player.
+     */
+    public int getLives() {
+<span class="fc" id="L80">        return lives;</span>
+    }
+
+    /**
+     * @return the boolean flag of the teleportation.
+     */
+    public boolean isJustTeleported() {
+<span class="fc" id="L87">        return justTeleported;</span>
+    }
+
+    /**
+     * @param justTeleported the new boolean value of the teleportation flag.
+     */
+    public void setJustTeleported(boolean justTeleported) {
+<span class="fc" id="L94">        this.justTeleported = justTeleported;</span>
+<span class="fc" id="L95">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

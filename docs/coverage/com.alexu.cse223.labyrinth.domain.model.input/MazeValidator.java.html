@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MazeValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model.input</a> &gt; <span class="el_source">MazeValidator.java</span></div><h1>MazeValidator.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model.input;
+
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
+
+import java.util.ArrayDeque;
+import java.util.Map;
+import java.util.Queue;
+
+/**
+ * Validates maze dimensions, markers, and reachability.
+ */
+<span class="fc" id="L13">public class MazeValidator {</span>
+    private static final int MIN_MAZE_SIZE = 8;
+    private static final int MAX_MAZE_SIZE = 40;
+
+    /**
+     * Checks maze dimensions, required markers, and reachability from the entrance.
+     * @param grid the rectangular grid of maze cells.
+     * @param pairs each loophole position mapped to its partner.
+     * @throws IllegalArgumentException if the maze is invalid.
+     */
+    public void validate(CellType[][] grid, Map&lt;Position, Position&gt; pairs) {
+<span class="fc" id="L24">        int height = grid.length;</span>
+<span class="fc" id="L25">        int width = grid[0].length;</span>
+
+        // 1. size check
+<span class="pc bpc" id="L28" title="3 of 8 branches missed.">        if (height &lt; MIN_MAZE_SIZE || height &gt; MAX_MAZE_SIZE</span>
+                || width &lt; MIN_MAZE_SIZE || width &gt; MAX_MAZE_SIZE) {
+<span class="fc" id="L30">            throw new IllegalArgumentException(&quot;Maze size must be between 8 and 40&quot;);</span>
+        }
+
+        // 2. count entrances and exits, remember where S is
+<span class="fc" id="L34">        int entrances = 0, exits = 0;</span>
+<span class="fc" id="L35">        int startRow = -1, startCol = -1;</span>
+
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (int row = 0; row &lt; height; row++) {</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            for (int col = 0; col &lt; width; col++) {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                if (grid[row][col] == CellType.ENTRANCE) {</span>
+<span class="fc" id="L40">                    entrances++;</span>
+<span class="fc" id="L41">                    startRow = row;</span>
+<span class="fc" id="L42">                    startCol = col;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">                } else if (grid[row][col] == CellType.EXIT) {</span>
+<span class="fc" id="L44">                    exits++;</span>
+                }
+            }
+        }
+
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (entrances != 1) {</span>
+<span class="fc" id="L50">            throw new IllegalArgumentException(&quot;Maze must have exactly one entrance, found &quot; + entrances);</span>
+        }
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (exits &lt; 1) {</span>
+<span class="fc" id="L53">            throw new IllegalArgumentException(&quot;Maze must have at least one exit&quot;);</span>
+        }
+
+        // 3. BFS from the entrance
+<span class="fc" id="L57">        boolean[][] visited = new boolean[height][width];</span>
+<span class="fc" id="L58">        Queue&lt;int[]&gt; queue = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L59">        queue.add(new int[]{startRow, startCol});</span>
+<span class="fc" id="L60">        visited[startRow][startCol] = true;</span>
+
+<span class="fc" id="L62">        int[] dRow = {-1, 1, 0, 0};</span>
+<span class="fc" id="L63">        int[] dCol = {0, 0, -1, 1};</span>
+
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L66">            int[] current = queue.poll();</span>
+
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            for (int direction = 0; direction &lt; 4; direction++) {</span>
+<span class="fc" id="L69">                int nextRow = current[0] + dRow[direction];</span>
+<span class="fc" id="L70">                int nextCol = current[1] + dCol[direction];</span>
+
+<span class="pc bpc" id="L72" title="4 of 8 branches missed.">                if (nextRow &lt; 0 || nextRow &gt;= height || nextCol &lt; 0 || nextCol &gt;= width) continue;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                if (visited[nextRow][nextCol]) continue;</span>
+<span class="fc bfc" id="L74" title="All 4 branches covered.">                if (grid[nextRow][nextCol] == CellType.WALL || grid[nextRow][nextCol] == CellType.WELL) continue;</span>
+
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                if (grid[nextRow][nextCol] == CellType.LOOPHOLE) {</span>
+<span class="fc" id="L77">                    Position source = new Position(nextCol, nextRow); // Position is (column, row).</span>
+<span class="fc" id="L78">                    Position partner = pairs.get(source);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                    if (partner == null) {</span>
+<span class="fc" id="L80">                        throw new IllegalArgumentException(&quot;Loophole at &quot; + source + &quot; has no partner&quot;);</span>
+                    }
+
+<span class="fc" id="L83">                    visited[nextRow][nextCol] = true; // Mark the entry, but don't explore from it.</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">                    if (!visited[partner.y()][partner.x()]) {</span>
+<span class="fc" id="L85">                        visited[partner.y()][partner.x()] = true;</span>
+                        // Continue the search from the paired destination.
+<span class="fc" id="L87">                        queue.add(new int[]{partner.y(), partner.x()});</span>
+                    }
+                    continue;
+                }
+
+<span class="fc" id="L92">                visited[nextRow][nextCol] = true;</span>
+<span class="fc" id="L93">                queue.add(new int[]{nextRow, nextCol});</span>
+            }
+<span class="fc" id="L95">        }</span>
+
+        // 4. every exit must have been visited
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int row = 0; row &lt; height; row++) {</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            for (int col = 0; col &lt; width; col++) {</span>
+<span class="fc bfc" id="L100" title="All 4 branches covered.">                if (grid[row][col] == CellType.EXIT &amp;&amp; !visited[row][col]) {</span>
+<span class="fc" id="L101">                    throw new IllegalArgumentException(&quot;Exit at (&quot; + col + &quot;, &quot; + row + &quot;) is not reachable&quot;);</span>
+                }
+            }
+        }
+<span class="fc" id="L105">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
