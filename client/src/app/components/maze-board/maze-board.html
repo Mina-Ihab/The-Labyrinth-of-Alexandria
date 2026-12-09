@@ -5,6 +5,8 @@
       <p>Explore the maze and find the exit.</p>
     </div>
 
+    <app-hud [gameId]="gameId()" />
+
     <div
       class="maze-grid"
       [style.grid-template-columns]="'repeat(' + maze.width + ', 1fr)'"

@@ -45,13 +45,13 @@ public class GameFacade {
      * @return one summary per registered maze, or an empty list when none exist
      */
     public List&lt;MazeInfoDTO&gt; listMazes() {
-<span class="nc" id="L48">        List&lt;MazeInfoDTO&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L48">        List&lt;MazeInfoDTO&gt; result = new ArrayList&lt;&gt;();</span>
 
-<span class="nc bnc" id="L50" title="All 2 branches missed.">        for (String id : registry.listMazeIds()) {</span>
-<span class="nc" id="L51">            Maze maze = registry.getMaze(id);</span>
-<span class="nc" id="L52">            result.add(toMazeInfoDTO(id, maze));</span>
-<span class="nc" id="L53">        }</span>
-<span class="nc" id="L54">        return result;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (String id : registry.listMazeIds()) {</span>
+<span class="fc" id="L51">            Maze maze = registry.getMaze(id);</span>
+<span class="fc" id="L52">            result.add(toMazeInfoDTO(id, maze));</span>
+<span class="fc" id="L53">        }</span>
+<span class="fc" id="L54">        return result;</span>
     }
 
     /**
@@ -62,8 +62,8 @@ public class GameFacade {
      * @return the maze dimensions and cells in row/column order
      */
     public MazeDTO getMaze(String mazeId) {
-<span class="nc" id="L65">        Maze maze = registry.getMaze(mazeId);</span>
-<span class="nc" id="L66">        return toMazeDTO(mazeId, maze);</span>
+<span class="fc" id="L65">        Maze maze = registry.getMaze(mazeId);</span>
+<span class="fc" id="L66">        return toMazeDTO(mazeId, maze);</span>
     }
 
     /**
@@ -73,7 +73,7 @@ public class GameFacade {
      * @return all available game levels
      */
     public List&lt;Level&gt; listLevels() {
-<span class="nc" id="L76">        return List.of(Level.values());</span>
+<span class="fc" id="L76">        return List.of(Level.values());</span>
     }
 
     /**
@@ -89,22 +89,22 @@ public class GameFacade {
     public GameStateDTO startGame(StartGameRequest request) {
         Maze maze;
         try {
-<span class="nc" id="L92">            maze = registry.getMaze(request.mazeId());</span>
-<span class="nc" id="L93">        } catch (NotFoundException exception) {</span>
-<span class="nc" id="L94">            throw new IllegalArgumentException(&quot;Unknown maze: &quot; + request.mazeId(), exception);</span>
-<span class="nc" id="L95">        }</span>
+<span class="fc" id="L92">            maze = registry.getMaze(request.mazeId());</span>
+<span class="fc" id="L93">        } catch (NotFoundException exception) {</span>
+<span class="fc" id="L94">            throw new IllegalArgumentException(&quot;Unknown maze: &quot; + request.mazeId(), exception);</span>
+<span class="fc" id="L95">        }</span>
 
-<span class="nc" id="L97">        GameSession session = new GameSessionBuilder()</span>
-<span class="nc" id="L98">                .gameId(UUID.randomUUID().toString())</span>
-<span class="nc" id="L99">                .playerName(request.playerName())</span>
-<span class="nc" id="L100">                .mazeId(request.mazeId())</span>
-<span class="nc" id="L101">                .maze(maze)</span>
-<span class="nc" id="L102">                .level(request.level())</span>
-<span class="nc" id="L103">                .seed(request.seed())</span>
-<span class="nc" id="L104">                .build();</span>
+<span class="fc" id="L97">        GameSession session = new GameSessionBuilder()</span>
+<span class="fc" id="L98">                .gameId(UUID.randomUUID().toString())</span>
+<span class="fc" id="L99">                .playerName(request.playerName())</span>
+<span class="fc" id="L100">                .mazeId(request.mazeId())</span>
+<span class="fc" id="L101">                .maze(maze)</span>
+<span class="fc" id="L102">                .level(request.level())</span>
+<span class="fc" id="L103">                .seed(request.seed())</span>
+<span class="fc" id="L104">                .build();</span>
 
-<span class="nc" id="L106">        registry.saveGame(session);</span>
-<span class="nc" id="L107">        return toGameStateDTO(session, List.of());</span>
+<span class="fc" id="L106">        registry.saveGame(session);</span>
+<span class="fc" id="L107">        return toGameStateDTO(session, List.of());</span>
     }
 
     /**
@@ -114,8 +114,8 @@ public class GameFacade {
      * @return the current state of that session
      */
     public GameStateDTO getGame(String gameId) {
-<span class="nc" id="L117">        GameSession session = registry.getGame(gameId);</span>
-<span class="nc" id="L118">        return toGameStateDTO(session, List.of());</span>
+<span class="fc" id="L117">        GameSession session = registry.getGame(gameId);</span>
+<span class="fc" id="L118">        return toGameStateDTO(session, List.of());</span>
     }
 
     /**
@@ -128,12 +128,12 @@ public class GameFacade {
      * @return the new game state and HUD for Angular to display after the move
      */
     public MoveResponseDTO moveGame(String gameId, MoveRequest request) {
-<span class="nc" id="L131">        GameSession session = registry.getGame(gameId);</span>
-<span class="nc" id="L132">        session.getTurnEngine().move(request.direction());</span>
-<span class="nc" id="L133">        List&lt;String&gt; events = session.getEventLogListener().drainEvents();</span>
-<span class="nc" id="L134">        return new MoveResponseDTO(</span>
-<span class="nc" id="L135">                toGameStateDTO(session, events),</span>
-<span class="nc" id="L136">                hudDtoAdapter.toHudDto(session)</span>
+<span class="fc" id="L131">        GameSession session = registry.getGame(gameId);</span>
+<span class="fc" id="L132">        session.getTurnEngine().move(request.direction());</span>
+<span class="fc" id="L133">        List&lt;String&gt; events = session.getEventLogListener().drainEvents();</span>
+<span class="fc" id="L134">        return new MoveResponseDTO(</span>
+<span class="fc" id="L135">                toGameStateDTO(session, events),</span>
+<span class="fc" id="L136">                hudDtoAdapter.toHudDto(session)</span>
         );
     }
 
@@ -145,8 +145,8 @@ public class GameFacade {
      * @return the current HUD values for that game
      */
     public HudDTO getHud(String gameId) {
-<span class="nc" id="L148">        GameSession session = registry.getGame(gameId);</span>
-<span class="nc" id="L149">        return hudDtoAdapter.toHudDto(session);</span>
+<span class="fc" id="L148">        GameSession session = registry.getGame(gameId);</span>
+<span class="fc" id="L149">        return hudDtoAdapter.toHudDto(session);</span>
     }
 
     /**
@@ -157,18 +157,18 @@ public class GameFacade {
      * @return the reset game state with no turn events
      */
     public GameStateDTO restartGame(String gameId) {
-<span class="nc" id="L160">        GameSession previousSession = registry.getGame(gameId);</span>
-<span class="nc" id="L161">        GameSession restartedSession = new GameSessionBuilder()</span>
-<span class="nc" id="L162">                .gameId(previousSession.getGameId())</span>
-<span class="nc" id="L163">                .playerName(previousSession.getPlayerName())</span>
-<span class="nc" id="L164">                .mazeId(previousSession.getMazeId())</span>
-<span class="nc" id="L165">                .maze(previousSession.getMaze())</span>
-<span class="nc" id="L166">                .level(previousSession.getLevel())</span>
-<span class="nc" id="L167">                .seed(previousSession.getState().getSeed())</span>
-<span class="nc" id="L168">                .build();</span>
+<span class="fc" id="L160">        GameSession previousSession = registry.getGame(gameId);</span>
+<span class="fc" id="L161">        GameSession restartedSession = new GameSessionBuilder()</span>
+<span class="fc" id="L162">                .gameId(previousSession.getGameId())</span>
+<span class="fc" id="L163">                .playerName(previousSession.getPlayerName())</span>
+<span class="fc" id="L164">                .mazeId(previousSession.getMazeId())</span>
+<span class="fc" id="L165">                .maze(previousSession.getMaze())</span>
+<span class="fc" id="L166">                .level(previousSession.getLevel())</span>
+<span class="fc" id="L167">                .seed(previousSession.getState().getSeed())</span>
+<span class="fc" id="L168">                .build();</span>
 
-<span class="nc" id="L170">        registry.saveGame(restartedSession);</span>
-<span class="nc" id="L171">        return toGameStateDTO(restartedSession, List.of());</span>
+<span class="fc" id="L170">        registry.saveGame(restartedSession);</span>
+<span class="fc" id="L171">        return toGameStateDTO(restartedSession, List.of());</span>
     }
 
     /**
@@ -178,8 +178,8 @@ public class GameFacade {
      * @param gameId ID of the game to remove
      */
     public void deleteGame(String gameId) {
-<span class="nc" id="L181">        registry.removeGame(gameId);</span>
-<span class="nc" id="L182">    }</span>
+<span class="fc" id="L181">        registry.removeGame(gameId);</span>
+<span class="fc" id="L182">    }</span>
 
     /**
      * Builds the saved-games list. Summaries keep this response compact; the
@@ -190,19 +190,19 @@ public class GameFacade {
      * @return matching summaries, or an empty list when no games match
      */
     public List&lt;GameSummaryDTO&gt; listGames(GameStatus status) {
-<span class="nc" id="L193">        return registry.listGames().stream()</span>
-<span class="nc bnc" id="L194" title="All 4 branches missed.">                .filter(session -&gt; status == null || session.getState().getStatus() == status)</span>
-<span class="nc" id="L195">                .map(session -&gt; new GameSummaryDTO(</span>
-<span class="nc" id="L196">                        session.getGameId(),</span>
-<span class="nc" id="L197">                        session.getPlayerName(),</span>
-<span class="nc" id="L198">                        session.getMazeId(),</span>
-<span class="nc" id="L199">                        session.getLevel(),</span>
-<span class="nc" id="L200">                        session.getState().getStatus(),</span>
-<span class="nc" id="L201">                        session.getState().getTurn(),</span>
-<span class="nc" id="L202">                        session.getHero().getLives(),</span>
-<span class="nc" id="L203">                        session.getState().getGemsCollected()</span>
+<span class="fc" id="L193">        return registry.listGames().stream()</span>
+<span class="fc bfc" id="L194" title="All 4 branches covered.">                .filter(session -&gt; status == null || session.getState().getStatus() == status)</span>
+<span class="fc" id="L195">                .map(session -&gt; new GameSummaryDTO(</span>
+<span class="fc" id="L196">                        session.getGameId(),</span>
+<span class="fc" id="L197">                        session.getPlayerName(),</span>
+<span class="fc" id="L198">                        session.getMazeId(),</span>
+<span class="fc" id="L199">                        session.getLevel(),</span>
+<span class="fc" id="L200">                        session.getState().getStatus(),</span>
+<span class="fc" id="L201">                        session.getState().getTurn(),</span>
+<span class="fc" id="L202">                        session.getHero().getLives(),</span>
+<span class="fc" id="L203">                        session.getState().getGemsCollected()</span>
                 ))
-<span class="nc" id="L205">                .toList();</span>
+<span class="fc" id="L205">                .toList();</span>
     }
 
     /**
@@ -211,7 +211,7 @@ public class GameFacade {
      * into the registry.
      */
     private MazeInfoDTO toMazeInfoDTO(String mazeId, Maze maze) {
-<span class="nc" id="L214">        return new MazeInfoDTO(mazeId, maze.getWidth(), maze.getHeight());</span>
+<span class="fc" id="L214">        return new MazeInfoDTO(mazeId, maze.getWidth(), maze.getHeight());</span>
     }
 
     /**
@@ -219,14 +219,14 @@ public class GameFacade {
      * each column indexed by x. The response also carries the registry ID.
      */
     private MazeDTO toMazeDTO(String mazeId, Maze maze) {
-<span class="nc" id="L222">        CellType[][] cells = new CellType[maze.getHeight()][maze.getWidth()];</span>
-<span class="nc bnc" id="L223" title="All 2 branches missed.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
-<span class="nc bnc" id="L224" title="All 2 branches missed.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
-<span class="nc" id="L225">                cells[y][x] = maze.cellAt(new Position(x, y));</span>
+<span class="fc" id="L222">        CellType[][] cells = new CellType[maze.getHeight()][maze.getWidth()];</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L225">                cells[y][x] = maze.cellAt(new Position(x, y));</span>
             }
         }
 
-<span class="nc" id="L229">        return new MazeDTO(mazeId, maze.getWidth(), maze.getHeight(), cells);</span>
+<span class="fc" id="L229">        return new MazeDTO(mazeId, maze.getWidth(), maze.getHeight(), cells);</span>
     }
 
     /**
@@ -235,18 +235,18 @@ public class GameFacade {
      * move requests pass the events collected for that turn.
      */
     private GameStateDTO toGameStateDTO(GameSession session, List&lt;String&gt; events) {
-<span class="nc" id="L238">        return new GameStateDTO(</span>
-<span class="nc" id="L239">                session.getGameId(),</span>
-<span class="nc" id="L240">                session.getMazeId(),</span>
-<span class="nc" id="L241">                session.getState().getStatus(),</span>
-<span class="nc" id="L242">                session.getLevel(),</span>
-<span class="nc" id="L243">                session.getHero().getLives(),</span>
-<span class="nc" id="L244">                session.getState().getTurn(),</span>
-<span class="nc" id="L245">                session.getState().getGemsCollected(),</span>
-<span class="nc" id="L246">                session.getState().getSeed(),</span>
-<span class="nc" id="L247">                session.getHero().getPosition(),</span>
-<span class="nc" id="L248">                session.getEnemies().stream().map(enemy -&gt; enemy.getPosition()).toList(),</span>
-<span class="nc" id="L249">                session.getActiveGems().stream().map(gem -&gt; gem.getPosition()).toList(),</span>
+<span class="fc" id="L238">        return new GameStateDTO(</span>
+<span class="fc" id="L239">                session.getGameId(),</span>
+<span class="fc" id="L240">                session.getMazeId(),</span>
+<span class="fc" id="L241">                session.getState().getStatus(),</span>
+<span class="fc" id="L242">                session.getLevel(),</span>
+<span class="fc" id="L243">                session.getHero().getLives(),</span>
+<span class="fc" id="L244">                session.getState().getTurn(),</span>
+<span class="fc" id="L245">                session.getState().getGemsCollected(),</span>
+<span class="fc" id="L246">                session.getState().getSeed(),</span>
+<span class="fc" id="L247">                session.getHero().getPosition(),</span>
+<span class="fc" id="L248">                session.getEnemies().stream().map(enemy -&gt; enemy.getPosition()).toList(),</span>
+<span class="pc" id="L249">                session.getActiveGems().stream().map(gem -&gt; gem.getPosition()).toList(),</span>
                 events
         );
     }

@@ -3,9 +3,11 @@ import { GameApiService } from '../../services/game-api.service';
 import { MazeDto } from '../../models/maze-dto.model';
 import { GameStateDto } from '../../models/game-state-dto.model';
 import { Direction } from '../../models/direction.model';
+import { Hud } from '../hud/hud';
+import { GameStoreService } from '../../services/game-store.service';
 
 @Component({
-  imports: [],
+  imports: [Hud],
   selector: 'app-maze-board',
   styleUrl: './maze-board.css',
   templateUrl: './maze-board.html',
@@ -17,6 +19,7 @@ export class MazeBoard implements OnInit {
 
   // Inject api service dependency
   gameApiService = inject(GameApiService);
+  private readonly store = inject(GameStoreService);
   // Optional MazeDto
   maze?: MazeDto;
   game?: GameStateDto;
@@ -84,6 +87,7 @@ export class MazeBoard implements OnInit {
     this.gameApiService.makeMove(this.gameId(), direction).subscribe({
       next: (response) => {
         this.game = response.gameState;
+        this.store.refreshHud(this.gameId());
       },
       error: (error) => {
         console.error('Failed to move hero:', error);
