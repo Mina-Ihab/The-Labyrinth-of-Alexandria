@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 8px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.hud-item span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.hud-item strong {
+  color: #f8fafc;
+  margin-top: 4px;
+}
+
+.hud-loading {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #94a3b8;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

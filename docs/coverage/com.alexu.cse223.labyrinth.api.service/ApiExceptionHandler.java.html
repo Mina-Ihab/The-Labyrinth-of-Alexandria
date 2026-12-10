@@ -79,7 +79,7 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleUnreadableBody(HttpMessageNotReadableException exception) {
-<span class="nc" id="L82">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, &quot;Malformed or invalid request body.&quot;);</span>
+<span class="fc" id="L82">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, &quot;Malformed or invalid request body.&quot;);</span>
     }
 
     /**
@@ -91,10 +91,10 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleTypeMismatch(
             MethodArgumentTypeMismatchException exception) {
-<span class="nc" id="L94">        return build(</span>
+<span class="fc" id="L94">        return build(</span>
                 HttpStatus.BAD_REQUEST,
                 &quot;BAD_REQUEST&quot;,
-<span class="nc" id="L97">                &quot;Invalid value for parameter '&quot; + exception.getName() + &quot;'.&quot;</span>
+<span class="fc" id="L97">                &quot;Invalid value for parameter '&quot; + exception.getName() + &quot;'.&quot;</span>
         );
     }
 
@@ -106,7 +106,7 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleIllegalArgument(IllegalArgumentException exception) {
-<span class="nc" id="L109">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, exception.getMessage());</span>
+<span class="fc" id="L109">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, exception.getMessage());</span>
     }
 
     /**
@@ -117,8 +117,8 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleUnexpectedException(Exception exception) {
-<span class="nc" id="L120">        logger.error(&quot;Unhandled API exception&quot;, exception);</span>
-<span class="nc" id="L121">        return build(</span>
+<span class="fc" id="L120">        logger.error(&quot;Unhandled API exception&quot;, exception);</span>
+<span class="fc" id="L121">        return build(</span>
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 &quot;INTERNAL_SERVER_ERROR&quot;,
                 &quot;An unexpected error occurred.&quot;

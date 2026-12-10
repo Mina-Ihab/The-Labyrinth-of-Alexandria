@@ -35,7 +35,7 @@ public class AppConfig implements WebMvcConfigurer {
     }
 
     /**
-     * Loads the bundled maze files ({@code maze-1} and {@code maze-2}) into {@link GameRegistry}
+     * Loads the bundled maze files ({@code maze-1} through {@code maze-7}) into {@link GameRegistry}
      * when the Spring Boot application starts.
      *
      * @param registry the injected {@link GameRegistry} singleton.
@@ -47,6 +47,11 @@ public class AppConfig implements WebMvcConfigurer {
             MazeSource loader = new TextMazeLoader();
             registerBundledMaze(registry, loader, "maze-1", "mazes/maze-1.txt");
             registerBundledMaze(registry, loader, "maze-2", "mazes/maze-2.txt");
+            registerBundledMaze(registry, loader, "maze-3", "mazes/maze-3.txt");
+            registerBundledMaze(registry, loader, "maze-4", "mazes/maze-4.txt");
+            registerBundledMaze(registry, loader, "maze-5", "mazes/maze-5.txt");
+            registerBundledMaze(registry, loader, "maze-6", "mazes/maze-6.txt");
+            registerBundledMaze(registry, loader, "maze-7", "mazes/maze-7.txt");
         };
     }
 

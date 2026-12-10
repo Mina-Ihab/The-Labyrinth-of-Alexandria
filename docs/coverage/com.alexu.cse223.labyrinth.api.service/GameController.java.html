@@ -54,13 +54,13 @@ public class GameController {
      */
     @GetMapping(&quot;/mazes/{mazeId}&quot;)
     public MazeDTO getMaze(@PathVariable(&quot;mazeId&quot;) String mazeId) {
-<span class="nc" id="L57">        return facade.getMaze(mazeId);</span>
+<span class="fc" id="L57">        return facade.getMaze(mazeId);</span>
     }
 
     /** Returns the difficulty choices the client can offer before starting a game. */
     @GetMapping(&quot;/levels&quot;)
     public List&lt;Level&gt; getLevels() {
-<span class="nc" id="L63">        return facade.listLevels();</span>
+<span class="fc" id="L63">        return facade.listLevels();</span>
     }
 
     /**
@@ -84,7 +84,7 @@ public class GameController {
     @GetMapping(&quot;/games&quot;)
     public List&lt;GameSummaryDTO&gt; listGames(
             @RequestParam(name = &quot;status&quot;, required = false) GameStatus status) {
-<span class="nc" id="L87">        return facade.listGames(status);</span>
+<span class="fc" id="L87">        return facade.listGames(status);</span>
     }
 
     /**
@@ -95,7 +95,7 @@ public class GameController {
      */
     @GetMapping(&quot;/games/{id}&quot;)
     public GameStateDTO getGame(@PathVariable(&quot;id&quot;) String gameId) {
-<span class="nc" id="L98">        return facade.getGame(gameId);</span>
+<span class="fc" id="L98">        return facade.getGame(gameId);</span>
     }
 
     /**
@@ -132,7 +132,7 @@ public class GameController {
      */
     @PostMapping(&quot;/games/{id}/restart&quot;)
     public GameStateDTO restartGame(@PathVariable(&quot;id&quot;) String gameId) {
-<span class="nc" id="L135">        return facade.restartGame(gameId);</span>
+<span class="fc" id="L135">        return facade.restartGame(gameId);</span>
     }
 
     /**

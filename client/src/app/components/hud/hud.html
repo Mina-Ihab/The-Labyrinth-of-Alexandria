@@ -1,0 +1,26 @@
+<section class="hud" aria-label="Game HUD">
+  @if (hud$ | async; as hud) {
+    <div class="hud-item">
+      <span>Lives</span>
+      <strong>{{ hud.lives }}</strong>
+    </div>
+    <div class="hud-item">
+      <span>Gems</span>
+      <strong>{{ hud.gems }}</strong>
+    </div>
+    <div class="hud-item">
+      <span>Turn</span>
+      <strong>{{ hud.turn }}</strong>
+    </div>
+    <div class="hud-item">
+      <span>Position</span>
+      <strong>({{ hud.position.x }}, {{ hud.position.y }})</strong>
+    </div>
+    <div class="hud-item">
+      <span>Bearing</span>
+      <strong>{{ hud.bearing | number:'1.0-0' }}&deg;</strong>
+    </div>
+  } @else {
+    <p class="hud-loading">Loading HUD...</p>
+  }
+</section>

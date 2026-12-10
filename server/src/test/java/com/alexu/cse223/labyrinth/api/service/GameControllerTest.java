@@ -1,10 +1,13 @@
 package com.alexu.cse223.labyrinth.api.service;
 
 import com.alexu.cse223.labyrinth.api.dto.GameStateDTO;
+import com.alexu.cse223.labyrinth.api.dto.GameSummaryDTO;
 import com.alexu.cse223.labyrinth.api.dto.HudDTO;
+import com.alexu.cse223.labyrinth.api.dto.MazeDTO;
 import com.alexu.cse223.labyrinth.api.dto.MazeInfoDTO;
 import com.alexu.cse223.labyrinth.api.dto.MoveResponseDTO;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
 import com.alexu.cse223.labyrinth.domain.model.enums.Level;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.GameFinishedException;
@@ -60,6 +63,9 @@ class GameControllerTest {
     }
 
     @Test
+    /**
+     * Verifies the maze catalog endpoint returns an HTTP 200 response.
+     */
     void listMazesReturnsOkWithCatalog() throws Exception {
         when(gameFacade.listMazes()).thenReturn(List.of(new MazeInfoDTO("maze-1", 8, 8)));
 
@@ -70,6 +76,9 @@ class GameControllerTest {
     }
 
     @Test
+    /**
+     * Verifies a valid game creation request returns HTTP 201.
+     */
     void startGameReturnsCreated() throws Exception {
         when(gameFacade.startGame(any())).thenReturn(sampleState("g-1", GameStatus.PLAYING, 0, List.of()));
 
@@ -84,6 +93,9 @@ class GameControllerTest {
     }
 
     @Test
+    /**
+     * Verifies a move response contains the updated game state and HUD.
+     */
     void moveGameReturnsUpdatedStateAndHud() throws Exception {
         GameStateDTO state = sampleState("g-1", GameStatus.PLAYING, 1, List.of("HERO_MOVED: (2, 1)"));
         HudDTO hud = new HudDTO(3, new Position(2, 1), 1, 90.0, 0, Level.EASY);
@@ -101,6 +113,9 @@ class GameControllerTest {
     }
 
     @Test
+    /**
+     * Verifies the dedicated HUD endpoint returns the projected HUD DTO.
+     */
     void getHudReturnsHudDto() throws Exception {
         when(gameFacade.getHud("g-1"))
                 .thenReturn(new HudDTO(3, new Position(1, 1), 0, 45.0, 0, Level.MEDIUM));
@@ -112,6 +127,68 @@ class GameControllerTest {
     }
 
     @Test
+    /**
+     * Verifies maze detail and difficulty-level endpoints.
+     */
+    void getMazeAndLevelsReturnCatalogData() throws Exception {
+        CellType[][] cells = new CellType[8][8];
+        for (int y = 0; y < 8; y++) {
+            for (int x = 0; x < 8; x++) {
+                cells[y][x] = CellType.FLOOR;
+            }
+        }
+        when(gameFacade.getMaze("maze-1"))
+                .thenReturn(new MazeDTO("maze-1", 8, 8, cells));
+        when(gameFacade.listLevels()).thenReturn(List.of(Level.EASY, Level.MEDIUM, Level.HARD));
+
+        mockMvc.perform(get("/api/mazes/maze-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("maze-1"))
+                .andExpect(jsonPath("$.width").value(8));
+
+        mockMvc.perform(get("/api/levels"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").value("EASY"));
+    }
+
+    @Test
+    /**
+     * Verifies single-game retrieval and status-filtered game listing.
+     */
+    void getGameAndListGamesReturnGameData() throws Exception {
+        when(gameFacade.getGame("g-1"))
+                .thenReturn(sampleState("g-1", GameStatus.PLAYING, 3, List.of()));
+        when(gameFacade.listGames(GameStatus.PLAYING))
+                .thenReturn(List.of(new GameSummaryDTO(
+                        "g-1", "Mina", "maze-1", Level.EASY,
+                        GameStatus.PLAYING, 3, 3, 1)));
+
+        mockMvc.perform(get("/api/games/g-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.turn").value(3));
+
+        mockMvc.perform(get("/api/games").queryParam("status", "PLAYING"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].gameId").value("g-1"));
+    }
+
+    @Test
+    /**
+     * Verifies restart restores a playable session and returns turn zero.
+     */
+    void restartGameReturnsResetState() throws Exception {
+        when(gameFacade.restartGame("g-1"))
+                .thenReturn(sampleState("g-1", GameStatus.PLAYING, 0, List.of()));
+
+        mockMvc.perform(post("/api/games/g-1/restart"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.turn").value(0));
+    }
+
+    @Test
+    /**
+     * Verifies the delete endpoint returns HTTP 204.
+     */
     void deleteGameReturnsNoContent() throws Exception {
         doNothing().when(gameFacade).deleteGame("g-1");
 
@@ -120,6 +197,9 @@ class GameControllerTest {
     }
 
     @Test
+    /**
+     * Verifies illegal move, not-found, and finished-game HTTP mappings.
+     */
     void illegalMoveReturns400NotFoundReturns404FinishedReturns409() throws Exception {
         when(gameFacade.moveGame(eq("g-wall"), any()))
                 .thenThrow(new IllegalMoveException("Cannot move into wall"));
