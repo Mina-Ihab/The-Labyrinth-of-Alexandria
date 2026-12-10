@@ -10,6 +10,8 @@ export interface GameStateDto {
   lives: number;
   turn: number;
   gems: number;
+  elapsedSeconds?: number;
+  score?: number;
   seed: number;
   hero: Position;
   enemies: Position[];

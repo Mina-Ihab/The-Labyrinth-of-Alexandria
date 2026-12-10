@@ -1,10 +1,15 @@
 <h1>The Labyrinth of Alexandria</h1>
 
-@if (!game) {
-  <app-start-game-form (gameStarted)="game = $event" />
+@if (gameState(); as state) {
+  @if (isFinished()) {
+    <app-end-score-screen />
+  } @else {
+    <app-maze-board
+      [mazeId]="state.mazeId"
+      [gameId]="state.gameId"
+    />
+    <app-event-log />
+  }
 } @else {
-  <app-maze-board
-    [mazeId]="game.mazeId"
-    [gameId]="game.gameId"
-  />
+  <app-start-game-form />
 }

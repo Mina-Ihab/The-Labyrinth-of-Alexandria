@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(180, 120, 52, 0.14) 0%, transparent 55%),
+    linear-gradient(180deg, #f3ecde 0%, #e8dec8 60%, #dfd2b6 100%);
+  color: #261f18;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  padding: 28px 16px 48px;
+}
+
+h1 {
+  margin: 0 0 28px;
+  text-align: center;
+  font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #3b2612;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.85);
+}

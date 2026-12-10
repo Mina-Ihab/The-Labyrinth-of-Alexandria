@@ -1,0 +1,41 @@
+@if (gameState$ | async; as state) {
+  <section class="end-screen" [class.won]="state.status === 'WON'" [class.lost]="state.status === 'LOST'">
+    <header class="end-header">
+      <h2>{{ state.status === 'WON' ? 'Victory! You Escaped the Labyrinth' : 'Defeat! The Labyrinth Claimed You' }}</h2>
+      <p class="status-badge">{{ state.status }}</p>
+    </header>
+
+    <div class="score-highlight">
+      <span class="score-label">Final Score</span>
+      <strong class="score-value">{{ state.score ?? 0 }}</strong>
+    </div>
+
+    <dl class="stats-grid">
+      <div class="stat-card">
+        <dt>Gems Collected</dt>
+        <dd>{{ state.gems }}</dd>
+      </div>
+      <div class="stat-card">
+        <dt>Turns Taken</dt>
+        <dd>{{ state.turn }}</dd>
+      </div>
+      <div class="stat-card">
+        <dt>Lives Remaining</dt>
+        <dd>{{ (hud$ | async)?.lives ?? 0 }}</dd>
+      </div>
+      <div class="stat-card">
+        <dt>Elapsed Time</dt>
+        <dd>{{ (formattedTime$ | async) ?? '00:00 (0s)' }}</dd>
+      </div>
+    </dl>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" [disabled]="(loading$ | async) ?? false" (click)="restart()">
+        {{ (loading$ | async) ? 'Restarting...' : 'Play Again' }}
+      </button>
+      <button type="button" class="btn-secondary" [disabled]="(loading$ | async) ?? false" (click)="newGame()">
+        New Game
+      </button>
+    </div>
+  </section>
+}
