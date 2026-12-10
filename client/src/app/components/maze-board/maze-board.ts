@@ -1,4 +1,5 @@
-import { Component, HostListener, inject, input, OnInit } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, input, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GameApiService } from '../../services/game-api.service';
 import { MazeDto } from '../../models/maze-dto.model';
 import { GameStateDto } from '../../models/game-state-dto.model';
@@ -20,12 +21,21 @@ export class MazeBoard implements OnInit {
   // Inject api service dependency
   gameApiService = inject(GameApiService);
   private readonly store = inject(GameStoreService);
+  private readonly destroyRef = inject(DestroyRef);
   // Optional MazeDto
   maze?: MazeDto;
   game?: GameStateDto;
 
   // The initialization
   ngOnInit() {
+    this.store.gameState$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((state) => {
+        if (state && state.gameId === this.gameId()) {
+          this.game = state;
+        }
+      });
+
     // '.subscribe' to listen to the result of the request
     this.gameApiService.getMaze(this.mazeId()).subscribe({
       // request succeeded
@@ -84,15 +94,7 @@ export class MazeBoard implements OnInit {
       return;
     }
 
-    this.gameApiService.makeMove(this.gameId(), direction).subscribe({
-      next: (response) => {
-        this.game = response.gameState;
-        this.store.refreshHud(this.gameId());
-      },
-      error: (error) => {
-        console.error('Failed to move hero:', error);
-      },
-    });
+    this.store.move(direction);
   }
 
   /**

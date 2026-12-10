@@ -235,14 +235,17 @@ public class GameFacade {
      * move requests pass the events collected for that turn.
      */
     private GameStateDTO toGameStateDTO(GameSession session, List<String> events) {
+        int remainingLives = session.getHero().getLives();
         return new GameStateDTO(
                 session.getGameId(),
                 session.getMazeId(),
                 session.getState().getStatus(),
                 session.getLevel(),
-                session.getHero().getLives(),
+                remainingLives,
                 session.getState().getTurn(),
                 session.getState().getGemsCollected(),
+                session.getState().getElapsedSeconds(),
+                session.getState().calculateScore(remainingLives),
                 session.getState().getSeed(),
                 session.getHero().getPosition(),
                 session.getEnemies().stream().map(enemy -> enemy.getPosition()).toList(),
