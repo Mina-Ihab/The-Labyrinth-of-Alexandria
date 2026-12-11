@@ -108,4 +108,33 @@ class TurnEngineTest {
         assertEquals(new Position(1, 1), hud.getHeroPosition());
         assertEquals(2, hud.getRemainingLives());
     }
+
+    @Test
+    void heroCannotLoseTwoLivesInOneTurn() {
+        int size = 8;
+        CellType[][] cells = new CellType[size][size];
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                boolean border = (r == 0 || c == 0 || r == size - 1 || c == size - 1);
+                cells[r][c] = border ? CellType.WALL : CellType.FLOOR;
+            }
+        }
+        cells[1][1] = CellType.ENTRANCE;
+        cells[1][2] = CellType.WELL;
+        cells[6][6] = CellType.EXIT;
+
+        Maze maze = new Maze(size, size, cells, Map.of());
+        GameState state = new GameState(0, 0, GameStatus.PLAYING, Instant.now(), 11L);
+        Hero hero = new Hero(new Position(1, 1));
+        // Enemy is already standing on ENTRANCE (1,1) when hero steps into WELL (2,1).
+        List<Enemy> enemies = new ArrayList<>(List.of(new Enemy(new Position(1, 1))));
+        TurnEngine engine = new TurnEngine(
+                state, maze, hero, enemies, new ArrayList<>(),
+                new CollisionResolver(), new GemSpawner(new Random(11L), 0.0, 3));
+
+        engine.move(Direction.RIGHT);
+
+        assertEquals(2, hero.getLives(), "Hero should lose at most 1 life per turn");
+        assertEquals(new Position(1, 1), hero.getPosition());
+    }
 }

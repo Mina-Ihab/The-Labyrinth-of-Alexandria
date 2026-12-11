@@ -155,3 +155,26 @@
     padding: 6px;
   }
 }
+
+.board-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #4c1d24;
+  color: #fca5a5;
+  border: 1px solid #991b1b;
+  font-size: 0.9rem;
+}
+
+.board-error-dismiss {
+  background: transparent;
+  color: #fecaca;
+  border: 1px solid #f87171;
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+}

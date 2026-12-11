@@ -138,13 +138,17 @@ public class TurnEngine {
 
         moveEnemies();
 
-        Position beforeEnemyCollisions = hero.getPosition();
-        CollisionResult enemyStep =
-                resolver.resolveEnemyCollisions(maze, hero, enemies, state);
-        publishCollisionEvents(enemyStep, beforeEnemyCollisions);
+        // A hero who already lost a life and respawned at ENTRANCE this turn cannot
+        // lose a second life in the same turn.
+        if (heroStep.lifeLossCause() == null) {
+            Position beforeEnemyCollisions = hero.getPosition();
+            CollisionResult enemyStep =
+                    resolver.resolveEnemyCollisions(maze, hero, enemies, state);
+            publishCollisionEvents(enemyStep, beforeEnemyCollisions);
 
-        if (state.getStatus() != GameStatus.PLAYING) {
-            return;
+            if (state.getStatus() != GameStatus.PLAYING) {
+                return;
+            }
         }
 
         Optional<Gem> spawned = spawner.trySpawn(maze, hero, enemies, activeGems);
@@ -188,12 +192,13 @@ public class TurnEngine {
             eventPublisher.publish(new TeleportedThroughLoophole(result.teleportFrom(), result.teleportTo()));
         }
         if (result.collectedGem() != null) {
-            eventPublisher.publish(new GemCollected(state.getGemsCollected()));
+            eventPublisher.publish(new GemCollected(state.getGemsCollected(), hero.getLives()));
         }
         if (result.lifeLossCause() != null) {
             eventPublisher.publish(new LifeLost(result.lifeLossCause(), hero.getLives()));
-            if (!hero.getPosition().equals(positionBeforeCheck)) {
-                eventPublisher.publish(new HeroMoved(positionBeforeCheck, hero.getPosition()));
+            Position deathCell = (result.teleportTo() != null) ? result.teleportTo() : positionBeforeCheck;
+            if (!hero.getPosition().equals(deathCell)) {
+                eventPublisher.publish(new HeroMoved(deathCell, hero.getPosition()));
             }
         }
         if (result.resultingStatus() != GameStatus.PLAYING) {

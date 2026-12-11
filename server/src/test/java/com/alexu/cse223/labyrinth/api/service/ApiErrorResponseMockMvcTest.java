@@ -81,4 +81,12 @@ class ApiErrorResponseMockMvcTest {
         mockMvc.perform(get("/api/games/some-id/moves"))
                 .andExpect(status().isMethodNotAllowed());
     }
+
+    @Test
+    void whenContentTypeIsUnsupported_returns415UnsupportedMediaType() throws Exception {
+        mockMvc.perform(post("/api/games")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("playerName=Justin"))
+                .andExpect(status().isUnsupportedMediaType());
+    }
 }

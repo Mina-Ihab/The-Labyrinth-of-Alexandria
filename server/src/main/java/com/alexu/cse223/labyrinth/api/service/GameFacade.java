@@ -192,21 +192,26 @@ public class GameFacade {
     public void deleteGame(String gameId) {
         withGameLock(gameId, () -> {
             registry.removeGame(gameId);
+            if (gameId != null) {
+                ReentrantLock lock = sessionLocks.get(gameId);
+                if (lock != null && !lock.hasQueuedThreads()) {
+                    sessionLocks.remove(gameId, lock);
+                }
+            }
             return null;
         });
-        if (gameId != null) {
-            sessionLocks.remove(gameId);
-        }
     }
 
     /**
      * Serializes concurrent operations targeting the same {@code gameId} without
-     * blocking requests for other game sessions.
+     * blocking requests for other game sessions. Verifies the game exists before
+     * allocating a lock so unknown IDs never leak entries in {@code sessionLocks}.
      */
     private <T> T withGameLock(String gameId, Supplier<T> action) {
         if (gameId == null || gameId.isBlank()) {
             return action.get();
         }
+        registry.getGame(gameId);
         ReentrantLock lock = sessionLocks.computeIfAbsent(gameId, id -> new ReentrantLock());
         lock.lock();
         try {
@@ -225,19 +230,33 @@ public class GameFacade {
      * @return matching summaries, or an empty list when no games match
      */
     public List<GameSummaryDTO> listGames(GameStatus status) {
-        return registry.listGames().stream()
-                .filter(session -> status == null || session.getState().getStatus() == status)
-                .map(session -> new GameSummaryDTO(
-                        session.getGameId(),
-                        session.getPlayerName(),
-                        session.getMazeId(),
-                        session.getLevel(),
-                        session.getState().getStatus(),
-                        session.getState().getTurn(),
-                        session.getHero().getLives(),
-                        session.getState().getGemsCollected()
-                ))
-                .toList();
+        List<GameSummaryDTO> summaries = new ArrayList<>();
+        for (GameSession candidate : registry.listGames()) {
+            try {
+                GameSummaryDTO summary = withGameLock(candidate.getGameId(), () -> {
+                    GameSession session = registry.getGame(candidate.getGameId());
+                    if (status != null && session.getState().getStatus() != status) {
+                        return null;
+                    }
+                    return new GameSummaryDTO(
+                            session.getGameId(),
+                            session.getPlayerName(),
+                            session.getMazeId(),
+                            session.getLevel(),
+                            session.getState().getStatus(),
+                            session.getState().getTurn(),
+                            session.getHero().getLives(),
+                            session.getState().getGemsCollected()
+                    );
+                });
+                if (summary != null) {
+                    summaries.add(summary);
+                }
+            } catch (NotFoundException ignored) {
+                // Session was deleted concurrently while listing; omit it from the snapshot.
+            }
+        }
+        return summaries;
     }
 
     /**

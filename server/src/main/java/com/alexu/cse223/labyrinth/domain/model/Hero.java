@@ -2,7 +2,7 @@ package com.alexu.cse223.labyrinth.domain.model;
 
 /**
  * Represents the main character attributes, such as the player position
- * the player's lives, and a boolean flag for the teleportation of the player.
+ * and the player's lives.
  */
 public class Hero {
     public static final int START_LIVES = 3;
@@ -10,9 +10,6 @@ public class Hero {
 
     private Position position;
     private int lives;
-
-    // boolean flag to prevent the player from having infinite teleportation.
-    private boolean justTeleported;
 
     /**
      * Construct a hero with his starter attribute.
@@ -26,7 +23,6 @@ public class Hero {
 
         this.position = startPos;
         this.lives = START_LIVES;
-        this.justTeleported = false;
     }
 
     /**
@@ -78,20 +74,6 @@ public class Hero {
      */
     public int getLives() {
         return lives;
-    }
-
-    /**
-     * @return the boolean flag of the teleportation.
-     */
-    public boolean isJustTeleported() {
-        return justTeleported;
-    }
-
-    /**
-     * @param justTeleported the new boolean value of the teleportation flag.
-     */
-    public void setJustTeleported(boolean justTeleported) {
-        this.justTeleported = justTeleported;
     }
 
 }

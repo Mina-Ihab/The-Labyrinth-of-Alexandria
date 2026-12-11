@@ -25,8 +25,10 @@ describe('MazeBoard', () => {
           useValue: {
             gameState$: of(null),
             hud$: of(null),
+            error$: of(null),
             refreshHud: () => {},
             move: () => {},
+            clearError: () => {},
           },
         },
       ],

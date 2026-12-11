@@ -7,6 +7,13 @@
 
     <app-hud [gameId]="gameId()" />
 
+    @if (error$ | async; as errorMessage) {
+      <div class="board-error" role="alert">
+        <span>{{ errorMessage }}</span>
+        <button type="button" class="board-error-dismiss" (click)="clearError()">Dismiss</button>
+      </div>
+    }
+
     <div
       class="maze-grid"
       [style.grid-template-columns]="'repeat(' + currentMaze.width + ', 1fr)'"

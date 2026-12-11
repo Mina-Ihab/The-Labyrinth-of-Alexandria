@@ -61,14 +61,11 @@ class HudProjectorTest {
      */
     @Test
     void gemCollectedEventUpdatesTotalGemsAndLivesCappedAtMax() {
-        hudProjector.onEvent(new GemCollected(1));
+        hudProjector.onEvent(new GemCollected(1, 4));
         assertEquals(1, hudProjector.getTotalGemsCollected());
         assertEquals(4, hudProjector.getRemainingLives());
 
-        hudProjector.onEvent(new GemCollected(2));
-        assertEquals(5, hudProjector.getRemainingLives());
-
-        hudProjector.onEvent(new GemCollected(3));
+        hudProjector.onEvent(new GemCollected(2, 5));
         assertEquals(5, hudProjector.getRemainingLives());
     }
 

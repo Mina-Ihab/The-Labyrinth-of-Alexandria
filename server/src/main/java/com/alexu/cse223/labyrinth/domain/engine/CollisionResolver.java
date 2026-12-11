@@ -133,11 +133,10 @@ public class CollisionResolver {
     }
 
     // Applies the shared life-loss rule: decrement lives, return hero to ENTRANCE,
-    // reset teleportation guard, and transition to LOST if no lives remain.
+    // and transition to LOST if no lives remain.
     private void applyLifeLoss(Maze maze, Hero hero, GameState state) {
         hero.loseLife();
         hero.setPosition(maze.entrance());
-        hero.setJustTeleported(false);
 
         if (hero.getLives() <= 0) {
             state.setStatus(GameStatus.LOST);

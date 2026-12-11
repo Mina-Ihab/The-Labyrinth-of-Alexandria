@@ -89,7 +89,7 @@ Enums are sent as upper-case text.
 `GameStateDto`
 ```json
 { "gameId": "7", "mazeId": "maze1", "status": "PLAYING", "level": "EASY",
-  "lives": 3, "turn": 5, "gems": 0, "seed": 42,
+  "lives": 3, "turn": 5, "gems": 0, "elapsedSeconds": 14, "score": 247, "seed": 42,
   "hero": { "x": 1, "y": 2 },
   "enemies": [ { "x": 4, "y": 4 } ],
   "gemsOnBoard": [ { "x": 3, "y": 1 } ],
@@ -103,7 +103,7 @@ from the same response, without making a second HUD request:
 {
   "gameState": {
     "gameId": "7", "mazeId": "maze1", "status": "PLAYING", "level": "EASY",
-    "lives": 3, "turn": 6, "gems": 0, "seed": 42,
+    "lives": 3, "turn": 6, "gems": 0, "elapsedSeconds": 16, "score": 238, "seed": 42,
     "hero": { "x": 1, "y": 2 },
     "enemies": [ { "x": 4, "y": 4 } ],
     "gemsOnBoard": [ { "x": 3, "y": 1 } ],

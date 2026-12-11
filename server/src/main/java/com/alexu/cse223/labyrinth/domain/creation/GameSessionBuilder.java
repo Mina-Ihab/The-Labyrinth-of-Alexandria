@@ -3,6 +3,7 @@ package com.alexu.cse223.labyrinth.domain.creation;
 import com.alexu.cse223.labyrinth.domain.engine.CollisionResolver;
 import com.alexu.cse223.labyrinth.domain.engine.GemSpawner;
 import com.alexu.cse223.labyrinth.domain.engine.RandomSource;
+import com.alexu.cse223.labyrinth.domain.engine.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.engine.TurnEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventLogListener;
 import com.alexu.cse223.labyrinth.domain.events.GameEventPublisher;
@@ -156,17 +157,7 @@ public class GameSessionBuilder {
         long resolvedSeed = (seed != null) ? seed : DEFAULT_SEED_GENERATOR.nextLong();
         // Use a single shared Random stream for initial enemy spawning, gem spawning, and enemy AI.
         Random sessionRandom = new Random(resolvedSeed);
-        RandomSource spawnRandom = new RandomSource() {
-            @Override
-            public int nextInt(int bound) {
-                return sessionRandom.nextInt(bound);
-            }
-
-            @Override
-            public double nextDouble() {
-                return sessionRandom.nextDouble();
-            }
-        };
+        RandomSource spawnRandom = new SeededRandomSource(sessionRandom);
 
         GameEntityFactory factory = GameEntityFactory.forLevel(level);
         Hero hero = factory.createHero(maze);

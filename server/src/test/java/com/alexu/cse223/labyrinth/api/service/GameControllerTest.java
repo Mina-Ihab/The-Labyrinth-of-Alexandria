@@ -54,6 +54,8 @@ class GameControllerTest {
                 3,
                 turn,
                 0,
+                0L,
+                0,
                 42L,
                 new Position(1, 1),
                 List.of(new Position(4, 4)),

@@ -1,4 +1,5 @@
 import { Component, DestroyRef, HostListener, inject, input, OnInit, signal } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GameApiService } from '../../services/game-api.service';
 import { MazeDto } from '../../models/maze-dto.model';
@@ -8,7 +9,7 @@ import { Hud } from '../hud/hud';
 import { GameStoreService } from '../../services/game-store.service';
 
 @Component({
-  imports: [Hud],
+  imports: [AsyncPipe, Hud],
   selector: 'app-maze-board',
   styleUrl: './maze-board.css',
   templateUrl: './maze-board.html',
@@ -26,6 +27,11 @@ export class MazeBoard implements OnInit {
   // Signals ensure zoneless change detection updates the board whenever data arrives
   readonly maze = signal<MazeDto | undefined>(undefined);
   readonly game = signal<GameStateDto | undefined>(undefined);
+  readonly error$ = this.store.error$;
+
+  clearError(): void {
+    this.store.clearError();
+  }
 
   // Initialization
   ngOnInit() {
@@ -49,7 +55,10 @@ export class MazeBoard implements OnInit {
     if (!this.game()) {
       this.gameApiService.getGame(this.gameId()).subscribe({
         next: (game) => {
-          this.game.set(game);
+          // Only apply the initial fetch if no newer state arrived via gameState$ while in flight.
+          if (!this.game()) {
+            this.game.set(game);
+          }
         },
         error: (error) => {
           console.error('Failed to load game:', error);

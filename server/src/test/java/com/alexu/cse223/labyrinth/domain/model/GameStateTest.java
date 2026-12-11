@@ -63,4 +63,13 @@ class GameStateTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new GameState(0, 0, GameStatus.PLAYING, null, 1L));
     }
+
+    // Checks that setTurn and setGemsCollected reject negative values.
+    @Test
+    void settersRejectNegativeTurnAndGemCount() {
+        GameState state = new GameState(0, 0, GameStatus.PLAYING, Instant.now(), 1L);
+
+        assertThrows(IllegalArgumentException.class, () -> state.setTurn(-1));
+        assertThrows(IllegalArgumentException.class, () -> state.setGemsCollected(-1));
+    }
 }

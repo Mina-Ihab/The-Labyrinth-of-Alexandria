@@ -24,25 +24,4 @@ public record GameStateDTO(
         List<Position> enemies,
         List<Position> gemsOnBoard,
         List<String> events
-) {
-    /**
-     * Convenience constructor defaulting {@code elapsedSeconds} and {@code score} to zero
-     * for callers or tests that do not specify them.
-     */
-    public GameStateDTO(
-            String gameId,
-            String mazeId,
-            GameStatus status,
-            Level level,
-            int lives,
-            int turn,
-            int gems,
-            long seed,
-            Position hero,
-            List<Position> enemies,
-            List<Position> gemsOnBoard,
-            List<String> events
-    ) {
-        this(gameId, mazeId, status, level, lives, turn, gems, 0L, 0, seed, hero, enemies, gemsOnBoard, events);
-    }
-}
+) {}
