@@ -69,4 +69,16 @@ class ApiErrorResponseMockMvcTest {
                         .content(conflictPayload))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    void whenEndpointDoesNotExist_returns404NotFound() throws Exception {
+        mockMvc.perform(get("/api/does-not-exist"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void whenHttpMethodIsUnsupported_returns405MethodNotAllowed() throws Exception {
+        mockMvc.perform(get("/api/games/some-id/moves"))
+                .andExpect(status().isMethodNotAllowed());
+    }
 }

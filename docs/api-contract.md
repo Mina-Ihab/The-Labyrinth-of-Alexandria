@@ -25,7 +25,7 @@ The server owns all game rules. The client only sends choices and displays resul
 | 6 | `GET /games/{id}` | Gets the current state of one game. | none | 200 `GameStateDto` | 404 unknown game |
 | 7 | `POST /games/{id}/moves` | Moves the hero one turn and returns the updated state, events, and HUD. | `{direction}` | 200 `MoveResponseDto` | 404 unknown game; 400 missing or invalid direction, illegal move; 409 game finished |
 | 8 | `GET /games/{id}/hud` | Gets the latest HUD values for one game. | none | 200 `HudDto` | 404 unknown game |
-| 9 | `POST /games/{id}/restart` | Restarts a game with its original maze, level, seed, and player. | none | 200 `GameStateDto` (turn 1) | 404 unknown game |
+| 9 | `POST /games/{id}/restart` | Restarts a game with its original maze, level, seed, and player. | none | 200 `GameStateDto` (turn 0) | 404 unknown game |
 | 10 | `DELETE /games/{id}` | Deletes a saved game. | none | 204 no content | 404 unknown game |
 
 ### Rules behind the codes
@@ -136,7 +136,7 @@ POST /api/games/7/moves {"direction":"UP"}    -> 200, updated state and HUD
 POST /api/games/7/moves {"direction":"UP"}    -> 400 {"message":"Cannot move into a wall"}
 POST /api/games/7/moves {"direction":"UPP"}   -> 400 {"message":"Invalid direction: UPP"}
 GET  /api/games                               -> list with game 7
-POST /api/games/7/restart                     -> 200, turn 1
+POST /api/games/7/restart                     -> 200, turn 0
 DELETE /api/games/7                           -> 204
 GET  /api/games/7                             -> 404 {"message":"Game 7 does not exist"}
 ```

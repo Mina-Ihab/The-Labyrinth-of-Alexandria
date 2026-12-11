@@ -23,8 +23,10 @@ describe('MazeBoard', () => {
         {
           provide: GameStoreService,
           useValue: {
+            gameState$: of(null),
             hud$: of(null),
             refreshHud: () => {},
+            move: () => {},
           },
         },
       ],

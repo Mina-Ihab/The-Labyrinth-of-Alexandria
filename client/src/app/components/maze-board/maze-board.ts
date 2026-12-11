@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, inject, input, OnInit } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, input, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GameApiService } from '../../services/game-api.service';
 import { MazeDto } from '../../models/maze-dto.model';
@@ -14,57 +14,58 @@ import { GameStoreService } from '../../services/game-store.service';
   templateUrl: './maze-board.html',
 })
 export class MazeBoard implements OnInit {
-  // Parent must send this variables
+  // Parent must send these inputs
   mazeId = input.required<string>();
   gameId = input.required<string>();
 
-  // Inject api service dependency
+  // Inject API service and centralized store
   gameApiService = inject(GameApiService);
   private readonly store = inject(GameStoreService);
   private readonly destroyRef = inject(DestroyRef);
-  // Optional MazeDto
-  maze?: MazeDto;
-  game?: GameStateDto;
 
-  // The initialization
+  // Signals ensure zoneless change detection updates the board whenever data arrives
+  readonly maze = signal<MazeDto | undefined>(undefined);
+  readonly game = signal<GameStateDto | undefined>(undefined);
+
+  // Initialization
   ngOnInit() {
     this.store.gameState$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((state) => {
         if (state && state.gameId === this.gameId()) {
-          this.game = state;
+          this.game.set(state);
         }
       });
 
-    // '.subscribe' to listen to the result of the request
     this.gameApiService.getMaze(this.mazeId()).subscribe({
-      // request succeeded
       next: (maze) => {
-        this.maze = maze;
+        this.maze.set(maze);
       },
-      // request failed
       error: (error) => {
         console.error('Failed to load maze:', error);
       },
     });
 
-    this.gameApiService.getGame(this.gameId()).subscribe({
-      next: (game) => {
-        this.game = game;
-      },
-      error: (error) => {
-        console.error('Failed to load game:', error);
-      },
-    });
+    if (!this.game()) {
+      this.gameApiService.getGame(this.gameId()).subscribe({
+        next: (game) => {
+          this.game.set(game);
+        },
+        error: (error) => {
+          console.error('Failed to load game:', error);
+        },
+      });
+    }
   }
 
   /**
-   * Check if this position is a hero position.
+   * Check if this position is the hero's position.
    * @param x the column in the grid.
    * @param y the row in the grid.
    */
   isHero(x: number, y: number): boolean {
-    return this.game?.hero.x === x && this.game?.hero.y === y;
+    const current = this.game();
+    return current?.hero.x === x && current?.hero.y === y;
   }
 
   /**
@@ -73,7 +74,7 @@ export class MazeBoard implements OnInit {
    * @param y the row in the grid.
    */
   isEnemy(x: number, y: number): boolean {
-    return this.game?.enemies.some((enemy) => enemy.x === x && enemy.y === y) ?? false;
+    return this.game()?.enemies.some((enemy) => enemy.x === x && enemy.y === y) ?? false;
   }
 
   /**
@@ -82,15 +83,17 @@ export class MazeBoard implements OnInit {
    * @param y the row in the grid.
    */
   isGem(x: number, y: number): boolean {
-    return this.game?.gemsOnBoard.some((gem) => gem.x === x && gem.y === y) ?? false;
+    return this.game()?.gemsOnBoard.some((gem) => gem.x === x && gem.y === y) ?? false;
   }
 
   /**
-   * Sends a movement request and updates the game state.
+   * Dispatches a movement request through the centralized GameStoreService
+   * so the board, HUD, event log, and end-game screen all stay in sync.
    * @param direction the direction in which the hero should move.
    */
   moveHero(direction: Direction): void {
-    if (!this.game || this.game.status !== 'PLAYING') {
+    const current = this.game();
+    if (!current || current.status !== 'PLAYING') {
       return;
     }
 
@@ -101,42 +104,30 @@ export class MazeBoard implements OnInit {
    * Handles keyboard input to move the hero.
    * @param event the keyboard event.
    */
-  @HostListener('window:keydown', [`$event`])
+  @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent): void {
     let direction: Direction | undefined;
 
     switch (event.key) {
       case 'ArrowUp':
-        direction = 'UP';
-        break;
-
-      case 'ArrowDown':
-        direction = 'DOWN';
-        break;
-
-      case 'ArrowLeft':
-        direction = 'LEFT';
-        break;
-
-      case 'ArrowRight':
-        direction = 'RIGHT';
-        break;
-
       case 'w':
       case 'W':
         direction = 'UP';
         break;
 
+      case 'ArrowDown':
       case 's':
       case 'S':
         direction = 'DOWN';
         break;
 
+      case 'ArrowLeft':
       case 'a':
       case 'A':
         direction = 'LEFT';
         break;
 
+      case 'ArrowRight':
       case 'd':
       case 'D':
         direction = 'RIGHT';

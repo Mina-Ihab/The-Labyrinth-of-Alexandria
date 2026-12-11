@@ -54,7 +54,10 @@ public class MazeValidator {
         }
 
         // 3. BFS from the entrance
+        // visited[r][c] tracks cells whose neighbors have been queued for exploration.
+        // enteredLoophole[r][c] tracks loopholes we have already stepped into to teleport.
         boolean[][] visited = new boolean[height][width];
+        boolean[][] enteredLoophole = new boolean[height][width];
         Queue<int[]> queue = new ArrayDeque<>();
         queue.add(new int[]{startRow, startCol});
         visited[startRow][startCol] = true;
@@ -70,17 +73,17 @@ public class MazeValidator {
                 int nextCol = current[1] + dCol[direction];
 
                 if (nextRow < 0 || nextRow >= height || nextCol < 0 || nextCol >= width) continue;
-                if (visited[nextRow][nextCol]) continue;
                 if (grid[nextRow][nextCol] == CellType.WALL || grid[nextRow][nextCol] == CellType.WELL) continue;
 
                 if (grid[nextRow][nextCol] == CellType.LOOPHOLE) {
+                    if (enteredLoophole[nextRow][nextCol]) continue;
                     Position source = new Position(nextCol, nextRow); // Position is (column, row).
                     Position partner = pairs.get(source);
                     if (partner == null) {
                         throw new IllegalArgumentException("Loophole at " + source + " has no partner");
                     }
 
-                    visited[nextRow][nextCol] = true; // Mark the entry, but don't explore from it.
+                    enteredLoophole[nextRow][nextCol] = true;
                     if (!visited[partner.y()][partner.x()]) {
                         visited[partner.y()][partner.x()] = true;
                         // Continue the search from the paired destination.
@@ -89,6 +92,7 @@ public class MazeValidator {
                     continue;
                 }
 
+                if (visited[nextRow][nextCol]) continue;
                 visited[nextRow][nextCol] = true;
                 queue.add(new int[]{nextRow, nextCol});
             }

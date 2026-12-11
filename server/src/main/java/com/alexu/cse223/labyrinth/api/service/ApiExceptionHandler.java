@@ -5,10 +5,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.alexu.cse223.labyrinth.api.dto.ErrorDTO;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.GameFinishedException;
@@ -107,6 +110,29 @@ public class ApiExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorDTO> handleIllegalArgument(IllegalArgumentException exception) {
         return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST", exception.getMessage());
+    }
+
+    /**
+     * Handles requests to unknown API URLs with a structured 404 response.
+     *
+     * @param exception Spring MVC's missing route/resource exception
+     * @return a 404 response with the API error body
+     */
+    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    public ResponseEntity<ErrorDTO> handleMissingEndpoint(Exception exception) {
+        return build(HttpStatus.NOT_FOUND, "NOT_FOUND", "Endpoint not found.");
+    }
+
+    /**
+     * Handles unsupported HTTP methods on valid endpoints with a structured 405 response.
+     *
+     * @param exception Spring MVC's method-not-supported exception
+     * @return a 405 response with the API error body
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorDTO> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException exception) {
+        return build(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", exception.getMessage());
     }
 
     /**

@@ -24,11 +24,15 @@ import com.alexu.cse223.labyrinth.repository.GameRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 
 @Service 
 public class GameFacade {
     private final GameRegistry registry;
     private final HudDtoAdapter hudDtoAdapter = new HudDtoAdapter();
+    private final ConcurrentHashMap<String, ReentrantLock> sessionLocks = new ConcurrentHashMap<>();
     
     /**
      * Receives the registry as explicit dependencies.
@@ -114,8 +118,10 @@ public class GameFacade {
      * @return the current state of that session
      */
     public GameStateDTO getGame(String gameId) {
-        GameSession session = registry.getGame(gameId);
-        return toGameStateDTO(session, List.of());
+        return withGameLock(gameId, () -> {
+            GameSession session = registry.getGame(gameId);
+            return toGameStateDTO(session, List.of());
+        });
     }
 
     /**
@@ -128,13 +134,15 @@ public class GameFacade {
      * @return the new game state and HUD for Angular to display after the move
      */
     public MoveResponseDTO moveGame(String gameId, MoveRequest request) {
-        GameSession session = registry.getGame(gameId);
-        session.getTurnEngine().move(request.direction());
-        List<String> events = session.getEventLogListener().drainEvents();
-        return new MoveResponseDTO(
-                toGameStateDTO(session, events),
-                hudDtoAdapter.toHudDto(session)
-        );
+        return withGameLock(gameId, () -> {
+            GameSession session = registry.getGame(gameId);
+            session.getTurnEngine().move(request.direction());
+            List<String> events = session.getEventLogListener().drainEvents();
+            return new MoveResponseDTO(
+                    toGameStateDTO(session, events),
+                    hudDtoAdapter.toHudDto(session)
+            );
+        });
     }
 
     /**
@@ -145,8 +153,10 @@ public class GameFacade {
      * @return the current HUD values for that game
      */
     public HudDTO getHud(String gameId) {
-        GameSession session = registry.getGame(gameId);
-        return hudDtoAdapter.toHudDto(session);
+        return withGameLock(gameId, () -> {
+            GameSession session = registry.getGame(gameId);
+            return hudDtoAdapter.toHudDto(session);
+        });
     }
 
     /**
@@ -157,18 +167,20 @@ public class GameFacade {
      * @return the reset game state with no turn events
      */
     public GameStateDTO restartGame(String gameId) {
-        GameSession previousSession = registry.getGame(gameId);
-        GameSession restartedSession = new GameSessionBuilder()
-                .gameId(previousSession.getGameId())
-                .playerName(previousSession.getPlayerName())
-                .mazeId(previousSession.getMazeId())
-                .maze(previousSession.getMaze())
-                .level(previousSession.getLevel())
-                .seed(previousSession.getState().getSeed())
-                .build();
+        return withGameLock(gameId, () -> {
+            GameSession previousSession = registry.getGame(gameId);
+            GameSession restartedSession = new GameSessionBuilder()
+                    .gameId(previousSession.getGameId())
+                    .playerName(previousSession.getPlayerName())
+                    .mazeId(previousSession.getMazeId())
+                    .maze(previousSession.getMaze())
+                    .level(previousSession.getLevel())
+                    .seed(previousSession.getState().getSeed())
+                    .build();
 
-        registry.saveGame(restartedSession);
-        return toGameStateDTO(restartedSession, List.of());
+            registry.saveGame(restartedSession);
+            return toGameStateDTO(restartedSession, List.of());
+        });
     }
 
     /**
@@ -178,7 +190,30 @@ public class GameFacade {
      * @param gameId ID of the game to remove
      */
     public void deleteGame(String gameId) {
-        registry.removeGame(gameId);
+        withGameLock(gameId, () -> {
+            registry.removeGame(gameId);
+            return null;
+        });
+        if (gameId != null) {
+            sessionLocks.remove(gameId);
+        }
+    }
+
+    /**
+     * Serializes concurrent operations targeting the same {@code gameId} without
+     * blocking requests for other game sessions.
+     */
+    private <T> T withGameLock(String gameId, Supplier<T> action) {
+        if (gameId == null || gameId.isBlank()) {
+            return action.get();
+        }
+        ReentrantLock lock = sessionLocks.computeIfAbsent(gameId, id -> new ReentrantLock());
+        lock.lock();
+        try {
+            return action.get();
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**

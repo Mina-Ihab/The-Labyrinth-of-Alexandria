@@ -114,27 +114,26 @@ class CollisionResolverTest {
     }
 
     @Test
-    void loopholeTeleportsHeroAndDoesNotRetriggerPartner() {
+    void loopholeTeleportsHeroOncePerMoveAndAllowsAdjacentReentryNextMove() {
         Maze maze = createTestMaze();
         Hero hero = new Hero(LOOP_A);
         GameState state = newPlayingState();
         CollisionResolver resolver = new CollisionResolver();
 
-        // First step onto LOOP_A teleports hero to LOOP_B and sets justTeleported = true.
+        // Stepping onto LOOP_A teleports hero to LOOP_B in one step without bouncing back.
         CollisionResult first = resolver.resolveHeroStep(maze, hero, List.of(), new ArrayList<>(), state);
 
         assertEquals(LOOP_B, hero.getPosition());
         assertEquals(LOOP_A, first.teleportFrom());
         assertEquals(LOOP_B, first.teleportTo());
-        assertTrue(hero.isJustTeleported());
         assertEquals(Hero.START_LIVES, hero.getLives());
 
-        // If resolved again while still on LOOP_B with justTeleported = true, it must NOT bounce back.
+        // Stepping onto LOOP_B on the subsequent move teleports back to LOOP_A.
         CollisionResult second = resolver.resolveHeroStep(maze, hero, List.of(), new ArrayList<>(), state);
 
-        assertEquals(LOOP_B, hero.getPosition());
-        assertNull(second.teleportTo());
-        assertFalse(hero.isJustTeleported());
+        assertEquals(LOOP_A, hero.getPosition());
+        assertEquals(LOOP_B, second.teleportFrom());
+        assertEquals(LOOP_A, second.teleportTo());
     }
 
     @Test
