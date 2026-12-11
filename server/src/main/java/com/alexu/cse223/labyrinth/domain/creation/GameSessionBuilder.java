@@ -3,6 +3,7 @@ package com.alexu.cse223.labyrinth.domain.creation;
 import com.alexu.cse223.labyrinth.domain.engine.CollisionResolver;
 import com.alexu.cse223.labyrinth.domain.engine.GemSpawner;
 import com.alexu.cse223.labyrinth.domain.engine.RandomSource;
+import com.alexu.cse223.labyrinth.domain.engine.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.engine.TurnEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventLogListener;
 import com.alexu.cse223.labyrinth.domain.events.GameEventPublisher;
@@ -29,6 +30,10 @@ import java.util.Random;
  * settings can be added without telescoping constructors or breaking callers.
  */
 public class GameSessionBuilder {
+
+    // JavaScript Number.MAX_SAFE_INTEGER (2^53 - 1) so auto-generated seeds round-trip
+    // through JSON and the Angular client without losing precision.
+    private static final long MAX_JS_SAFE_SEED = 9_007_199_254_740_991L;
 
     // Generator used only to pick a default seed when the caller omits an explicit seed.
     private static final Random DEFAULT_SEED_GENERATOR = new Random();
@@ -153,20 +158,12 @@ public class GameSessionBuilder {
     public GameSession build() {
         validateRequiredFields();
 
-        long resolvedSeed = (seed != null) ? seed : DEFAULT_SEED_GENERATOR.nextLong();
+        long resolvedSeed = (seed != null)
+                ? seed
+                : DEFAULT_SEED_GENERATOR.nextLong(1L, MAX_JS_SAFE_SEED + 1L);
         // Use a single shared Random stream for initial enemy spawning, gem spawning, and enemy AI.
         Random sessionRandom = new Random(resolvedSeed);
-        RandomSource spawnRandom = new RandomSource() {
-            @Override
-            public int nextInt(int bound) {
-                return sessionRandom.nextInt(bound);
-            }
-
-            @Override
-            public double nextDouble() {
-                return sessionRandom.nextDouble();
-            }
-        };
+        RandomSource spawnRandom = new SeededRandomSource(sessionRandom);
 
         GameEntityFactory factory = GameEntityFactory.forLevel(level);
         Hero hero = factory.createHero(maze);

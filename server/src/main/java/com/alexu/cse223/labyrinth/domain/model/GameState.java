@@ -63,9 +63,13 @@ public class GameState {
     }
 
     /**
-     * @param turn the new turn of the game.
+     * @param turn the new turn of the game (must be non-negative).
+     * @throws IllegalArgumentException if {@code turn} is negative.
      */
     public void setTurn(int turn) {
+        if (turn < 0) {
+            throw new IllegalArgumentException("Turn cannot be negative.");
+        }
         this.turn = turn;
     }
 
@@ -77,9 +81,13 @@ public class GameState {
     }
 
     /**
-     * @param gemsCollected the new number of collected gems.
+     * @param gemsCollected the new number of collected gems (must be non-negative).
+     * @throws IllegalArgumentException if {@code gemsCollected} is negative.
      */
     public void setGemsCollected(int gemsCollected) {
+        if (gemsCollected < 0) {
+            throw new IllegalArgumentException("Gems collected cannot be negative.");
+        }
         this.gemsCollected = gemsCollected;
     }
 
@@ -97,6 +105,9 @@ public class GameState {
      * @param status the new status of the game.
      */
     public void setStatus(GameStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Game status cannot be null.");
+        }
         this.status = status;
         if (status == GameStatus.WON || status == GameStatus.LOST) {
             if (this.endedAt == null) {

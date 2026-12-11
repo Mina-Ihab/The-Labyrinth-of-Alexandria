@@ -6,7 +6,10 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
 import com.alexu.cse223.labyrinth.domain.model.enums.Level;
 
-<span class="fc" id="L9">public record GameStateDTO(</span>
+/**
+ * REST response DTO representing the full board and session state of a game.
+ */
+<span class="fc" id="L12">public record GameStateDTO(</span>
         String gameId,
         String mazeId,
         GameStatus status,
@@ -14,6 +17,8 @@ import com.alexu.cse223.labyrinth.domain.model.enums.Level;
         int lives,
         int turn,
         int gems,
+        long elapsedSeconds,
+        int score,
         long seed,
         Position hero,
         List&lt;Position&gt; enemies,

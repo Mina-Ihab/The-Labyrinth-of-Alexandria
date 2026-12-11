@@ -149,6 +149,15 @@ export class GameStoreService {
   }
 
   /**
+   * Surfaces an external API or loading error through the centralized error$ stream.
+   *
+   * @param err error object or message to display.
+   */
+  reportError(err: unknown): void {
+    this.handleError(err);
+  }
+
+  /**
    * Clears the current error banner message.
    */
   clearError(): void {

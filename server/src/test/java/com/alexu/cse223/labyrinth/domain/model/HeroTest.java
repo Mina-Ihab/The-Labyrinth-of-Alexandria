@@ -14,7 +14,6 @@ class HeroTest {
 
         assertEquals(start, hero.getPosition());
         assertEquals(Hero.START_LIVES, hero.getLives());
-        assertFalse(hero.isJustTeleported());
     }
 
     // Checks that construction and position updates reject null.
@@ -50,16 +49,14 @@ class HeroTest {
         assertEquals(Hero.MAX_LIVES, hero.getLives());
     }
 
-    // Checks that position and teleport state can be updated.
+    // Checks that position can be updated.
     @Test
-    void updatesPositionAndTeleportState() {
+    void updatesPosition() {
         Hero hero = new Hero(new Position(1, 1));
         Position next = new Position(3, 2);
 
         hero.setPosition(next);
-        hero.setJustTeleported(true);
 
         assertEquals(next, hero.getPosition());
-        assertTrue(hero.isJustTeleported());
     }
 }

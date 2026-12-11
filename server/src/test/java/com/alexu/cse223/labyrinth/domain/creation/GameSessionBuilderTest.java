@@ -106,5 +106,8 @@ class GameSessionBuilderTest {
         assertEquals(1, session.getEnemies().size());
         assertEquals(GameStatus.PLAYING, session.getState().getStatus());
         assertNotNull(session.getTurnEngine());
+        long seed = session.getState().getSeed();
+        assertTrue(seed >= 1L && seed <= 9_007_199_254_740_991L,
+                "Generated seed should be within JavaScript safe integer bounds");
     }
 }

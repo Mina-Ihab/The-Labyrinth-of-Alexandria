@@ -35,17 +35,17 @@ class GameRegistryTest {
     @Mock
     private GameSession session2;
 
-    // Reset active games before each test so Singleton state never leaks across tests.
+    // Reset all singleton state before each test so neither games nor mazes leak across tests.
     @BeforeEach
     void setUp() {
         registry = GameRegistry.getInstance();
-        registry.clearGames();
+        registry.clearAll();
     }
 
-    // Clean up active games after each test to leave the Singleton empty.
+    // Clean up all singleton state after each test to leave the Singleton empty.
     @AfterEach
     void tearDown() {
-        registry.clearGames();
+        registry.clearAll();
     }
 
     // Verifies that getInstance() always returns the exact same Singleton instance.

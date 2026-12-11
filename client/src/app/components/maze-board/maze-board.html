@@ -1,10 +1,27 @@
-@if (maze(); as currentMaze) {
-  <div class="maze-container">
-    <div class="maze-header">
+<div class="maze-container">
+  <div class="maze-header">
+    <div>
       <h2>The Labyrinth of Alexandria</h2>
       <p>Explore the maze and find the exit.</p>
     </div>
+    <div class="maze-actions">
+      <button type="button" class="action-btn restart-btn" (click)="restartGame()">
+        Restart
+      </button>
+      <button type="button" class="action-btn exit-btn" (click)="exitGame()">
+        Exit
+      </button>
+    </div>
+  </div>
 
+  @if (error$ | async; as errorMessage) {
+    <div class="board-error" role="alert">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="board-error-dismiss" (click)="clearError()">Dismiss</button>
+    </div>
+  }
+
+  @if (maze(); as currentMaze) {
     <app-hud [gameId]="gameId()" />
 
     <div
@@ -27,5 +44,5 @@
         }
       }
     </div>
-  </div>
-}
+  }
+</div>

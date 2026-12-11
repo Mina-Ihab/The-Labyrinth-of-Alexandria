@@ -27,7 +27,7 @@ Angular SPA (client/)
 Presentation Layer (com.alexu.cse223.labyrinth.api)
    │  @RestController, @ControllerAdvice, DTOs
    ▼
-Service / Facade Layer (com.alexu.cse223.labyrinth.facade)
+Service / Facade Layer (com.alexu.cse223.labyrinth.api.service)
    │  GameFacade (single entry point)
    ▼
 Domain Layer (com.alexu.cse223.labyrinth.domain)
@@ -57,19 +57,22 @@ Domain Layer (com.alexu.cse223.labyrinth.domain)
 
 ---
 
-## 4. REST API Summary (Target Contract — Week 2)
+## 4. REST API Summary
 
 | Method & Path | Request Body | Response | Description |
 | :--- | :--- | :--- | :--- |
-| `GET /api/mazes` | — | `List<MazeSummaryDto>` | List available mazes |
-| `POST /api/games` | `{playerName, mazeId, level, seed?}` | `GameStateDto` | Start a new game |
-| `GET /api/games/{id}` | — | `GameStateDto` | Get current game state |
-| `POST /api/games/{id}/moves` | `{direction}` | `TurnResponseDto` | Play one turn (`UP`, `DOWN`, `LEFT`, `RIGHT`) |
-| `GET /api/games/{id}/hud` | — | `HudDto` | Get HUD snapshot (lives, position, bearing, gems, turn) |
-| `POST /api/games/{id}/restart` | — | `GameStateDto` | Restart the current game |
-| `DELETE /api/games/{id}` | — | `204 No Content` | Delete a game session |
+| `GET /api/mazes` | — | `List<MazeInfoDTO>` | List available mazes (`id`, `width`, `height`) |
+| `GET /api/mazes/{mazeId}` | — | `MazeDTO` | Get full maze grid and dimensions |
+| `GET /api/levels` | — | `List<Level>` | List supported difficulty levels |
+| `POST /api/games` | `{playerName, mazeId, level, seed?}` | `GameStateDTO` | Start a new game (`201 Created`) |
+| `GET /api/games` | — *(optional `?status=`)* | `List<GameSummaryDTO>` | List saved games, optionally filtered by status |
+| `GET /api/games/{gameId}` | — | `GameStateDTO` | Get current game state |
+| `POST /api/games/{gameId}/moves` | `{direction}` | `MoveResponseDTO` | Play one turn (`UP`, `DOWN`, `LEFT`, `RIGHT`) |
+| `GET /api/games/{gameId}/hud` | — | `HudDTO` | Get HUD snapshot (lives, position, turn, bearing, gems, level) |
+| `POST /api/games/{gameId}/restart` | — | `GameStateDTO` | Restart the current game |
+| `DELETE /api/games/{gameId}` | — | `204 No Content` | Delete a game session |
 
-Error responses use structured JSON with `400 Bad Request` (illegal move), `404 Not Found` (unknown game ID), and `409 Conflict` (move on a finished game).
+Error responses use structured `ErrorDTO` JSON with `400 Bad Request` (illegal move / invalid body), `404 Not Found` (unknown resource or endpoint), `405 Method Not Allowed`, `409 Conflict` (move on a finished game), and `415 Unsupported Media Type`.
 
 ---
 

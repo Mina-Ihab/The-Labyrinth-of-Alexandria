@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -133,6 +134,18 @@ public class ApiExceptionHandler {
     public ResponseEntity<ErrorDTO> handleMethodNotSupported(
             HttpRequestMethodNotSupportedException exception) {
         return build(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", exception.getMessage());
+    }
+
+    /**
+     * Handles unsupported Content-Type headers with a structured 415 response.
+     *
+     * @param exception Spring MVC's unsupported media type exception
+     * @return a 415 response with the API error body
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorDTO> handleUnsupportedMediaType(
+            HttpMediaTypeNotSupportedException exception) {
+        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", exception.getMessage());
     }
 
     /**

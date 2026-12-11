@@ -32,7 +32,12 @@ import java.util.function.Supplier;
 public class GameFacade {
     private final GameRegistry registry;
     private final HudDtoAdapter hudDtoAdapter = new HudDtoAdapter();
-    private final ConcurrentHashMap<String, ReentrantLock> sessionLocks = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, LockHolder> sessionLocks = new ConcurrentHashMap<>();
+
+    private static final class LockHolder {
+        final ReentrantLock lock = new ReentrantLock();
+        int refs = 0;
+    }
     
     /**
      * Receives the registry as explicit dependencies.
@@ -194,25 +199,33 @@ public class GameFacade {
             registry.removeGame(gameId);
             return null;
         });
-        if (gameId != null) {
-            sessionLocks.remove(gameId);
-        }
     }
 
     /**
-     * Serializes concurrent operations targeting the same {@code gameId} without
-     * blocking requests for other game sessions.
+     * Serializes concurrent operations targeting the same {@code gameId} using
+     * reference-counted {@link LockHolder} entries so locks are never removed while
+     * another thread is waiting on them and never leak after all callers finish.
      */
     private <T> T withGameLock(String gameId, Supplier<T> action) {
         if (gameId == null || gameId.isBlank()) {
             return action.get();
         }
-        ReentrantLock lock = sessionLocks.computeIfAbsent(gameId, id -> new ReentrantLock());
-        lock.lock();
+        LockHolder holder = sessionLocks.compute(gameId, (id, existing) -> {
+            LockHolder h = (existing != null) ? existing : new LockHolder();
+            h.refs++;
+            return h;
+        });
+        holder.lock.lock();
         try {
             return action.get();
         } finally {
-            lock.unlock();
+            holder.lock.unlock();
+            sessionLocks.computeIfPresent(gameId, (id, existing) -> {
+                if (existing == holder && --existing.refs == 0) {
+                    return null;
+                }
+                return existing;
+            });
         }
     }
 
@@ -225,19 +238,33 @@ public class GameFacade {
      * @return matching summaries, or an empty list when no games match
      */
     public List<GameSummaryDTO> listGames(GameStatus status) {
-        return registry.listGames().stream()
-                .filter(session -> status == null || session.getState().getStatus() == status)
-                .map(session -> new GameSummaryDTO(
-                        session.getGameId(),
-                        session.getPlayerName(),
-                        session.getMazeId(),
-                        session.getLevel(),
-                        session.getState().getStatus(),
-                        session.getState().getTurn(),
-                        session.getHero().getLives(),
-                        session.getState().getGemsCollected()
-                ))
-                .toList();
+        List<GameSummaryDTO> summaries = new ArrayList<>();
+        for (GameSession candidate : registry.listGames()) {
+            try {
+                GameSummaryDTO summary = withGameLock(candidate.getGameId(), () -> {
+                    GameSession session = registry.getGame(candidate.getGameId());
+                    if (status != null && session.getState().getStatus() != status) {
+                        return null;
+                    }
+                    return new GameSummaryDTO(
+                            session.getGameId(),
+                            session.getPlayerName(),
+                            session.getMazeId(),
+                            session.getLevel(),
+                            session.getState().getStatus(),
+                            session.getState().getTurn(),
+                            session.getHero().getLives(),
+                            session.getState().getGemsCollected()
+                    );
+                });
+                if (summary != null) {
+                    summaries.add(summary);
+                }
+            } catch (NotFoundException ignored) {
+                // Session was deleted concurrently while listing; omit it from the snapshot.
+            }
+        }
+        return summaries;
     }
 
     /**

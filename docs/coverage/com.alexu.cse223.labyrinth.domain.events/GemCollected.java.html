@@ -3,14 +3,18 @@
 /**
  * Represents an event of a gem being collected.
  * @param totalGemCollected the total number of gems collected.
+ * @param remainingLives the hero's remaining lives after collecting the gem.
  */
-public record GemCollected(int totalGemCollected)
+public record GemCollected(int totalGemCollected, int remainingLives)
         implements GameEvent {
 
-<span class="fc" id="L10">    public GemCollected {</span>
-<span class="pc bpc" id="L11" title="1 of 2 branches missed.">        if (totalGemCollected &lt; 0) {</span>
-<span class="nc" id="L12">            throw new IllegalArgumentException(&quot;Gems collected cannot be negative.&quot;);</span>
+<span class="fc" id="L11">    public GemCollected {</span>
+<span class="pc bpc" id="L12" title="1 of 2 branches missed.">        if (totalGemCollected &lt; 0) {</span>
+<span class="nc" id="L13">            throw new IllegalArgumentException(&quot;Gems collected cannot be negative.&quot;);</span>
         }
-<span class="fc" id="L14">    }</span>
+<span class="pc bpc" id="L15" title="1 of 2 branches missed.">        if (remainingLives &lt; 0) {</span>
+<span class="nc" id="L16">            throw new IllegalArgumentException(&quot;Remaining lives cannot be negative.&quot;);</span>
+        }
+<span class="fc" id="L18">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

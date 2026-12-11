@@ -63,4 +63,14 @@ class GameStateTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new GameState(0, 0, GameStatus.PLAYING, null, 1L));
     }
+
+    // Checks that setTurn, setGemsCollected, and setStatus reject invalid values.
+    @Test
+    void settersRejectInvalidValues() {
+        GameState state = new GameState(0, 0, GameStatus.PLAYING, Instant.now(), 1L);
+
+        assertThrows(IllegalArgumentException.class, () -> state.setTurn(-1));
+        assertThrows(IllegalArgumentException.class, () -> state.setGemsCollected(-1));
+        assertThrows(IllegalArgumentException.class, () -> state.setStatus(null));
+    }
 }

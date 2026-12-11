@@ -11,8 +11,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.Supplier;
 
 /**
  * Thread-safe GoF Singleton holding the shared in-memory catalog of {@link Maze}
@@ -31,7 +29,6 @@ public final class GameRegistry {
     // ConcurrentHashMaps guarantee thread-safe reads and writes across concurrent HTTP requests.
     private final Map<String, Maze> mazes = new ConcurrentHashMap<>();
     private final Map<String, GameSession> games = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, ReentrantLock> gameLocks = new ConcurrentHashMap<>();
 
     /**
      * Private constructor prevents direct instantiation from outside this class.
@@ -140,29 +137,6 @@ public final class GameRegistry {
     }
 
     /**
-     * Executes {@code action} while holding a per-game lock for {@code gameId},
-     * preventing concurrent requests for the same session from mutating it simultaneously
-     * without blocking operations on other game sessions.
-     *
-     * @param gameId the target game session identifier.
-     * @param action the operation to run under the per-game lock.
-     * @param <T>    return type of {@code action}.
-     * @return the value returned by {@code action}.
-     */
-    public <T> T withGameLock(String gameId, Supplier<T> action) {
-        if (gameId == null || gameId.isBlank()) {
-            return action.get();
-        }
-        ReentrantLock lock = gameLocks.computeIfAbsent(gameId, id -> new ReentrantLock());
-        lock.lock();
-        try {
-            return action.get();
-        } finally {
-            lock.unlock();
-        }
-    }
-
-    /**
      * Removes a game session from the registry.
      *
      * @param gameId ID of the session to delete.
@@ -172,15 +146,13 @@ public final class GameRegistry {
         if (gameId == null || gameId.isBlank() || games.remove(gameId) == null) {
             throw new NotFoundException("Game not found: " + gameId);
         }
-        gameLocks.remove(gameId);
     }
 
     /**
-     * Clears all stored game sessions and their per-game locks. Intended for test isolation.
+     * Clears all stored game sessions. Intended for test isolation.
      */
     public void clearGames() {
         games.clear();
-        gameLocks.clear();
     }
 
     /**
@@ -191,7 +163,7 @@ public final class GameRegistry {
     }
 
     /**
-     * Clears all mutable state (games, locks, and mazes) from the singleton registry.
+     * Clears all mutable state (games and mazes) from the singleton registry.
      */
     public void clearAll() {
         clearGames();
