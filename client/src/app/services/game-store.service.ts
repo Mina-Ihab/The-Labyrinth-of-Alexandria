@@ -43,25 +43,37 @@ export class GameStoreService {
   readonly error$ = this.errorSubject.asObservable();
 
   /**
+   * Adopts an already-created {@link GameStateDto} (e.g., emitted by StartGameForm),
+   * initializes the event log, and fetches the initial HUD snapshot.
+   *
+   * @param state the newly created game state returned by the server.
+   */
+  adoptGame(state: GameStateDto): void {
+    this.errorSubject.next(null);
+    this.gameStateSubject.next(state);
+    this.eventLogSubject.next([
+      { turn: state.turn, message: `GAME_STARTED: ${state.mazeId} (${state.level})` },
+    ]);
+    this.refreshHud(state.gameId);
+  }
+
+  /**
    * Starts a new game session and fetches its initial HUD snapshot.
    *
    * @param playerName display name of the player.
    * @param mazeId     catalog ID of the chosen maze.
    * @param level      selected difficulty level.
+   * @param seed       optional seed for deterministic replay.
    */
-  startGame(playerName: string, mazeId: string, level: Level): void {
+  startGame(playerName: string, mazeId: string, level: Level, seed?: number): void {
     this.loadingSubject.next(true);
     this.errorSubject.next(null);
 
     this.api
-      .createGame(playerName, mazeId, level)
+      .createGame(playerName, mazeId, level, seed)
       .pipe(
         tap((state) => {
-          this.gameStateSubject.next(state);
-          this.eventLogSubject.next([
-            { turn: 0, message: `GAME_STARTED: ${mazeId} (${level})` },
-          ]);
-          this.refreshHud(state.gameId);
+          this.adoptGame(state);
         }),
         finalize(() => this.loadingSubject.next(false))
       )

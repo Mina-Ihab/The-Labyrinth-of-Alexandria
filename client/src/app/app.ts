@@ -5,6 +5,7 @@ import { MazeBoard } from './components/maze-board/maze-board';
 import { StartGameForm } from './components/start-game-form/start-game-form';
 import { EndScoreScreen } from './components/end-score-screen/end-score-screen';
 import { EventLogComponent } from './components/event-log/event-log';
+import { GameStateDto } from './models/game-state-dto.model';
 
 @Component({
   imports: [MazeBoard, StartGameForm, EndScoreScreen, EventLogComponent],
@@ -21,4 +22,8 @@ export class App {
     const status = this.gameState()?.status;
     return status === 'WON' || status === 'LOST';
   });
+
+  onGameStarted(state: GameStateDto): void {
+    this.store.adoptGame(state);
+  }
 }

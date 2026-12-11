@@ -127,9 +127,10 @@ public class TurnEngine {
         hero.setPosition(target);
         eventPublisher.publish(new HeroMoved(previousHeroPos, target));
 
+        Position beforeHeroEffects = hero.getPosition();
         CollisionResult heroStep =
                 resolver.resolveHeroStep(maze, hero, enemies, activeGems, state);
-        publishCollisionEvents(heroStep);
+        publishCollisionEvents(heroStep, beforeHeroEffects);
 
         if (state.getStatus() != GameStatus.PLAYING) {
             return;
@@ -137,9 +138,10 @@ public class TurnEngine {
 
         moveEnemies();
 
+        Position beforeEnemyCollisions = hero.getPosition();
         CollisionResult enemyStep =
                 resolver.resolveEnemyCollisions(maze, hero, enemies, state);
-        publishCollisionEvents(enemyStep);
+        publishCollisionEvents(enemyStep, beforeEnemyCollisions);
 
         if (state.getStatus() != GameStatus.PLAYING) {
             return;
@@ -178,8 +180,10 @@ public class TurnEngine {
 
     /**
      * Translates a {@link CollisionResult} into domain events and publishes them in order.
+     * If a life was lost and the hero was returned to the entrance, a {@link HeroMoved}
+     * event is also published so {@code HudProjector} updates the hero's position.
      */
-    private void publishCollisionEvents(CollisionResult result) {
+    private void publishCollisionEvents(CollisionResult result, Position positionBeforeCheck) {
         if (result.teleportFrom() != null && result.teleportTo() != null) {
             eventPublisher.publish(new TeleportedThroughLoophole(result.teleportFrom(), result.teleportTo()));
         }
@@ -188,6 +192,9 @@ public class TurnEngine {
         }
         if (result.lifeLossCause() != null) {
             eventPublisher.publish(new LifeLost(result.lifeLossCause(), hero.getLives()));
+            if (!hero.getPosition().equals(positionBeforeCheck)) {
+                eventPublisher.publish(new HeroMoved(positionBeforeCheck, hero.getPosition()));
+            }
         }
         if (result.resultingStatus() != GameStatus.PLAYING) {
             eventPublisher.publish(new GameEnded(result.resultingStatus()));

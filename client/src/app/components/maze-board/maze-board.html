@@ -1,4 +1,4 @@
-@if (maze) {
+@if (maze(); as currentMaze) {
   <div class="maze-container">
     <div class="maze-header">
       <h2>The Labyrinth of Alexandria</h2>
@@ -9,9 +9,9 @@
 
     <div
       class="maze-grid"
-      [style.grid-template-columns]="'repeat(' + maze.width + ', 1fr)'"
+      [style.grid-template-columns]="'repeat(' + currentMaze.width + ', 1fr)'"
     >
-      @for (row of maze.cells; track $index; let y = $index) {
+      @for (row of currentMaze.cells; track $index; let y = $index) {
         @for (cell of row; track $index) {
           <div class="maze-cell" [class]="cell.toLowerCase()">
             @if (isHero($index, y)) {

@@ -11,5 +11,5 @@
     <app-event-log />
   }
 } @else {
-  <app-start-game-form />
+  <app-start-game-form (gameStarted)="onGameStarted($event)" />
 }

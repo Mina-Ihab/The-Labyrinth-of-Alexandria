@@ -60,10 +60,16 @@ class HudProjectorTest {
      * Tests that a GemCollected event updates the total collected gems.
      */
     @Test
-    void gemCollectedEventUpdatesTotalGems() {
+    void gemCollectedEventUpdatesTotalGemsAndLivesCappedAtMax() {
         hudProjector.onEvent(new GemCollected(1));
-
         assertEquals(1, hudProjector.getTotalGemsCollected());
+        assertEquals(4, hudProjector.getRemainingLives());
+
+        hudProjector.onEvent(new GemCollected(2));
+        assertEquals(5, hudProjector.getRemainingLives());
+
+        hudProjector.onEvent(new GemCollected(3));
+        assertEquals(5, hudProjector.getRemainingLives());
     }
 
     /**

@@ -108,6 +108,22 @@ class MazeValidatorTest {
                 () -> validator.validate(grid, Map.of()));
     }
 
+    @Test
+    void validateAcceptsMazeWhereLoopholeIsEnteredFirstAndLaterExitedViaPartner() {
+        CellType[][] grid = wallGrid(8, 8);
+        Position loopA = new Position(2, 2);
+        Position loopB = new Position(5, 5);
+        grid[1][1] = CellType.ENTRANCE;
+        grid[2][1] = CellType.FLOOR;
+        grid[loopA.y()][loopA.x()] = CellType.LOOPHOLE; // (2,2) entered first from (1,2)
+        grid[2][3] = CellType.EXIT;                       // (3,2) reachable only when exploring FROM loopA
+        grid[loopB.y()][loopB.x()] = CellType.LOOPHOLE; // (5,5) explored from loopA -> loopB
+        grid[5][6] = CellType.FLOOR;                      // (6,5) steps back into loopB -> teleports to loopA
+        Map<Position, Position> pairs = Map.of(loopA, loopB, loopB, loopA);
+
+        assertDoesNotThrow(() -> validator.validate(grid, pairs));
+    }
+
     private static CellType[][] wallGrid(int height, int width) {
         CellType[][] grid = new CellType[height][width];
         for (CellType[] row : grid) {

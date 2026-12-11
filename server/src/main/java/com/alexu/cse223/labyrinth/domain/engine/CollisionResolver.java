@@ -56,7 +56,6 @@ public class CollisionResolver {
 
         // 1. Check EXIT first: reaching an exit immediately wins the game.
         if (cellType == CellType.EXIT) {
-            hero.setJustTeleported(false);
             state.setStatus(GameStatus.WON);
             return new CollisionResult(null, null, null, null, GameStatus.WON);
         }
@@ -67,28 +66,19 @@ public class CollisionResolver {
             return new CollisionResult(LifeLossCause.WELL, null, null, null, state.getStatus());
         }
 
-        // 3. Check LOOPHOLE: teleport to partner unless hero just arrived via teleportation.
+        // 3. Check LOOPHOLE: teleport to partner. Because resolveHeroStep runs once per move,
+        // arriving at the partner cell never re-triggers teleportation, while stepping onto
+        // an adjacent loophole on the next turn teleports normally.
         Position teleportFrom = null;
         Position teleportTo = null;
         if (cellType == CellType.LOOPHOLE) {
-            if (!hero.isJustTeleported()) {
-                Position partner = maze.loopholePartner(heroPos);
-                if (partner != null) {
-                    teleportFrom = heroPos;
-                    teleportTo = partner;
-                    hero.setPosition(partner);
-                    // Mark justTeleported = true so arriving at the partner does not immediately
-                    // bounce the hero back to the original loophole.
-                    hero.setJustTeleported(true);
-                    heroPos = partner;
-                }
-            } else {
-                // Hero already arrived via loophole; clear the flag without re-triggering.
-                hero.setJustTeleported(false);
+            Position partner = maze.loopholePartner(heroPos);
+            if (partner != null) {
+                teleportFrom = heroPos;
+                teleportTo = partner;
+                hero.setPosition(partner);
+                heroPos = partner;
             }
-        } else {
-            // Stepping onto any non-loophole cell clears the teleportation guard for future moves.
-            hero.setJustTeleported(false);
         }
 
         // 4. Check GEM pickup: if a gem is at the hero's current cell, collect it.

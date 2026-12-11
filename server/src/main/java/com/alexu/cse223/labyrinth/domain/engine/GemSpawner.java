@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Spawns collectible {@link Gem}s on unoccupied {@link CellType#FLOOR} cells at the end of a turn.
@@ -37,6 +38,9 @@ public class GemSpawner {
     // Upper bound on active gems present on the board at once.
     private final int maxGems;
 
+    // Factory used to instantiate spawned Gem entities (routed through GameEntityFactory).
+    private final Function<Position, Gem> gemFactory;
+
     /**
      * Creates a {@code GemSpawner} using the default spawn probability ({@value #DEFAULT_SPAWN_PROBABILITY})
      * and default maximum gem cap ({@value #DEFAULT_MAX_GEMS}).
@@ -58,8 +62,26 @@ public class GemSpawner {
      *                                  {@code [0.0, 1.0]}, or {@code maxGems} is negative.
      */
     public GemSpawner(Random random, double spawnProbability, int maxGems) {
+        this(random, spawnProbability, maxGems, Gem::new);
+    }
+
+    /**
+     * Creates a {@code GemSpawner} with custom spawn probability, board cap, and gem factory.
+     *
+     * @param random           the seeded random generator used for spawn rolls and cell selection.
+     * @param spawnProbability probability in {@code [0.0, 1.0]} of spawning a gem on a turn.
+     * @param maxGems          maximum number of active gems allowed on the board ({@code >= 0}).
+     * @param gemFactory       factory function used to instantiate spawned {@link Gem} objects.
+     * @throws IllegalArgumentException if {@code random} or {@code gemFactory} is null,
+     *                                  {@code spawnProbability} is outside {@code [0.0, 1.0]},
+     *                                  or {@code maxGems} is negative.
+     */
+    public GemSpawner(Random random, double spawnProbability, int maxGems, Function<Position, Gem> gemFactory) {
         if (random == null) {
             throw new IllegalArgumentException("Random instance must not be null.");
+        }
+        if (gemFactory == null) {
+            throw new IllegalArgumentException("Gem factory must not be null.");
         }
         if (Double.isNaN(spawnProbability) || spawnProbability < 0.0 || spawnProbability > 1.0) {
             throw new IllegalArgumentException("Spawn probability must be between 0.0 and 1.0.");
@@ -71,6 +93,7 @@ public class GemSpawner {
         this.random = random;
         this.spawnProbability = spawnProbability;
         this.maxGems = maxGems;
+        this.gemFactory = gemFactory;
     }
 
     /**
@@ -135,9 +158,9 @@ public class GemSpawner {
             return Optional.empty();
         }
 
-        // Step 6: Choose one free cell uniformly at random, create the Gem, and record it.
+        // Step 6: Choose one free cell uniformly at random, create the Gem via the factory, and record it.
         Position chosen = freeFloorCells.get(random.nextInt(freeFloorCells.size()));
-        Gem spawned = new Gem(chosen);
+        Gem spawned = gemFactory.apply(chosen);
         activeGems.add(spawned);
         return Optional.of(spawned);
     }

@@ -51,6 +51,9 @@ public class HudProjector implements GameEventObserver {
             this.lifeLossCause = lossCause;
         } else if (event instanceof GemCollected(int totalGemCollected)) {
             this.totalGemsCollected = totalGemCollected;
+            if (this.remainingLives < Hero.MAX_LIVES) {
+                this.remainingLives++;
+            }
         } else if (event instanceof GameEnded(GameStatus status)) {
             this.gameStatus = status;
         } else if (event instanceof TeleportedThroughLoophole teleportedThroughLoophole) {

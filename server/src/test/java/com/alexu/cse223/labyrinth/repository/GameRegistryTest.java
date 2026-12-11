@@ -146,4 +146,15 @@ class GameRegistryTest {
         assertTrue(registry.listGames().isEmpty());
         assertThrows(NotFoundException.class, () -> registry.getGame("g-clear"));
     }
+
+    @Test
+    void listMazeIdsReturnsDeterministicallySortedIds() {
+        registry.registerMaze("maze-3", maze);
+        registry.registerMaze("maze-1", maze);
+        registry.registerMaze("maze-2", maze);
+
+        var ids = registry.listMazeIds().stream().filter(id -> id.startsWith("maze-")).toList();
+        assertTrue(ids.indexOf("maze-1") < ids.indexOf("maze-2"));
+        assertTrue(ids.indexOf("maze-2") < ids.indexOf("maze-3"));
+    }
 }

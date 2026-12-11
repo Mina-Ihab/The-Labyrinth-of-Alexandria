@@ -3,7 +3,6 @@ package com.alexu.cse223.labyrinth.domain.creation;
 import com.alexu.cse223.labyrinth.domain.engine.CollisionResolver;
 import com.alexu.cse223.labyrinth.domain.engine.GemSpawner;
 import com.alexu.cse223.labyrinth.domain.engine.RandomSource;
-import com.alexu.cse223.labyrinth.domain.engine.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.engine.TurnEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventLogListener;
 import com.alexu.cse223.labyrinth.domain.events.GameEventPublisher;
@@ -155,8 +154,19 @@ public class GameSessionBuilder {
         validateRequiredFields();
 
         long resolvedSeed = (seed != null) ? seed : DEFAULT_SEED_GENERATOR.nextLong();
-        Random engineRandom = new Random(resolvedSeed);
-        RandomSource spawnRandom = new SeededRandomSource(resolvedSeed);
+        // Use a single shared Random stream for initial enemy spawning, gem spawning, and enemy AI.
+        Random sessionRandom = new Random(resolvedSeed);
+        RandomSource spawnRandom = new RandomSource() {
+            @Override
+            public int nextInt(int bound) {
+                return sessionRandom.nextInt(bound);
+            }
+
+            @Override
+            public double nextDouble() {
+                return sessionRandom.nextDouble();
+            }
+        };
 
         GameEntityFactory factory = GameEntityFactory.forLevel(level);
         Hero hero = factory.createHero(maze);
@@ -169,7 +179,7 @@ public class GameSessionBuilder {
         List<Gem> activeGems = new ArrayList<>();
 
         CollisionResolver resolver = new CollisionResolver();
-        GemSpawner spawner = new GemSpawner(engineRandom, gemRate, maxGems);
+        GemSpawner spawner = new GemSpawner(sessionRandom, gemRate, maxGems, factory::createGem);
 
         // Wire the Observer pattern: HudProjector and EventLogListener react to TurnEngine events.
         GameEventPublisher publisher = new GameEventPublisher();
@@ -194,7 +204,7 @@ public class GameSessionBuilder {
                 spawner,
                 strategy,
                 publisher,
-                engineRandom
+                sessionRandom
         );
 
         return new GameSession(
