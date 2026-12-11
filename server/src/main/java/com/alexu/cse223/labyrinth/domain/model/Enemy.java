@@ -8,6 +8,7 @@ import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
  */
 public class Enemy {
     private Position position;
+    private final Position startingPos;
 
     /**
      * Construct the enemy, with its starter position.
@@ -19,6 +20,7 @@ public class Enemy {
             throw new IllegalArgumentException("Positions must be a non null value.");
         }
 
+        this.startingPos = enemyPos;
         this.position = enemyPos;
     }
 
@@ -28,6 +30,11 @@ public class Enemy {
     public Position getPosition() {
         return this.position;
     }
+
+    /**
+     * @return the enemy's starting position
+     */
+    public Position getStartingPos() {return this.startingPos;}
 
     /**
      * @param position the starter position of the enemy.

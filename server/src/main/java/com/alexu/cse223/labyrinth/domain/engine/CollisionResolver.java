@@ -62,7 +62,7 @@ public class CollisionResolver {
 
         // 2. Check WELL: hero loses 1 life, returns to ENTRANCE, and loses if lives reach 0.
         if (cellType == CellType.WELL) {
-            applyLifeLoss(maze, hero, state);
+            applyLifeLoss(enemies, maze, hero, state);
             return new CollisionResult(LifeLossCause.WELL, null, null, null, state.getStatus());
         }
 
@@ -86,7 +86,7 @@ public class CollisionResolver {
 
         // 5. Check ENEMY contact: if an enemy occupies the hero's current cell, lose 1 life.
         if (isEnemyAt(heroPos, enemies)) {
-            applyLifeLoss(maze, hero, state);
+            applyLifeLoss(enemies, maze, hero, state);
             return new CollisionResult(
                     LifeLossCause.ENEMY,
                     collectedGem,
@@ -125,7 +125,7 @@ public class CollisionResolver {
         }
 
         if (isEnemyAt(hero.getPosition(), enemies)) {
-            applyLifeLoss(maze, hero, state);
+            applyLifeLoss(enemies, maze, hero, state);
             return new CollisionResult(LifeLossCause.ENEMY, null, null, null, state.getStatus());
         }
 
@@ -134,9 +134,13 @@ public class CollisionResolver {
 
     // Applies the shared life-loss rule: decrement lives, return hero to ENTRANCE,
     // and transition to LOST if no lives remain.
-    private void applyLifeLoss(Maze maze, Hero hero, GameState state) {
+    private void applyLifeLoss(List<Enemy> enemies, Maze maze, Hero hero, GameState state) {
         hero.loseLife();
         hero.setPosition(maze.entrance());
+
+        for (Enemy enemy: enemies) {
+            enemy.setPosition(enemy.getStartingPos());
+        }
 
         if (hero.getLives() <= 0) {
             state.setStatus(GameStatus.LOST);
