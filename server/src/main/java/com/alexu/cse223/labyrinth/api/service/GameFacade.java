@@ -110,6 +110,7 @@ public class GameFacade {
                 .maze(maze)
                 .level(request.level())
                 .seed(request.seed())
+                .fogOfWar(request.fogOfWar())
                 .build();
 
         registry.saveGame(session);
@@ -181,6 +182,7 @@ public class GameFacade {
                     .maze(previousSession.getMaze())
                     .level(previousSession.getLevel())
                     .seed(previousSession.getState().getSeed())
+                    .fogOfWar(previousSession.getVisibilityMap().isFogOfWarEnabled())
                     .build();
 
             registry.saveGame(restartedSession);
@@ -312,7 +314,9 @@ public class GameFacade {
                 session.getHero().getPosition(),
                 session.getEnemies().stream().map(enemy -> enemy.getPosition()).toList(),
                 session.getActiveGems().stream().map(gem -> gem.getPosition()).toList(),
-                events
+                events,
+                session.getVisibilityMap().isFogOfWarEnabled(),
+                session.getVisibilityMap().discoveredCells(session.getState().getTurn())
         );
     }
 }

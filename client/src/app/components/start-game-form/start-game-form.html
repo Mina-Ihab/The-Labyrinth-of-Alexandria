@@ -25,6 +25,14 @@
   </label>
 
   <label>
+    Map visibility
+    <select name="fogOfWar" [(ngModel)]="fogOfWar">
+      <option [ngValue]="false">Normal map</option>
+      <option [ngValue]="true">Fog of war</option>
+    </select>
+  </label>
+
+  <label>
     Seed (optional)
     <input name="seed" type="number" placeholder="random" [(ngModel)]="seed" />
   </label>

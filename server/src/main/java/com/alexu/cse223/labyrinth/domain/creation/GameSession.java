@@ -9,6 +9,7 @@ import com.alexu.cse223.labyrinth.domain.model.Gem;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.enums.Level;
+import com.alexu.cse223.labyrinth.domain.model.VisibilityMap;
 
 import java.util.List;
 
@@ -33,6 +34,7 @@ public class GameSession {
     private final TurnEngine turnEngine;
     private final HudProjector hudProjector;
     private final EventLogListener eventLogListener;
+    private final VisibilityMap visibilityMap;
 
     /**
      * Package-private constructor invoked by {@link GameSessionBuilder#build()}.
@@ -49,6 +51,7 @@ public class GameSession {
      * @param turnEngine       the turn-execution engine for this session.
      * @param hudProjector     observer projecting domain events into HUD state.
      * @param eventLogListener observer buffering turn event messages.
+     * @param visibilityMap    this session's discovered-cell state.
      */
     GameSession(String gameId,
                 String playerName,
@@ -61,7 +64,8 @@ public class GameSession {
                 List<Gem> activeGems,
                 TurnEngine turnEngine,
                 HudProjector hudProjector,
-                EventLogListener eventLogListener) {
+                EventLogListener eventLogListener,
+                VisibilityMap visibilityMap) {
         this.gameId = gameId;
         this.playerName = playerName;
         this.mazeId = mazeId;
@@ -74,6 +78,7 @@ public class GameSession {
         this.turnEngine = turnEngine;
         this.hudProjector = hudProjector;
         this.eventLogListener = eventLogListener;
+        this.visibilityMap = visibilityMap;
     }
 
     /**
@@ -158,5 +163,12 @@ public class GameSession {
      */
     public EventLogListener getEventLogListener() {
         return eventLogListener;
+    }
+
+    /**
+     * @return the visibility state owned by this game session.
+     */
+    public VisibilityMap getVisibilityMap() {
+        return visibilityMap;
     }
 }

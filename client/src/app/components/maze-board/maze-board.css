@@ -157,6 +157,11 @@
   background: radial-gradient(circle, #1a0f2b 0 25%, #9a6bd1 26% 45%, #1a0f2b 46% 60%, #6b3fa0 61%);
 }
 
+.maze-cell.fogged {
+  background: #070605;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
 @keyframes exit-glow {
   0%, 100% { box-shadow: 0 0 4px rgba(95, 174, 123, 0.5); }
   50% { box-shadow: 0 0 12px rgba(95, 174, 123, 0.95); }

@@ -14,6 +14,7 @@ import com.alexu.cse223.labyrinth.domain.model.Gem;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.VisibilityMap;
 import com.alexu.cse223.labyrinth.domain.model.enums.Direction;
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.GameFinishedException;
@@ -47,6 +48,7 @@ public class TurnEngine {
     private final EnemyMovementStrategy enemyStrategy;
     private final GameEventPublisher eventPublisher;
     private final Random random;
+    private final VisibilityMap visibilityMap;
 
     /**
      * Convenience constructor when enemy strategy, event publisher, and random source
@@ -88,6 +90,32 @@ public class TurnEngine {
                       EnemyMovementStrategy enemyStrategy,
                       GameEventPublisher eventPublisher,
                       Random random) {
+        this(state, maze, hero, enemies, activeGems, resolver, spawner,
+                enemyStrategy, eventPublisher, random, null);
+    }
+
+    /**
+     * Full constructor that also updates the session's discovered-cell map as the hero moves.
+     *
+     * @param state          mutable game state.
+     * @param maze           the maze grid.
+     * @param hero           the player's hero.
+     * @param enemies        list of patrolling enemies.
+     * @param activeGems     list of active gems on the board.
+     * @param resolver       collision and cell-effect resolver.
+     * @param spawner        gem spawner.
+     * @param enemyStrategy  strategy governing enemy movement, or {@code null} to keep enemies stationary.
+     * @param eventPublisher observer-pattern publisher for domain events.
+     * @param random         seeded PRNG shared with enemy strategies.
+     * @param visibilityMap  per-session discovered-cell state, or {@code null} when not tracked.
+     */
+    public TurnEngine(GameState state, Maze maze, Hero hero,
+                      List<Enemy> enemies, List<Gem> activeGems,
+                      CollisionResolver resolver, GemSpawner spawner,
+                      EnemyMovementStrategy enemyStrategy,
+                      GameEventPublisher eventPublisher,
+                      Random random,
+                      VisibilityMap visibilityMap) {
         this.state = state;
         this.maze = maze;
         this.hero = hero;
@@ -98,6 +126,7 @@ public class TurnEngine {
         this.enemyStrategy = enemyStrategy;
         this.eventPublisher = (eventPublisher != null) ? eventPublisher : new GameEventPublisher();
         this.random = (random != null) ? random : new Random(state.getSeed());
+        this.visibilityMap = visibilityMap;
     }
 
     /**
@@ -126,11 +155,13 @@ public class TurnEngine {
         state.setTurn(state.getTurn() + 1);
         hero.setPosition(target);
         eventPublisher.publish(new HeroMoved(previousHeroPos, target));
+        updateVisibility();
 
         Position beforeHeroEffects = hero.getPosition();
         CollisionResult heroStep =
                 resolver.resolveHeroStep(maze, hero, enemies, activeGems, state);
         publishCollisionEvents(heroStep, beforeHeroEffects);
+        updateVisibility();
 
         if (state.getStatus() != GameStatus.PLAYING) {
             return;
@@ -145,6 +176,7 @@ public class TurnEngine {
             CollisionResult enemyStep =
                     resolver.resolveEnemyCollisions(maze, hero, enemies, state);
             publishCollisionEvents(enemyStep, beforeEnemyCollisions);
+            updateVisibility();
 
             if (state.getStatus() != GameStatus.PLAYING) {
                 return;
@@ -153,6 +185,12 @@ public class TurnEngine {
 
         Optional<Gem> spawned = spawner.trySpawn(maze, hero, enemies, activeGems);
         spawned.ifPresent(gem -> eventPublisher.publish(new GemSpawned(gem)));
+    }
+
+    private void updateVisibility() {
+        if (visibilityMap != null) {
+            visibilityMap.update(hero.getPosition(), state.getTurn());
+        }
     }
 
     /**

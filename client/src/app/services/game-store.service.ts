@@ -64,13 +64,20 @@ export class GameStoreService {
    * @param mazeId     catalog ID of the chosen maze.
    * @param level      selected difficulty level.
    * @param seed       optional seed for deterministic replay.
+   * @param fogOfWar   whether to enable fog of war for this session.
    */
-  startGame(playerName: string, mazeId: string, level: Level, seed?: number): void {
+  startGame(
+    playerName: string,
+    mazeId: string,
+    level: Level,
+    seed?: number,
+    fogOfWar = false,
+  ): void {
     this.loadingSubject.next(true);
     this.errorSubject.next(null);
 
     this.api
-      .createGame(playerName, mazeId, level, seed)
+      .createGame(playerName, mazeId, level, seed, fogOfWar)
       .pipe(
         tap((state) => {
           this.adoptGame(state);

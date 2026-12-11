@@ -57,6 +57,10 @@ class GameFacadeTest {
     }
 
     private GameSession createSession(String id) {
+        return createSession(id, false);
+    }
+
+    private GameSession createSession(String id, boolean fogOfWar) {
         Maze maze = createMaze();
         return new GameSessionBuilder()
                 .gameId(id)
@@ -65,6 +69,7 @@ class GameFacadeTest {
                 .maze(maze)
                 .level(Level.EASY)
                 .seed(42L)
+                .fogOfWar(fogOfWar)
                 .build();
     }
 
@@ -104,10 +109,12 @@ class GameFacadeTest {
         when(registry.getMaze("maze-1")).thenReturn(maze);
 
         GameStateDTO state = facade.startGame(
-                new StartGameRequest("Mina", "maze-1", Level.EASY, 42L));
+                new StartGameRequest("Mina", "maze-1", Level.EASY, 42L, true));
 
         assertNotNull(state.gameId());
         assertEquals("maze-1", state.mazeId());
+        assertTrue(state.fogOfWar());
+        assertFalse(state.revealedCells()[6][6]);
         verify(registry).saveGame(any(GameSession.class));
 
         when(registry.getMaze("missing"))
@@ -142,12 +149,13 @@ class GameFacadeTest {
      * Verifies restart, deletion, and status-filtered game listing.
      */
     void restartPreservesConfigurationAndSaveDeletesListGames() {
-        GameSession session = createSession("game-1");
+        GameSession session = createSession("game-1", true);
         when(registry.getGame("game-1")).thenReturn(session);
 
         GameStateDTO restarted = facade.restartGame("game-1");
         assertEquals("game-1", restarted.gameId());
         assertEquals(0, restarted.turn());
+        assertTrue(restarted.fogOfWar());
         verify(registry).saveGame(any(GameSession.class));
 
         facade.deleteGame("game-1");

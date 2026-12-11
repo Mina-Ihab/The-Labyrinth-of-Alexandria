@@ -26,6 +26,7 @@ export class StartGameForm implements OnInit {
   playerName = signal('');
   mazeId = signal('');
   level = signal('');
+  fogOfWar = signal(false);
   seed = signal<number | null>(null);
 
   loading = signal(false);
@@ -78,7 +79,7 @@ export class StartGameForm implements OnInit {
     const seed = this.seed() ?? undefined;
 
     this.gameApiService
-      .createGame(this.playerName().trim(), this.mazeId(), this.level(), seed)
+      .createGame(this.playerName().trim(), this.mazeId(), this.level(), seed, this.fogOfWar())
       .subscribe({
         next: (game) => {
           this.loading.set(false);

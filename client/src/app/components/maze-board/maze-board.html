@@ -31,7 +31,12 @@
     >
       @for (row of currentMaze.cells; track $index; let y = $index) {
         @for (cell of row; track $index) {
-          <div class="maze-cell" [class]="cell.toLowerCase()" [attr.title]="cell">
+          <div
+            class="maze-cell"
+            [class]="isDiscovered($index, y) ? cell.toLowerCase() : 'unknown'"
+            [class.fogged]="!isDiscovered($index, y)"
+            [attr.title]="isDiscovered($index, y) ? cell : 'Undiscovered'"
+          >
             @if (isHero($index, y)) {
               <span class="hero">☥</span>
             } @else if (isEnemy($index, y)) {

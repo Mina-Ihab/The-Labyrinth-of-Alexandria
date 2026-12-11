@@ -13,6 +13,7 @@ import com.alexu.cse223.labyrinth.domain.model.GameState;
 import com.alexu.cse223.labyrinth.domain.model.Gem;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.VisibilityMap;
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
 import com.alexu.cse223.labyrinth.domain.model.enums.Level;
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
@@ -47,6 +48,7 @@ public class GameSessionBuilder {
     private double gemRate = GemSpawner.DEFAULT_SPAWN_PROBABILITY;
     private int maxGems = GemSpawner.DEFAULT_MAX_GEMS;
     private Integer enemyCount;
+    private boolean fogOfWar;
 
     /**
      * Sets the unique identifier for the session.
@@ -149,6 +151,17 @@ public class GameSessionBuilder {
     }
 
     /**
+     * Selects whether the session starts with fog of war enabled.
+     *
+     * @param fogOfWar {@code true} to hide undiscovered cells
+     * @return this builder for chaining
+     */
+    public GameSessionBuilder fogOfWar(boolean fogOfWar) {
+        this.fogOfWar = fogOfWar;
+        return this;
+    }
+
+    /**
      * Validates configuration, instantiates domain entities via {@link GameEntityFactory},
      * subscribes observers to {@link GameEventPublisher}, and returns the wired {@link GameSession}.
      *
@@ -173,6 +186,8 @@ public class GameSessionBuilder {
         EnemyMovementStrategy strategy = factory.createEnemyStrategy();
 
         GameState state = new GameState(0, 0, GameStatus.PLAYING, Instant.now(), resolvedSeed);
+        VisibilityMap visibilityMap = new VisibilityMap(maze.getWidth(), maze.getHeight(), fogOfWar);
+        visibilityMap.update(hero.getPosition(), state.getTurn());
         List<Gem> activeGems = new ArrayList<>();
 
         CollisionResolver resolver = new CollisionResolver();
@@ -201,7 +216,8 @@ public class GameSessionBuilder {
                 spawner,
                 strategy,
                 publisher,
-                sessionRandom
+                sessionRandom,
+                visibilityMap
         );
 
         return new GameSession(
@@ -216,7 +232,8 @@ public class GameSessionBuilder {
                 activeGems,
                 turnEngine,
                 hudProjector,
-                eventLogListener
+                eventLogListener,
+                visibilityMap
         );
     }
 

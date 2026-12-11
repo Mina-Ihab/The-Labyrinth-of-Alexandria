@@ -23,5 +23,7 @@ public record GameStateDTO(
         Position hero,
         List<Position> enemies,
         List<Position> gemsOnBoard,
-        List<String> events
+        List<String> events,
+        boolean fogOfWar,
+        boolean[][] revealedCells
 ) {}

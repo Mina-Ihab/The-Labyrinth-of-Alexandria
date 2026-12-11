@@ -75,6 +75,8 @@ describe('MazeBoard', () => {
       enemies: [],
       gemsOnBoard: [],
       events: [],
+      fogOfWar: false,
+      revealedCells: [[true]],
     };
     const staleInitialState: GameStateDto = {
       ...newerState,
@@ -106,6 +108,8 @@ describe('MazeBoard', () => {
       enemies: [],
       gemsOnBoard: [],
       events: [],
+      fogOfWar: false,
+      revealedCells: [[true]],
     });
 
     const ctrlS = new KeyboardEvent('keydown', { key: 's', ctrlKey: true });
@@ -123,5 +127,40 @@ describe('MazeBoard', () => {
 
     component.exitGame();
     expect(resetSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the server visibility matrix to mask unknown terrain and occupants', () => {
+    component.maze.set({
+      id: 'maze-1',
+      width: 2,
+      height: 2,
+      cells: [['FLOOR', 'WALL'], ['FLOOR', 'EXIT']],
+    });
+    component.game.set({
+      gameId: 'game-1',
+      mazeId: 'maze-1',
+      status: 'PLAYING',
+      level: 'EASY',
+      lives: 3,
+      turn: 0,
+      gems: 0,
+      seed: 42,
+      hero: { x: 0, y: 0 },
+      enemies: [{ x: 1, y: 0 }],
+      gemsOnBoard: [{ x: 1, y: 1 }],
+      events: [],
+      fogOfWar: true,
+      revealedCells: [[true, false], [false, false]],
+    });
+
+    fixture.detectChanges();
+
+    const cells = fixture.nativeElement.querySelectorAll('.maze-cell');
+    expect(cells[0].classList.contains('fogged')).toBe(false);
+    expect(cells[1].classList.contains('fogged')).toBe(true);
+    expect(cells[1].classList.contains('wall')).toBe(false);
+    expect(cells[3].classList.contains('exit')).toBe(false);
+    expect(cells[1].textContent).not.toContain('☠');
+    expect(cells[3].textContent).not.toContain('◆');
   });
 });

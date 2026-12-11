@@ -110,4 +110,32 @@ class GameSessionBuilderTest {
         assertTrue(seed >= 1L && seed <= 9_007_199_254_740_991L,
                 "Generated seed should be within JavaScript safe integer bounds");
     }
+
+    @Test
+    void fogOfWarIsSessionScopedAndUpdatesAfterAcceptedMoves() {
+        GameSession session = new GameSessionBuilder()
+                .gameId("g-fog")
+                .playerName("Explorer")
+                .mazeId("maze-1")
+                .maze(createOpenMaze())
+                .level(Level.EASY)
+                .seed(42L)
+                .enemyCount(0)
+                .gemRate(0.0)
+                .fogOfWar(true)
+                .build();
+
+        boolean[][] initialView = session.getVisibilityMap().discoveredCells(0);
+        assertTrue(session.getVisibilityMap().isFogOfWarEnabled());
+        assertTrue(initialView[1][3]);
+        assertFalse(initialView[1][4]);
+        assertFalse(initialView[6][6]);
+
+        session.getTurnEngine().move(Direction.RIGHT);
+
+        boolean[][] updatedView = session.getVisibilityMap()
+                .discoveredCells(session.getState().getTurn());
+        assertTrue(updatedView[1][4]);
+        assertEquals(1, session.getState().getTurn());
+    }
 }

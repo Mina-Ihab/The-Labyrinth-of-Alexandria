@@ -1,0 +1,291 @@
+<mxfile host="app.diagrams.net" agent="Copilot" version="24.7.17" type="device">
+  <diagram id="2ff229d4b049d438" name="Start a game">
+    <mxGraphModel dx="1816" dy="1648" grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1816" pageHeight="1648" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;" value="&lt;b&gt;Start a game&lt;/b&gt;" vertex="1">
+          <mxGeometry x="40" y="16" width="1736" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;fontSize=12;" value="Player" vertex="1">
+          <mxGeometry x="82" y="58" width="76" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="4" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="126" as="sourcePoint" />
+            <mxPoint x="120" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="StartGameForm&lt;br&gt;(Angular)" vertex="1">
+          <mxGeometry x="221" y="62" width="146" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="6" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="294" y="126" as="sourcePoint" />
+            <mxPoint x="294" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="GameApiService&lt;br&gt;(Angular)" vertex="1">
+          <mxGeometry x="395" y="62" width="146" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="8" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="468" y="126" as="sourcePoint" />
+            <mxPoint x="468" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="GameController" vertex="1">
+          <mxGeometry x="569" y="62" width="146" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="10" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="642" y="126" as="sourcePoint" />
+            <mxPoint x="642" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="GameFacade" vertex="1">
+          <mxGeometry x="743" y="62" width="146" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="12" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="126" as="sourcePoint" />
+            <mxPoint x="816" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="GameRegistry" vertex="1">
+          <mxGeometry x="917" y="62" width="146" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="14" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="990" y="126" as="sourcePoint" />
+            <mxPoint x="990" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="GameSessionBuilder" vertex="1">
+          <mxGeometry x="1091" y="62" width="146" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="16" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1164" y="126" as="sourcePoint" />
+            <mxPoint x="1164" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="GameStateDTO / MazeDTO" vertex="1">
+          <mxGeometry x="1265" y="62" width="146" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="18" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1338" y="126" as="sourcePoint" />
+            <mxPoint x="1338" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="App + GameStoreService&lt;br&gt;(Angular)" vertex="1">
+          <mxGeometry x="1439" y="62" width="146" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="20" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1512" y="126" as="sourcePoint" />
+            <mxPoint x="1512" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="MazeBoard&lt;br&gt;(Angular)" vertex="1">
+          <mxGeometry x="1613" y="62" width="146" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="22" edge="1" parent="1" style="edgeStyle=none;html=1;dashed=1;strokeColor=#999999;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1686" y="126" as="sourcePoint" />
+            <mxPoint x="1686" y="1610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="23" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacing=8;" value="Before submit, the form loads choices&lt;br&gt;using GET /api/mazes and GET&lt;br&gt;/api/levels." vertex="1">
+          <mxGeometry x="224" y="181" width="314" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="24" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="Submit name, maze, level, visibility mode&lt;br&gt;and optional seed">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="266" as="sourcePoint" />
+            <mxPoint x="294" y="266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="createGame(...)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="294" y="309" as="sourcePoint" />
+            <mxPoint x="468" y="309" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="POST /api/games&lt;br&gt;StartGameRequest">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="468" y="352" as="sourcePoint" />
+            <mxPoint x="642" y="352" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="startGame(request)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="642" y="395" as="sourcePoint" />
+            <mxPoint x="816" y="395" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="getMaze(mazeId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="438" as="sourcePoint" />
+            <mxPoint x="990" y="438" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="Maze">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="990" y="481" as="sourcePoint" />
+            <mxPoint x="816" y="481" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="30" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="Build session using selected settings">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="524" as="sourcePoint" />
+            <mxPoint x="1164" y="524" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="Create hero, enemies, level strategy,&lt;br&gt;TurnEngine and observers">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1164" y="567" as="sourcePoint" />
+            <mxPoint x="1164" y="583" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1198" y="567" />
+              <mxPoint x="1198" y="583" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="32" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="GameSession">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1164" y="610" as="sourcePoint" />
+            <mxPoint x="816" y="610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="saveGame(session)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="653" as="sourcePoint" />
+            <mxPoint x="990" y="653" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="saved">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="990" y="696" as="sourcePoint" />
+            <mxPoint x="816" y="696" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="35" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="Create initial GameStateDTO">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="739" as="sourcePoint" />
+            <mxPoint x="1338" y="739" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="36" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="GameStateDTO">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1338" y="782" as="sourcePoint" />
+            <mxPoint x="816" y="782" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="GameStateDTO">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="825" as="sourcePoint" />
+            <mxPoint x="642" y="825" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="38" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="201 Created&lt;br&gt;GameStateDTO">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="642" y="868" as="sourcePoint" />
+            <mxPoint x="468" y="868" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="39" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="Initial game state">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="468" y="911" as="sourcePoint" />
+            <mxPoint x="294" y="911" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="40" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="Emit gameStarted(state)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="294" y="954" as="sourcePoint" />
+            <mxPoint x="1512" y="954" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="41" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="Adopt state and log GAME_STARTED">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1512" y="997" as="sourcePoint" />
+            <mxPoint x="1512" y="1013" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1546" y="997" />
+              <mxPoint x="1546" y="1013" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="42" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="Render active game">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1512" y="1040" as="sourcePoint" />
+            <mxPoint x="1686" y="1040" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="43" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="getMaze(mazeId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1686" y="1083" as="sourcePoint" />
+            <mxPoint x="468" y="1083" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="44" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="GET /api/mazes/{mazeId}">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="468" y="1126" as="sourcePoint" />
+            <mxPoint x="642" y="1126" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="45" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="getMaze(mazeId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="642" y="1169" as="sourcePoint" />
+            <mxPoint x="816" y="1169" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="46" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="getMaze(mazeId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="1212" as="sourcePoint" />
+            <mxPoint x="990" y="1212" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="47" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="Maze">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="990" y="1255" as="sourcePoint" />
+            <mxPoint x="816" y="1255" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="48" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=block;endFill=1;" value="Create MazeDTO">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="1298" as="sourcePoint" />
+            <mxPoint x="1338" y="1298" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="49" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="MazeDTO">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1338" y="1341" as="sourcePoint" />
+            <mxPoint x="816" y="1341" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="50" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="MazeDTO">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="1384" as="sourcePoint" />
+            <mxPoint x="642" y="1384" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="51" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="200 OK&lt;br&gt;MazeDTO">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="642" y="1427" as="sourcePoint" />
+            <mxPoint x="468" y="1427" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="52" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeColor=#333333;strokeWidth=1;endArrow=open;endFill=0;dashed=1;" value="Maze grid">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="468" y="1470" as="sourcePoint" />
+            <mxPoint x="1686" y="1470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="53" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacing=8;" value="adoptGame() fetches the initial HUD; see&lt;br&gt;Retrieve the HUD snapshot." vertex="1">
+          <mxGeometry x="1442" y="1486" width="314" height="42" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

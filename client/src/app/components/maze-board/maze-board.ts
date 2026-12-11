@@ -82,7 +82,18 @@ export class MazeBoard implements OnInit {
    */
   isHero(x: number, y: number): boolean {
     const current = this.game();
-    return current?.hero.x === x && current?.hero.y === y;
+    return this.isDiscovered(x, y) && current?.hero.x === x && current?.hero.y === y;
+  }
+
+  /**
+   * Reads the server-computed discovery state for one cell.
+   * @param x the column in the grid.
+   * @param y the row in the grid.
+   */
+  isDiscovered(x: number, y: number): boolean {
+    const current = this.game();
+    return current !== undefined
+      && (!current.fogOfWar || current.revealedCells[y]?.[x] === true);
   }
 
   /**
@@ -91,7 +102,8 @@ export class MazeBoard implements OnInit {
    * @param y the row in the grid.
    */
   isEnemy(x: number, y: number): boolean {
-    return this.game()?.enemies.some((enemy) => enemy.x === x && enemy.y === y) ?? false;
+    return this.isDiscovered(x, y)
+      && (this.game()?.enemies.some((enemy) => enemy.x === x && enemy.y === y) ?? false);
   }
 
   /**
@@ -100,7 +112,8 @@ export class MazeBoard implements OnInit {
    * @param y the row in the grid.
    */
   isGem(x: number, y: number): boolean {
-    return this.game()?.gemsOnBoard.some((gem) => gem.x === x && gem.y === y) ?? false;
+    return this.isDiscovered(x, y)
+      && (this.game()?.gemsOnBoard.some((gem) => gem.x === x && gem.y === y) ?? false);
   }
 
   /**
