@@ -31,8 +31,12 @@ import java.util.Random;
  */
 <span class="fc" id="L32">public class GameSessionBuilder {</span>
 
+    // JavaScript Number.MAX_SAFE_INTEGER (2^53 - 1) so auto-generated seeds round-trip
+    // through JSON and the Angular client without losing precision.
+    private static final long MAX_JS_SAFE_SEED = 9_007_199_254_740_991L;
+
     // Generator used only to pick a default seed when the caller omits an explicit seed.
-<span class="fc" id="L35">    private static final Random DEFAULT_SEED_GENERATOR = new Random();</span>
+<span class="fc" id="L39">    private static final Random DEFAULT_SEED_GENERATOR = new Random();</span>
 
     private String gameId;
     private String playerName;
@@ -40,8 +44,8 @@ import java.util.Random;
     private Maze maze;
     private Level level;
     private Long seed;
-<span class="fc" id="L43">    private double gemRate = GemSpawner.DEFAULT_SPAWN_PROBABILITY;</span>
-<span class="fc" id="L44">    private int maxGems = GemSpawner.DEFAULT_MAX_GEMS;</span>
+<span class="fc" id="L47">    private double gemRate = GemSpawner.DEFAULT_SPAWN_PROBABILITY;</span>
+<span class="fc" id="L48">    private int maxGems = GemSpawner.DEFAULT_MAX_GEMS;</span>
     private Integer enemyCount;
 
     /**
@@ -51,8 +55,8 @@ import java.util.Random;
      * @return this builder for chaining.
      */
     public GameSessionBuilder gameId(String gameId) {
-<span class="fc" id="L54">        this.gameId = gameId;</span>
-<span class="fc" id="L55">        return this;</span>
+<span class="fc" id="L58">        this.gameId = gameId;</span>
+<span class="fc" id="L59">        return this;</span>
     }
 
     /**
@@ -62,8 +66,8 @@ import java.util.Random;
      * @return this builder for chaining.
      */
     public GameSessionBuilder playerName(String playerName) {
-<span class="fc" id="L65">        this.playerName = playerName;</span>
-<span class="fc" id="L66">        return this;</span>
+<span class="fc" id="L69">        this.playerName = playerName;</span>
+<span class="fc" id="L70">        return this;</span>
     }
 
     /**
@@ -73,8 +77,8 @@ import java.util.Random;
      * @return this builder for chaining.
      */
     public GameSessionBuilder mazeId(String mazeId) {
-<span class="fc" id="L76">        this.mazeId = mazeId;</span>
-<span class="fc" id="L77">        return this;</span>
+<span class="fc" id="L80">        this.mazeId = mazeId;</span>
+<span class="fc" id="L81">        return this;</span>
     }
 
     /**
@@ -84,8 +88,8 @@ import java.util.Random;
      * @return this builder for chaining.
      */
     public GameSessionBuilder maze(Maze maze) {
-<span class="fc" id="L87">        this.maze = maze;</span>
-<span class="fc" id="L88">        return this;</span>
+<span class="fc" id="L91">        this.maze = maze;</span>
+<span class="fc" id="L92">        return this;</span>
     }
 
     /**
@@ -95,8 +99,8 @@ import java.util.Random;
      * @return this builder for chaining.
      */
     public GameSessionBuilder level(Level level) {
-<span class="fc" id="L98">        this.level = level;</span>
-<span class="fc" id="L99">        return this;</span>
+<span class="fc" id="L102">        this.level = level;</span>
+<span class="fc" id="L103">        return this;</span>
     }
 
     /**
@@ -107,8 +111,8 @@ import java.util.Random;
      * @return this builder for chaining.
      */
     public GameSessionBuilder seed(Long seed) {
-<span class="fc" id="L110">        this.seed = seed;</span>
-<span class="fc" id="L111">        return this;</span>
+<span class="fc" id="L114">        this.seed = seed;</span>
+<span class="fc" id="L115">        return this;</span>
     }
 
     /**
@@ -118,8 +122,8 @@ import java.util.Random;
      * @return this builder for chaining.
      */
     public GameSessionBuilder gemRate(double gemRate) {
-<span class="fc" id="L121">        this.gemRate = gemRate;</span>
-<span class="fc" id="L122">        return this;</span>
+<span class="fc" id="L125">        this.gemRate = gemRate;</span>
+<span class="fc" id="L126">        return this;</span>
     }
 
     /**
@@ -129,8 +133,8 @@ import java.util.Random;
      * @return this builder for chaining.
      */
     public GameSessionBuilder maxGems(int maxGems) {
-<span class="fc" id="L132">        this.maxGems = maxGems;</span>
-<span class="fc" id="L133">        return this;</span>
+<span class="fc" id="L136">        this.maxGems = maxGems;</span>
+<span class="fc" id="L137">        return this;</span>
     }
 
     /**
@@ -140,8 +144,8 @@ import java.util.Random;
      * @return this builder for chaining.
      */
     public GameSessionBuilder enemyCount(Integer enemyCount) {
-<span class="fc" id="L143">        this.enemyCount = enemyCount;</span>
-<span class="fc" id="L144">        return this;</span>
+<span class="fc" id="L147">        this.enemyCount = enemyCount;</span>
+<span class="fc" id="L148">        return this;</span>
     }
 
     /**
@@ -152,39 +156,42 @@ import java.util.Random;
      * @throws IllegalArgumentException if any required field is missing/invalid.
      */
     public GameSession build() {
-<span class="fc" id="L155">        validateRequiredFields();</span>
+<span class="fc" id="L159">        validateRequiredFields();</span>
 
-<span class="fc bfc" id="L157" title="All 2 branches covered.">        long resolvedSeed = (seed != null) ? seed : DEFAULT_SEED_GENERATOR.nextLong();</span>
-<span class="fc" id="L158">        Random engineRandom = new Random(resolvedSeed);</span>
-<span class="fc" id="L159">        RandomSource spawnRandom = new SeededRandomSource(resolvedSeed);</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        long resolvedSeed = (seed != null)</span>
+<span class="fc" id="L162">                ? seed</span>
+<span class="fc" id="L163">                : DEFAULT_SEED_GENERATOR.nextLong(1L, MAX_JS_SAFE_SEED + 1L);</span>
+        // Use a single shared Random stream for initial enemy spawning, gem spawning, and enemy AI.
+<span class="fc" id="L165">        Random sessionRandom = new Random(resolvedSeed);</span>
+<span class="fc" id="L166">        RandomSource spawnRandom = new SeededRandomSource(sessionRandom);</span>
 
-<span class="fc" id="L161">        GameEntityFactory factory = GameEntityFactory.forLevel(level);</span>
-<span class="fc" id="L162">        Hero hero = factory.createHero(maze);</span>
+<span class="fc" id="L168">        GameEntityFactory factory = GameEntityFactory.forLevel(level);</span>
+<span class="fc" id="L169">        Hero hero = factory.createHero(maze);</span>
 
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        int resolvedEnemyCount = (enemyCount != null) ? enemyCount : factory.defaultEnemyCount();</span>
-<span class="fc" id="L165">        List&lt;Enemy&gt; enemies = factory.createEnemies(maze, hero.getPosition(), spawnRandom, resolvedEnemyCount);</span>
-<span class="fc" id="L166">        EnemyMovementStrategy strategy = factory.createEnemyStrategy();</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        int resolvedEnemyCount = (enemyCount != null) ? enemyCount : factory.defaultEnemyCount();</span>
+<span class="fc" id="L172">        List&lt;Enemy&gt; enemies = factory.createEnemies(maze, hero.getPosition(), spawnRandom, resolvedEnemyCount);</span>
+<span class="fc" id="L173">        EnemyMovementStrategy strategy = factory.createEnemyStrategy();</span>
 
-<span class="fc" id="L168">        GameState state = new GameState(0, 0, GameStatus.PLAYING, Instant.now(), resolvedSeed);</span>
-<span class="fc" id="L169">        List&lt;Gem&gt; activeGems = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L175">        GameState state = new GameState(0, 0, GameStatus.PLAYING, Instant.now(), resolvedSeed);</span>
+<span class="fc" id="L176">        List&lt;Gem&gt; activeGems = new ArrayList&lt;&gt;();</span>
 
-<span class="fc" id="L171">        CollisionResolver resolver = new CollisionResolver();</span>
-<span class="fc" id="L172">        GemSpawner spawner = new GemSpawner(engineRandom, gemRate, maxGems);</span>
+<span class="fc" id="L178">        CollisionResolver resolver = new CollisionResolver();</span>
+<span class="fc" id="L179">        GemSpawner spawner = new GemSpawner(sessionRandom, gemRate, maxGems, factory::createGem);</span>
 
         // Wire the Observer pattern: HudProjector and EventLogListener react to TurnEngine events.
-<span class="fc" id="L175">        GameEventPublisher publisher = new GameEventPublisher();</span>
-<span class="fc" id="L176">        HudProjector hudProjector = new HudProjector(</span>
-<span class="fc" id="L177">                hero.getPosition(),</span>
-<span class="fc" id="L178">                hero.getLives(),</span>
-<span class="fc" id="L179">                state.getGemsCollected(),</span>
-<span class="fc" id="L180">                state.getStatus(),</span>
+<span class="fc" id="L182">        GameEventPublisher publisher = new GameEventPublisher();</span>
+<span class="fc" id="L183">        HudProjector hudProjector = new HudProjector(</span>
+<span class="fc" id="L184">                hero.getPosition(),</span>
+<span class="fc" id="L185">                hero.getLives(),</span>
+<span class="fc" id="L186">                state.getGemsCollected(),</span>
+<span class="fc" id="L187">                state.getStatus(),</span>
                 null
         );
-<span class="fc" id="L183">        EventLogListener eventLogListener = new EventLogListener();</span>
-<span class="fc" id="L184">        publisher.subscribe(hudProjector);</span>
-<span class="fc" id="L185">        publisher.subscribe(eventLogListener);</span>
+<span class="fc" id="L190">        EventLogListener eventLogListener = new EventLogListener();</span>
+<span class="fc" id="L191">        publisher.subscribe(hudProjector);</span>
+<span class="fc" id="L192">        publisher.subscribe(eventLogListener);</span>
 
-<span class="fc" id="L187">        TurnEngine turnEngine = new TurnEngine(</span>
+<span class="fc" id="L194">        TurnEngine turnEngine = new TurnEngine(</span>
                 state,
                 maze,
                 hero,
@@ -194,10 +201,10 @@ import java.util.Random;
                 spawner,
                 strategy,
                 publisher,
-                engineRandom
+                sessionRandom
         );
 
-<span class="fc" id="L200">        return new GameSession(</span>
+<span class="fc" id="L207">        return new GameSession(</span>
                 gameId,
                 playerName,
                 mazeId,
@@ -214,21 +221,21 @@ import java.util.Random;
     }
 
     private void validateRequiredFields() {
-<span class="pc bpc" id="L217" title="1 of 4 branches missed.">        if (gameId == null || gameId.isBlank()) {</span>
-<span class="fc" id="L218">            throw new IllegalArgumentException(&quot;gameId must not be null or blank.&quot;);</span>
+<span class="pc bpc" id="L224" title="1 of 4 branches missed.">        if (gameId == null || gameId.isBlank()) {</span>
+<span class="fc" id="L225">            throw new IllegalArgumentException(&quot;gameId must not be null or blank.&quot;);</span>
         }
-<span class="pc bpc" id="L220" title="1 of 4 branches missed.">        if (playerName == null || playerName.isBlank()) {</span>
-<span class="fc" id="L221">            throw new IllegalArgumentException(&quot;playerName must not be null or blank.&quot;);</span>
+<span class="pc bpc" id="L227" title="1 of 4 branches missed.">        if (playerName == null || playerName.isBlank()) {</span>
+<span class="fc" id="L228">            throw new IllegalArgumentException(&quot;playerName must not be null or blank.&quot;);</span>
         }
-<span class="pc bpc" id="L223" title="1 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) {</span>
-<span class="fc" id="L224">            throw new IllegalArgumentException(&quot;mazeId must not be null or blank.&quot;);</span>
+<span class="pc bpc" id="L230" title="1 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) {</span>
+<span class="fc" id="L231">            throw new IllegalArgumentException(&quot;mazeId must not be null or blank.&quot;);</span>
         }
-<span class="fc bfc" id="L226" title="All 2 branches covered.">        if (maze == null) {</span>
-<span class="fc" id="L227">            throw new IllegalArgumentException(&quot;maze must not be null.&quot;);</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        if (maze == null) {</span>
+<span class="fc" id="L234">            throw new IllegalArgumentException(&quot;maze must not be null.&quot;);</span>
         }
-<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (level == null) {</span>
-<span class="fc" id="L230">            throw new IllegalArgumentException(&quot;level must not be null.&quot;);</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        if (level == null) {</span>
+<span class="fc" id="L237">            throw new IllegalArgumentException(&quot;level must not be null.&quot;);</span>
         }
-<span class="fc" id="L232">    }</span>
+<span class="fc" id="L239">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

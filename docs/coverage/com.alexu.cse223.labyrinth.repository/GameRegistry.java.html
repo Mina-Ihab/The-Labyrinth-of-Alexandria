@@ -5,9 +5,11 @@ import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -25,20 +27,20 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class GameRegistry {
 
     // ConcurrentHashMaps guarantee thread-safe reads and writes across concurrent HTTP requests.
-<span class="fc" id="L28">    private final Map&lt;String, Maze&gt; mazes = new ConcurrentHashMap&lt;&gt;();</span>
-<span class="fc" id="L29">    private final Map&lt;String, GameSession&gt; games = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L30">    private final Map&lt;String, Maze&gt; mazes = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L31">    private final Map&lt;String, GameSession&gt; games = new ConcurrentHashMap&lt;&gt;();</span>
 
     /**
      * Private constructor prevents direct instantiation from outside this class.
      */
-<span class="fc" id="L34">    private GameRegistry() {</span>
-<span class="fc" id="L35">    }</span>
+<span class="fc" id="L36">    private GameRegistry() {</span>
+<span class="fc" id="L37">    }</span>
 
     /**
      * Initialization-on-demand holder class loaded only on the first call to {@link #getInstance()}.
      */
     private static final class Holder {
-<span class="fc" id="L41">        private static final GameRegistry INSTANCE = new GameRegistry();</span>
+<span class="fc" id="L43">        private static final GameRegistry INSTANCE = new GameRegistry();</span>
     }
 
     /**
@@ -47,7 +49,7 @@ public final class GameRegistry {
      * @return the global singleton {@link GameRegistry}.
      */
     public static GameRegistry getInstance() {
-<span class="fc" id="L50">        return Holder.INSTANCE;</span>
+<span class="fc" id="L52">        return Holder.INSTANCE;</span>
     }
 
     /**
@@ -58,14 +60,14 @@ public final class GameRegistry {
      * @throws IllegalArgumentException if {@code mazeId} is null/blank or {@code maze} is null.
      */
     public void registerMaze(String mazeId, Maze maze) {
-<span class="fc bfc" id="L61" title="All 4 branches covered.">        if (mazeId == null || mazeId.isBlank()) {</span>
-<span class="fc" id="L62">            throw new IllegalArgumentException(&quot;Maze ID must not be null or blank.&quot;);</span>
+<span class="fc bfc" id="L63" title="All 4 branches covered.">        if (mazeId == null || mazeId.isBlank()) {</span>
+<span class="fc" id="L64">            throw new IllegalArgumentException(&quot;Maze ID must not be null or blank.&quot;);</span>
         }
-<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (maze == null) {</span>
-<span class="fc" id="L65">            throw new IllegalArgumentException(&quot;Maze must not be null.&quot;);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (maze == null) {</span>
+<span class="fc" id="L67">            throw new IllegalArgumentException(&quot;Maze must not be null.&quot;);</span>
         }
-<span class="fc" id="L67">        mazes.put(mazeId, maze);</span>
-<span class="fc" id="L68">    }</span>
+<span class="fc" id="L69">        mazes.put(mazeId, maze);</span>
+<span class="fc" id="L70">    }</span>
 
     /**
      * Retrieves a registered maze by its catalog ID.
@@ -75,23 +77,23 @@ public final class GameRegistry {
      * @throws NotFoundException if no maze is registered under {@code mazeId}.
      */
     public Maze getMaze(String mazeId) {
-<span class="pc bpc" id="L78" title="2 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) {</span>
-<span class="nc" id="L79">            throw new NotFoundException(&quot;Unknown maze ID: &quot; + mazeId);</span>
+<span class="pc bpc" id="L80" title="2 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) {</span>
+<span class="nc" id="L81">            throw new NotFoundException(&quot;Unknown maze ID: &quot; + mazeId);</span>
         }
-<span class="fc" id="L81">        Maze maze = mazes.get(mazeId);</span>
-<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (maze == null) {</span>
-<span class="fc" id="L83">            throw new NotFoundException(&quot;Maze not found: &quot; + mazeId);</span>
+<span class="fc" id="L83">        Maze maze = mazes.get(mazeId);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (maze == null) {</span>
+<span class="fc" id="L85">            throw new NotFoundException(&quot;Maze not found: &quot; + mazeId);</span>
         }
-<span class="fc" id="L85">        return maze;</span>
+<span class="fc" id="L87">        return maze;</span>
     }
 
     /**
-     * Returns an immutable snapshot of all registered maze IDs.
+     * Returns an unmodifiable, deterministically sorted snapshot of all registered maze IDs.
      *
-     * @return set of available maze IDs.
+     * @return sorted set of available maze IDs.
      */
     public Set&lt;String&gt; listMazeIds() {
-<span class="fc" id="L94">        return Set.copyOf(mazes.keySet());</span>
+<span class="fc" id="L96">        return Collections.unmodifiableSet(new TreeSet&lt;&gt;(mazes.keySet()));</span>
     }
 
     /**
@@ -101,11 +103,11 @@ public final class GameRegistry {
      * @throws IllegalArgumentException if {@code session} or its {@code gameId} is null/blank.
      */
     public void saveGame(GameSession session) {
-<span class="pc bpc" id="L104" title="3 of 6 branches missed.">        if (session == null || session.getGameId() == null || session.getGameId().isBlank()) {</span>
-<span class="nc" id="L105">            throw new IllegalArgumentException(&quot;GameSession and its gameId must not be null or blank.&quot;);</span>
+<span class="pc bpc" id="L106" title="3 of 6 branches missed.">        if (session == null || session.getGameId() == null || session.getGameId().isBlank()) {</span>
+<span class="nc" id="L107">            throw new IllegalArgumentException(&quot;GameSession and its gameId must not be null or blank.&quot;);</span>
         }
-<span class="fc" id="L107">        games.put(session.getGameId(), session);</span>
-<span class="fc" id="L108">    }</span>
+<span class="fc" id="L109">        games.put(session.getGameId(), session);</span>
+<span class="fc" id="L110">    }</span>
 
     /**
      * Retrieves a saved game session by its ID.
@@ -115,14 +117,14 @@ public final class GameRegistry {
      * @throws NotFoundException if no session exists for {@code gameId}.
      */
     public GameSession getGame(String gameId) {
-<span class="pc bpc" id="L118" title="2 of 4 branches missed.">        if (gameId == null || gameId.isBlank()) {</span>
-<span class="nc" id="L119">            throw new NotFoundException(&quot;Unknown game ID: &quot; + gameId);</span>
+<span class="pc bpc" id="L120" title="2 of 4 branches missed.">        if (gameId == null || gameId.isBlank()) {</span>
+<span class="nc" id="L121">            throw new NotFoundException(&quot;Unknown game ID: &quot; + gameId);</span>
         }
-<span class="fc" id="L121">        GameSession session = games.get(gameId);</span>
-<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (session == null) {</span>
-<span class="fc" id="L123">            throw new NotFoundException(&quot;Game not found: &quot; + gameId);</span>
+<span class="fc" id="L123">        GameSession session = games.get(gameId);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (session == null) {</span>
+<span class="fc" id="L125">            throw new NotFoundException(&quot;Game not found: &quot; + gameId);</span>
         }
-<span class="fc" id="L125">        return session;</span>
+<span class="fc" id="L127">        return session;</span>
     }
 
     /**
@@ -131,7 +133,7 @@ public final class GameRegistry {
      * @return collection of active and finished {@link GameSession} instances.
      */
     public Collection&lt;GameSession&gt; listGames() {
-<span class="fc" id="L134">        return List.copyOf(games.values());</span>
+<span class="fc" id="L136">        return List.copyOf(games.values());</span>
     }
 
     /**
@@ -141,16 +143,31 @@ public final class GameRegistry {
      * @throws NotFoundException if no session exists for {@code gameId}.
      */
     public void removeGame(String gameId) {
-<span class="pc bpc" id="L144" title="2 of 6 branches missed.">        if (gameId == null || gameId.isBlank() || games.remove(gameId) == null) {</span>
-<span class="fc" id="L145">            throw new NotFoundException(&quot;Game not found: &quot; + gameId);</span>
+<span class="pc bpc" id="L146" title="2 of 6 branches missed.">        if (gameId == null || gameId.isBlank() || games.remove(gameId) == null) {</span>
+<span class="fc" id="L147">            throw new NotFoundException(&quot;Game not found: &quot; + gameId);</span>
         }
-<span class="fc" id="L147">    }</span>
+<span class="fc" id="L149">    }</span>
 
     /**
-     * Clears all stored game sessions. Intended primarily for test isolation.
+     * Clears all stored game sessions. Intended for test isolation.
      */
     public void clearGames() {
-<span class="fc" id="L153">        games.clear();</span>
-<span class="fc" id="L154">    }</span>
+<span class="fc" id="L155">        games.clear();</span>
+<span class="fc" id="L156">    }</span>
+
+    /**
+     * Clears all registered maze templates. Intended for test isolation.
+     */
+    public void clearMazes() {
+<span class="fc" id="L162">        mazes.clear();</span>
+<span class="fc" id="L163">    }</span>
+
+    /**
+     * Clears all mutable state (games and mazes) from the singleton registry.
+     */
+    public void clearAll() {
+<span class="fc" id="L169">        clearGames();</span>
+<span class="fc" id="L170">        clearMazes();</span>
+<span class="fc" id="L171">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

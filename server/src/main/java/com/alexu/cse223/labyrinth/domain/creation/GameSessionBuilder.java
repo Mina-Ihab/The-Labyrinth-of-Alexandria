@@ -31,6 +31,10 @@ import java.util.Random;
  */
 public class GameSessionBuilder {
 
+    // JavaScript Number.MAX_SAFE_INTEGER (2^53 - 1) so auto-generated seeds round-trip
+    // through JSON and the Angular client without losing precision.
+    private static final long MAX_JS_SAFE_SEED = 9_007_199_254_740_991L;
+
     // Generator used only to pick a default seed when the caller omits an explicit seed.
     private static final Random DEFAULT_SEED_GENERATOR = new Random();
 
@@ -154,7 +158,9 @@ public class GameSessionBuilder {
     public GameSession build() {
         validateRequiredFields();
 
-        long resolvedSeed = (seed != null) ? seed : DEFAULT_SEED_GENERATOR.nextLong();
+        long resolvedSeed = (seed != null)
+                ? seed
+                : DEFAULT_SEED_GENERATOR.nextLong(1L, MAX_JS_SAFE_SEED + 1L);
         // Use a single shared Random stream for initial enemy spawning, gem spawning, and enemy AI.
         Random sessionRandom = new Random(resolvedSeed);
         RandomSource spawnRandom = new SeededRandomSource(sessionRandom);

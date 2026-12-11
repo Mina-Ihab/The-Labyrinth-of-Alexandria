@@ -1,14 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { vi } from 'vitest';
 import { MazeBoard } from './maze-board';
 import { GameApiService } from '../../services/game-api.service';
 import { GameStoreService } from '../../services/game-store.service';
+import { GameStateDto } from '../../models/game-state-dto.model';
 
 describe('MazeBoard', () => {
   let component: MazeBoard;
   let fixture: ComponentFixture<MazeBoard>;
+  let gameStateSubject: BehaviorSubject<GameStateDto | null>;
+  let getGameSubject: Subject<GameStateDto>;
+  let moveSpy: ReturnType<typeof vi.fn>;
+  let restartSpy: ReturnType<typeof vi.fn>;
+  let resetSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    gameStateSubject = new BehaviorSubject<GameStateDto | null>(null);
+    getGameSubject = new Subject<GameStateDto>();
+    moveSpy = vi.fn();
+    restartSpy = vi.fn();
+    resetSpy = vi.fn();
+
     await TestBed.configureTestingModule({
       imports: [MazeBoard],
       providers: [
@@ -16,19 +29,22 @@ describe('MazeBoard', () => {
           provide: GameApiService,
           useValue: {
             getMaze: () => of({ id: 'maze-1', width: 8, height: 8, cells: [] }),
-            getGame: () => of({ gameId: 'game-1', status: 'PLAYING', hero: { x: 1, y: 1 }, enemies: [], gemsOnBoard: [] }),
+            getGame: () => getGameSubject.asObservable(),
             makeMove: () => of({ gameState: { status: 'PLAYING' }, hud: null }),
           },
         },
         {
           provide: GameStoreService,
           useValue: {
-            gameState$: of(null),
+            gameState$: gameStateSubject.asObservable(),
             hud$: of(null),
             error$: of(null),
             refreshHud: () => {},
-            move: () => {},
+            move: moveSpy,
+            restartGame: restartSpy,
+            resetStore: resetSpy,
             clearError: () => {},
+            reportError: () => {},
           },
         },
       ],
@@ -43,5 +59,69 @@ describe('MazeBoard', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('keeps newer gameState$ when initial getGame() responds late', async () => {
+    const newerState: GameStateDto = {
+      gameId: 'game-1',
+      mazeId: 'maze-1',
+      status: 'PLAYING',
+      level: 'EASY',
+      lives: 3,
+      turn: 5,
+      gems: 1,
+      seed: 42,
+      hero: { x: 4, y: 4 },
+      enemies: [],
+      gemsOnBoard: [],
+      events: [],
+    };
+    const staleInitialState: GameStateDto = {
+      ...newerState,
+      turn: 0,
+      hero: { x: 1, y: 1 },
+    };
+
+    // Newer state arrives from store before the initial getGame() HTTP call resolves.
+    gameStateSubject.next(newerState);
+    getGameSubject.next(staleInitialState);
+    getGameSubject.complete();
+    await fixture.whenStable();
+
+    expect(component.game()?.turn).toBe(5);
+    expect(component.game()?.hero).toEqual({ x: 4, y: 4 });
+  });
+
+  it('ignores keyboard shortcuts with modifier keys', () => {
+    gameStateSubject.next({
+      gameId: 'game-1',
+      mazeId: 'maze-1',
+      status: 'PLAYING',
+      level: 'EASY',
+      lives: 3,
+      turn: 0,
+      gems: 0,
+      seed: 42,
+      hero: { x: 1, y: 1 },
+      enemies: [],
+      gemsOnBoard: [],
+      events: [],
+    });
+
+    const ctrlS = new KeyboardEvent('keydown', { key: 's', ctrlKey: true });
+    component.handleKeyboardEvent(ctrlS);
+    expect(moveSpy).not.toHaveBeenCalled();
+
+    const metaA = new KeyboardEvent('keydown', { key: 'a', metaKey: true });
+    component.handleKeyboardEvent(metaA);
+    expect(moveSpy).not.toHaveBeenCalled();
+  });
+
+  it('delegates restart and exit actions to GameStoreService', () => {
+    component.restartGame();
+    expect(restartSpy).toHaveBeenCalledTimes(1);
+
+    component.exitGame();
+    expect(resetSpy).toHaveBeenCalledTimes(1);
   });
 });

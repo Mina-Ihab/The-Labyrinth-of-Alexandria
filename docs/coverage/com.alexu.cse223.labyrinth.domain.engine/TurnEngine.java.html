@@ -127,71 +127,83 @@ public class TurnEngine {
 <span class="fc" id="L127">        hero.setPosition(target);</span>
 <span class="fc" id="L128">        eventPublisher.publish(new HeroMoved(previousHeroPos, target));</span>
 
-<span class="fc" id="L130">        CollisionResult heroStep =</span>
-<span class="fc" id="L131">                resolver.resolveHeroStep(maze, hero, enemies, activeGems, state);</span>
-<span class="fc" id="L132">        publishCollisionEvents(heroStep);</span>
+<span class="fc" id="L130">        Position beforeHeroEffects = hero.getPosition();</span>
+<span class="fc" id="L131">        CollisionResult heroStep =</span>
+<span class="fc" id="L132">                resolver.resolveHeroStep(maze, hero, enemies, activeGems, state);</span>
+<span class="fc" id="L133">        publishCollisionEvents(heroStep, beforeHeroEffects);</span>
 
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        if (state.getStatus() != GameStatus.PLAYING) {</span>
-<span class="nc" id="L135">            return;</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">        if (state.getStatus() != GameStatus.PLAYING) {</span>
+<span class="nc" id="L136">            return;</span>
         }
 
-<span class="fc" id="L138">        moveEnemies();</span>
+<span class="fc" id="L139">        moveEnemies();</span>
 
-<span class="fc" id="L140">        CollisionResult enemyStep =</span>
-<span class="fc" id="L141">                resolver.resolveEnemyCollisions(maze, hero, enemies, state);</span>
-<span class="fc" id="L142">        publishCollisionEvents(enemyStep);</span>
+        // A hero who already lost a life and respawned at ENTRANCE this turn cannot
+        // lose a second life in the same turn.
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (heroStep.lifeLossCause() == null) {</span>
+<span class="fc" id="L144">            Position beforeEnemyCollisions = hero.getPosition();</span>
+<span class="fc" id="L145">            CollisionResult enemyStep =</span>
+<span class="fc" id="L146">                    resolver.resolveEnemyCollisions(maze, hero, enemies, state);</span>
+<span class="fc" id="L147">            publishCollisionEvents(enemyStep, beforeEnemyCollisions);</span>
 
-<span class="pc bpc" id="L144" title="1 of 2 branches missed.">        if (state.getStatus() != GameStatus.PLAYING) {</span>
-<span class="nc" id="L145">            return;</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">            if (state.getStatus() != GameStatus.PLAYING) {</span>
+<span class="nc" id="L150">                return;</span>
+            }
         }
 
-<span class="fc" id="L148">        Optional&lt;Gem&gt; spawned = spawner.trySpawn(maze, hero, enemies, activeGems);</span>
-<span class="fc" id="L149">        spawned.ifPresent(gem -&gt; eventPublisher.publish(new GemSpawned(gem)));</span>
-<span class="fc" id="L150">    }</span>
+<span class="fc" id="L154">        Optional&lt;Gem&gt; spawned = spawner.trySpawn(maze, hero, enemies, activeGems);</span>
+<span class="fc" id="L155">        spawned.ifPresent(gem -&gt; eventPublisher.publish(new GemSpawned(gem)));</span>
+<span class="fc" id="L156">    }</span>
 
     /**
      * Advances each enemy one cell using {@link #enemyStrategy}, ensuring no two enemies
      * occupy the same cell and publishing {@link EnemyMoved} when an enemy's position changes.
      */
     private void moveEnemies() {
-<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (enemyStrategy == null) {</span>
-<span class="fc" id="L158">            return;</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        if (enemyStrategy == null) {</span>
+<span class="fc" id="L164">            return;</span>
         }
-<span class="fc bfc" id="L160" title="All 2 branches covered.">        for (Enemy enemy : enemies) {</span>
-<span class="fc" id="L161">            Position oldPos = enemy.getPosition();</span>
-<span class="fc" id="L162">            Position nextPos = enemyStrategy.nextPosition(enemy, hero, maze, enemies, random);</span>
-<span class="pc bpc" id="L163" title="3 of 6 branches missed.">            if (nextPos != null &amp;&amp; !nextPos.equals(oldPos) &amp;&amp; !isOccupiedByOtherEnemy(enemy, nextPos)) {</span>
-<span class="fc" id="L164">                enemy.setPosition(nextPos);</span>
-<span class="fc" id="L165">                eventPublisher.publish(new EnemyMoved(oldPos, nextPos));</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (Enemy enemy : enemies) {</span>
+<span class="fc" id="L167">            Position oldPos = enemy.getPosition();</span>
+<span class="fc" id="L168">            Position nextPos = enemyStrategy.nextPosition(enemy, hero, maze, enemies, random);</span>
+<span class="pc bpc" id="L169" title="3 of 6 branches missed.">            if (nextPos != null &amp;&amp; !nextPos.equals(oldPos) &amp;&amp; !isOccupiedByOtherEnemy(enemy, nextPos)) {</span>
+<span class="fc" id="L170">                enemy.setPosition(nextPos);</span>
+<span class="fc" id="L171">                eventPublisher.publish(new EnemyMoved(oldPos, nextPos));</span>
             }
-<span class="fc" id="L167">        }</span>
-<span class="fc" id="L168">    }</span>
+<span class="fc" id="L173">        }</span>
+<span class="fc" id="L174">    }</span>
 
     private boolean isOccupiedByOtherEnemy(Enemy movingEnemy, Position target) {
-<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (Enemy other : enemies) {</span>
-<span class="pc bpc" id="L172" title="1 of 4 branches missed.">            if (other != movingEnemy &amp;&amp; other.getPosition().equals(target)) {</span>
-<span class="nc" id="L173">                return true;</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        for (Enemy other : enemies) {</span>
+<span class="pc bpc" id="L178" title="1 of 4 branches missed.">            if (other != movingEnemy &amp;&amp; other.getPosition().equals(target)) {</span>
+<span class="nc" id="L179">                return true;</span>
             }
-<span class="fc" id="L175">        }</span>
-<span class="fc" id="L176">        return false;</span>
+<span class="fc" id="L181">        }</span>
+<span class="fc" id="L182">        return false;</span>
     }
 
     /**
      * Translates a {@link CollisionResult} into domain events and publishes them in order.
+     * If a life was lost and the hero was returned to the entrance, a {@link HeroMoved}
+     * event is also published so {@code HudProjector} updates the hero's position.
      */
-    private void publishCollisionEvents(CollisionResult result) {
-<span class="pc bpc" id="L183" title="3 of 4 branches missed.">        if (result.teleportFrom() != null &amp;&amp; result.teleportTo() != null) {</span>
-<span class="nc" id="L184">            eventPublisher.publish(new TeleportedThroughLoophole(result.teleportFrom(), result.teleportTo()));</span>
+    private void publishCollisionEvents(CollisionResult result, Position positionBeforeCheck) {
+<span class="pc bpc" id="L191" title="3 of 4 branches missed.">        if (result.teleportFrom() != null &amp;&amp; result.teleportTo() != null) {</span>
+<span class="nc" id="L192">            eventPublisher.publish(new TeleportedThroughLoophole(result.teleportFrom(), result.teleportTo()));</span>
         }
-<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        if (result.collectedGem() != null) {</span>
-<span class="nc" id="L187">            eventPublisher.publish(new GemCollected(state.getGemsCollected()));</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">        if (result.collectedGem() != null) {</span>
+<span class="nc" id="L195">            eventPublisher.publish(new GemCollected(state.getGemsCollected(), hero.getLives()));</span>
         }
-<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        if (result.lifeLossCause() != null) {</span>
-<span class="nc" id="L190">            eventPublisher.publish(new LifeLost(result.lifeLossCause(), hero.getLives()));</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (result.lifeLossCause() != null) {</span>
+<span class="fc" id="L198">            eventPublisher.publish(new LifeLost(result.lifeLossCause(), hero.getLives()));</span>
+<span class="pc bpc" id="L199" title="1 of 2 branches missed.">            Position deathCell = (result.teleportTo() != null) ? result.teleportTo() : positionBeforeCheck;</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">            if (!hero.getPosition().equals(deathCell)) {</span>
+<span class="fc" id="L201">                eventPublisher.publish(new HeroMoved(deathCell, hero.getPosition()));</span>
+            }
         }
-<span class="pc bpc" id="L192" title="1 of 2 branches missed.">        if (result.resultingStatus() != GameStatus.PLAYING) {</span>
-<span class="nc" id="L193">            eventPublisher.publish(new GameEnded(result.resultingStatus()));</span>
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">        if (result.resultingStatus() != GameStatus.PLAYING) {</span>
+<span class="nc" id="L205">            eventPublisher.publish(new GameEnded(result.resultingStatus()));</span>
         }
-<span class="fc" id="L195">    }</span>
+<span class="fc" id="L207">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -27,7 +27,7 @@ Angular SPA (client/)
 Presentation Layer (com.alexu.cse223.labyrinth.api)
    │  @RestController, @ControllerAdvice, DTOs
    ▼
-Service / Facade Layer (com.alexu.cse223.labyrinth.facade)
+Service / Facade Layer (com.alexu.cse223.labyrinth.api.service)
    │  GameFacade (single entry point)
    ▼
 Domain Layer (com.alexu.cse223.labyrinth.domain)

@@ -54,54 +54,58 @@ import java.util.Queue;
         }
 
         // 3. BFS from the entrance
-<span class="fc" id="L57">        boolean[][] visited = new boolean[height][width];</span>
-<span class="fc" id="L58">        Queue&lt;int[]&gt; queue = new ArrayDeque&lt;&gt;();</span>
-<span class="fc" id="L59">        queue.add(new int[]{startRow, startCol});</span>
-<span class="fc" id="L60">        visited[startRow][startCol] = true;</span>
+        // visited[r][c] tracks cells whose neighbors have been queued for exploration.
+        // enteredLoophole[r][c] tracks loopholes we have already stepped into to teleport.
+<span class="fc" id="L59">        boolean[][] visited = new boolean[height][width];</span>
+<span class="fc" id="L60">        boolean[][] enteredLoophole = new boolean[height][width];</span>
+<span class="fc" id="L61">        Queue&lt;int[]&gt; queue = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L62">        queue.add(new int[]{startRow, startCol});</span>
+<span class="fc" id="L63">        visited[startRow][startCol] = true;</span>
 
-<span class="fc" id="L62">        int[] dRow = {-1, 1, 0, 0};</span>
-<span class="fc" id="L63">        int[] dCol = {0, 0, -1, 1};</span>
+<span class="fc" id="L65">        int[] dRow = {-1, 1, 0, 0};</span>
+<span class="fc" id="L66">        int[] dCol = {0, 0, -1, 1};</span>
 
-<span class="fc bfc" id="L65" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
-<span class="fc" id="L66">            int[] current = queue.poll();</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L69">            int[] current = queue.poll();</span>
 
-<span class="fc bfc" id="L68" title="All 2 branches covered.">            for (int direction = 0; direction &lt; 4; direction++) {</span>
-<span class="fc" id="L69">                int nextRow = current[0] + dRow[direction];</span>
-<span class="fc" id="L70">                int nextCol = current[1] + dCol[direction];</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            for (int direction = 0; direction &lt; 4; direction++) {</span>
+<span class="fc" id="L72">                int nextRow = current[0] + dRow[direction];</span>
+<span class="fc" id="L73">                int nextCol = current[1] + dCol[direction];</span>
 
-<span class="pc bpc" id="L72" title="4 of 8 branches missed.">                if (nextRow &lt; 0 || nextRow &gt;= height || nextCol &lt; 0 || nextCol &gt;= width) continue;</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">                if (visited[nextRow][nextCol]) continue;</span>
-<span class="fc bfc" id="L74" title="All 4 branches covered.">                if (grid[nextRow][nextCol] == CellType.WALL || grid[nextRow][nextCol] == CellType.WELL) continue;</span>
+<span class="pc bpc" id="L75" title="4 of 8 branches missed.">                if (nextRow &lt; 0 || nextRow &gt;= height || nextCol &lt; 0 || nextCol &gt;= width) continue;</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">                if (grid[nextRow][nextCol] == CellType.WALL || grid[nextRow][nextCol] == CellType.WELL) continue;</span>
 
-<span class="fc bfc" id="L76" title="All 2 branches covered.">                if (grid[nextRow][nextCol] == CellType.LOOPHOLE) {</span>
-<span class="fc" id="L77">                    Position source = new Position(nextCol, nextRow); // Position is (column, row).</span>
-<span class="fc" id="L78">                    Position partner = pairs.get(source);</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">                    if (partner == null) {</span>
-<span class="fc" id="L80">                        throw new IllegalArgumentException(&quot;Loophole at &quot; + source + &quot; has no partner&quot;);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                if (grid[nextRow][nextCol] == CellType.LOOPHOLE) {</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                    if (enteredLoophole[nextRow][nextCol]) continue;</span>
+<span class="fc" id="L80">                    Position source = new Position(nextCol, nextRow); // Position is (column, row).</span>
+<span class="fc" id="L81">                    Position partner = pairs.get(source);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                    if (partner == null) {</span>
+<span class="fc" id="L83">                        throw new IllegalArgumentException(&quot;Loophole at &quot; + source + &quot; has no partner&quot;);</span>
                     }
 
-<span class="fc" id="L83">                    visited[nextRow][nextCol] = true; // Mark the entry, but don't explore from it.</span>
-<span class="pc bpc" id="L84" title="1 of 2 branches missed.">                    if (!visited[partner.y()][partner.x()]) {</span>
-<span class="fc" id="L85">                        visited[partner.y()][partner.x()] = true;</span>
+<span class="fc" id="L86">                    enteredLoophole[nextRow][nextCol] = true;</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                    if (!visited[partner.y()][partner.x()]) {</span>
+<span class="fc" id="L88">                        visited[partner.y()][partner.x()] = true;</span>
                         // Continue the search from the paired destination.
-<span class="fc" id="L87">                        queue.add(new int[]{partner.y(), partner.x()});</span>
+<span class="fc" id="L90">                        queue.add(new int[]{partner.y(), partner.x()});</span>
                     }
                     continue;
                 }
 
-<span class="fc" id="L92">                visited[nextRow][nextCol] = true;</span>
-<span class="fc" id="L93">                queue.add(new int[]{nextRow, nextCol});</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                if (visited[nextRow][nextCol]) continue;</span>
+<span class="fc" id="L96">                visited[nextRow][nextCol] = true;</span>
+<span class="fc" id="L97">                queue.add(new int[]{nextRow, nextCol});</span>
             }
-<span class="fc" id="L95">        }</span>
+<span class="fc" id="L99">        }</span>
 
         // 4. every exit must have been visited
-<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int row = 0; row &lt; height; row++) {</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">            for (int col = 0; col &lt; width; col++) {</span>
-<span class="fc bfc" id="L100" title="All 4 branches covered.">                if (grid[row][col] == CellType.EXIT &amp;&amp; !visited[row][col]) {</span>
-<span class="fc" id="L101">                    throw new IllegalArgumentException(&quot;Exit at (&quot; + col + &quot;, &quot; + row + &quot;) is not reachable&quot;);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int row = 0; row &lt; height; row++) {</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            for (int col = 0; col &lt; width; col++) {</span>
+<span class="fc bfc" id="L104" title="All 4 branches covered.">                if (grid[row][col] == CellType.EXIT &amp;&amp; !visited[row][col]) {</span>
+<span class="fc" id="L105">                    throw new IllegalArgumentException(&quot;Exit at (&quot; + col + &quot;, &quot; + row + &quot;) is not reachable&quot;);</span>
                 }
             }
         }
-<span class="fc" id="L105">    }</span>
+<span class="fc" id="L109">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

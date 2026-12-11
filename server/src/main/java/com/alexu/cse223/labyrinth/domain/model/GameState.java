@@ -105,6 +105,9 @@ public class GameState {
      * @param status the new status of the game.
      */
     public void setStatus(GameStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Game status cannot be null.");
+        }
         this.status = status;
         if (status == GameStatus.WON || status == GameStatus.LOST) {
             if (this.endedAt == null) {

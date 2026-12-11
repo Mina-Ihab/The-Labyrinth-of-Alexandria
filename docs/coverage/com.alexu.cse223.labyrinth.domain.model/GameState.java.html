@@ -1,109 +1,172 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameState.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">GameState.java</span></div><h1>GameState.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
 
+import java.time.Duration;
 import java.time.Instant;
 
 /**
  * Represents the game state, which holds the current turn,
  * the number of gems collected, the game status, the starting time,
- * and the seed used for random generation.
+ * the ending time when finished, and the seed used for random generation.
  */
 public class GameState {
     private int turn;
     private int gemsCollected;
     private GameStatus status;
     private final Instant startedAt;
+    private Instant endedAt;
     private final long seed;
 
     /**
      * Construct a game state with its starting turn, collected gems,
      * current status, starting time, and random seed.
-     * @param startingTurn the starting turn of the game.
+     *
+     * @param startingTurn  the starting turn of the game.
      * @param gemsCollected the number of gems collected by the player.
-     * @param status the current status of the game.
-     * @param startedAt the starting time of the game.
-     * @param seed the seed used for random generation.
+     * @param status        the current status of the game.
+     * @param startedAt     the starting time of the game.
+     * @param seed          the seed used for random generation.
      * @throws IllegalArgumentException if the starting turn or gems collected is negative,
-     * or if the status or starting time is null.
+     *                                  or if the status or starting time is null.
      */
-<span class="fc" id="L29">    public GameState(int startingTurn, int gemsCollected, GameStatus status, Instant startedAt, long seed) {</span>
-<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (startingTurn &lt; 0) {</span>
-<span class="fc" id="L31">            throw new IllegalArgumentException(&quot;Starting turn must be greater than or equal to 0.&quot;);</span>
+<span class="fc" id="L33">    public GameState(int startingTurn, int gemsCollected, GameStatus status, Instant startedAt, long seed) {</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (startingTurn &lt; 0) {</span>
+<span class="fc" id="L35">            throw new IllegalArgumentException(&quot;Starting turn must be greater than or equal to 0.&quot;);</span>
         }
 
-<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (gemsCollected &lt; 0) {</span>
-<span class="fc" id="L35">            throw new IllegalArgumentException(&quot;Gems collected must be greater than or equal to 0.&quot;);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (gemsCollected &lt; 0) {</span>
+<span class="fc" id="L39">            throw new IllegalArgumentException(&quot;Gems collected must be greater than or equal to 0.&quot;);</span>
         }
 
-<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (status == null) {</span>
-<span class="fc" id="L39">            throw new IllegalArgumentException(&quot;Game status must be non null.&quot;);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (status == null) {</span>
+<span class="fc" id="L43">            throw new IllegalArgumentException(&quot;Game status must be non null.&quot;);</span>
         }
 
-<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (startedAt == null) {</span>
-<span class="fc" id="L43">            throw new IllegalArgumentException(&quot;Start time must be non null.&quot;);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (startedAt == null) {</span>
+<span class="fc" id="L47">            throw new IllegalArgumentException(&quot;Start time must be non null.&quot;);</span>
         }
 
-<span class="fc" id="L46">        this.turn = startingTurn;</span>
-<span class="fc" id="L47">        this.gemsCollected = gemsCollected;</span>
-<span class="fc" id="L48">        this.status = status;</span>
-<span class="fc" id="L49">        this.startedAt = startedAt;</span>
-<span class="fc" id="L50">        this.seed = seed;</span>
-<span class="fc" id="L51">    }</span>
+<span class="fc" id="L50">        this.turn = startingTurn;</span>
+<span class="fc" id="L51">        this.gemsCollected = gemsCollected;</span>
+<span class="fc" id="L52">        this.status = status;</span>
+<span class="fc" id="L53">        this.startedAt = startedAt;</span>
+<span class="pc bpc" id="L54" title="1 of 4 branches missed.">        this.endedAt = (status == GameStatus.WON || status == GameStatus.LOST) ? startedAt : null;</span>
+<span class="fc" id="L55">        this.seed = seed;</span>
+<span class="fc" id="L56">    }</span>
 
     /**
      * @return the current turn of the game.
      */
     public int getTurn() {
-<span class="fc" id="L57">        return this.turn;</span>
+<span class="fc" id="L62">        return this.turn;</span>
     }
 
     /**
-     * @param turn the new turn of the game.
+     * @param turn the new turn of the game (must be non-negative).
+     * @throws IllegalArgumentException if {@code turn} is negative.
      */
     public void setTurn(int turn) {
-<span class="fc" id="L64">        this.turn = turn;</span>
-<span class="fc" id="L65">    }</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (turn &lt; 0) {</span>
+<span class="fc" id="L71">            throw new IllegalArgumentException(&quot;Turn cannot be negative.&quot;);</span>
+        }
+<span class="fc" id="L73">        this.turn = turn;</span>
+<span class="fc" id="L74">    }</span>
 
     /**
      * @return the number of gems collected by the player.
      */
     public int getGemsCollected() {
-<span class="fc" id="L71">        return this.gemsCollected;</span>
+<span class="fc" id="L80">        return this.gemsCollected;</span>
     }
 
     /**
-     * @param gemsCollected the new number of collected gems.
+     * @param gemsCollected the new number of collected gems (must be non-negative).
+     * @throws IllegalArgumentException if {@code gemsCollected} is negative.
      */
     public void setGemsCollected(int gemsCollected) {
-<span class="fc" id="L78">        this.gemsCollected = gemsCollected;</span>
-<span class="fc" id="L79">    }</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (gemsCollected &lt; 0) {</span>
+<span class="fc" id="L89">            throw new IllegalArgumentException(&quot;Gems collected cannot be negative.&quot;);</span>
+        }
+<span class="fc" id="L91">        this.gemsCollected = gemsCollected;</span>
+<span class="fc" id="L92">    }</span>
 
     /**
      * @return the current status of the game.
      */
     public GameStatus getStatus() {
-<span class="fc" id="L85">        return this.status;</span>
+<span class="fc" id="L98">        return this.status;</span>
     }
 
     /**
+     * Updates the game status and records or clears the ending timestamp
+     * when transitioning to or from a finished state.
+     *
      * @param status the new status of the game.
      */
     public void setStatus(GameStatus status) {
-<span class="fc" id="L92">        this.status = status;</span>
-<span class="fc" id="L93">    }</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        if (status == null) {</span>
+<span class="fc" id="L109">            throw new IllegalArgumentException(&quot;Game status cannot be null.&quot;);</span>
+        }
+<span class="fc" id="L111">        this.status = status;</span>
+<span class="pc bpc" id="L112" title="1 of 4 branches missed.">        if (status == GameStatus.WON || status == GameStatus.LOST) {</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">            if (this.endedAt == null) {</span>
+<span class="fc" id="L114">                this.endedAt = Instant.now();</span>
+            }
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        } else if (status == GameStatus.PLAYING) {</span>
+<span class="nc" id="L117">            this.endedAt = null;</span>
+        }
+<span class="fc" id="L119">    }</span>
 
     /**
      * @return the starting time of the game.
      */
     public Instant getStartedAt() {
-<span class="fc" id="L99">        return this.startedAt;</span>
+<span class="fc" id="L125">        return this.startedAt;</span>
+    }
+
+    /**
+     * @return the ending time of the game, or {@code null} if still in progress.
+     */
+    public Instant getEndedAt() {
+<span class="nc" id="L132">        return this.endedAt;</span>
     }
 
     /**
      * @return the seed used for the maze.
      */
     public long getSeed() {
-<span class="fc" id="L106">        return this.seed;</span>
+<span class="fc" id="L139">        return this.seed;</span>
+    }
+
+    /**
+     * Calculates the elapsed play time in whole seconds up to {@code endedAt}
+     * if finished, or up to {@link Instant#now()} while still playing.
+     *
+     * @return non-negative elapsed time in seconds.
+     */
+    public long getElapsedSeconds() {
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">        Instant effectiveEnd = (this.endedAt != null) ? this.endedAt : Instant.now();</span>
+<span class="fc" id="L150">        long seconds = Duration.between(this.startedAt, effectiveEnd).getSeconds();</span>
+<span class="fc" id="L151">        return Math.max(0L, seconds);</span>
+    }
+
+    /**
+     * Computes the player's score from collected gems, remaining lives,
+     * turns taken, elapsed time, and win bonus, clamped at zero.
+     *
+     * @param remainingLives the hero's remaining lives.
+     * @return non-negative calculated score.
+     */
+    public int calculateScore(int remainingLives) {
+<span class="fc" id="L162">        int safeLives = Math.max(0, remainingLives);</span>
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">        int winBonus = (this.status == GameStatus.WON) ? 500 : 0;</span>
+<span class="fc" id="L164">        int gemPoints = this.gemsCollected * 150;</span>
+<span class="fc" id="L165">        int lifePoints = safeLives * 100;</span>
+<span class="fc" id="L166">        int turnPenalty = this.turn * 5;</span>
+<span class="fc" id="L167">        int timePenalty = (int) Math.min(300L, getElapsedSeconds() * 2);</span>
+<span class="fc" id="L168">        int rawScore = winBonus + gemPoints + lifePoints - turnPenalty - timePenalty;</span>
+<span class="fc" id="L169">        return Math.max(0, rawScore);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -5,10 +5,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.alexu.cse223.labyrinth.api.dto.ErrorDTO;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.GameFinishedException;
@@ -16,8 +20,8 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.IllegalMoveException;
 import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
 
 @RestControllerAdvice
-<span class="fc" id="L19">public class ApiExceptionHandler {</span>
-<span class="fc" id="L20">    private static final Logger logger = LoggerFactory.getLogger(ApiExceptionHandler.class);</span>
+<span class="fc" id="L23">public class ApiExceptionHandler {</span>
+<span class="fc" id="L24">    private static final Logger logger = LoggerFactory.getLogger(ApiExceptionHandler.class);</span>
 
     /**
      * Converts an illegal game move into a client error response.
@@ -27,7 +31,7 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     @ExceptionHandler(IllegalMoveException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleIllegalMoveException(IllegalMoveException exception) {
-<span class="fc" id="L30">        return build(HttpStatus.BAD_REQUEST, &quot;ILLEGAL_MOVE&quot;, exception.getMessage());</span>
+<span class="fc" id="L34">        return build(HttpStatus.BAD_REQUEST, &quot;ILLEGAL_MOVE&quot;, exception.getMessage());</span>
     }
 
     /**
@@ -38,7 +42,7 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     @ExceptionHandler(GameFinishedException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleGameFinishedException(GameFinishedException exception) {
-<span class="fc" id="L41">        return build(HttpStatus.CONFLICT, &quot;GAME_FINISHED&quot;, exception.getMessage());</span>
+<span class="fc" id="L45">        return build(HttpStatus.CONFLICT, &quot;GAME_FINISHED&quot;, exception.getMessage());</span>
     }
 
     /**
@@ -49,7 +53,7 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleNotFoundException(NotFoundException exception) {
-<span class="fc" id="L52">        return build(HttpStatus.NOT_FOUND, &quot;NOT_FOUND&quot;, exception.getMessage());</span>
+<span class="fc" id="L56">        return build(HttpStatus.NOT_FOUND, &quot;NOT_FOUND&quot;, exception.getMessage());</span>
     }
 
     /**
@@ -61,14 +65,14 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleValidationException(
             MethodArgumentNotValidException exception) {
-<span class="nc" id="L64">        String message = exception.getBindingResult().getFieldErrors().stream()</span>
-<span class="nc" id="L65">                .findFirst()</span>
-<span class="nc" id="L66">                .map(error -&gt; error.getField() + &quot;: &quot;</span>
-<span class="nc bnc" id="L67" title="All 2 branches missed.">                        + (error.getDefaultMessage() == null</span>
-<span class="nc" id="L68">                        ? &quot;is invalid&quot;</span>
-<span class="nc" id="L69">                        : error.getDefaultMessage()))</span>
-<span class="nc" id="L70">                .orElse(&quot;Request validation failed.&quot;);</span>
-<span class="nc" id="L71">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, message);</span>
+<span class="fc" id="L68">        String message = exception.getBindingResult().getFieldErrors().stream()</span>
+<span class="fc" id="L69">                .findFirst()</span>
+<span class="fc" id="L70">                .map(error -&gt; error.getField() + &quot;: &quot;</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">                        + (error.getDefaultMessage() == null</span>
+<span class="nc" id="L72">                        ? &quot;is invalid&quot;</span>
+<span class="fc" id="L73">                        : error.getDefaultMessage()))</span>
+<span class="fc" id="L74">                .orElse(&quot;Request validation failed.&quot;);</span>
+<span class="fc" id="L75">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, message);</span>
     }
 
     /**
@@ -79,7 +83,7 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleUnreadableBody(HttpMessageNotReadableException exception) {
-<span class="fc" id="L82">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, &quot;Malformed or invalid request body.&quot;);</span>
+<span class="fc" id="L86">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, &quot;Malformed or invalid request body.&quot;);</span>
     }
 
     /**
@@ -91,10 +95,10 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleTypeMismatch(
             MethodArgumentTypeMismatchException exception) {
-<span class="fc" id="L94">        return build(</span>
+<span class="fc" id="L98">        return build(</span>
                 HttpStatus.BAD_REQUEST,
                 &quot;BAD_REQUEST&quot;,
-<span class="fc" id="L97">                &quot;Invalid value for parameter '&quot; + exception.getName() + &quot;'.&quot;</span>
+<span class="fc" id="L101">                &quot;Invalid value for parameter '&quot; + exception.getName() + &quot;'.&quot;</span>
         );
     }
 
@@ -106,7 +110,42 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleIllegalArgument(IllegalArgumentException exception) {
-<span class="fc" id="L109">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, exception.getMessage());</span>
+<span class="fc" id="L113">        return build(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, exception.getMessage());</span>
+    }
+
+    /**
+     * Handles requests to unknown API URLs with a structured 404 response.
+     *
+     * @param exception Spring MVC's missing route/resource exception
+     * @return a 404 response with the API error body
+     */
+    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    public ResponseEntity&lt;ErrorDTO&gt; handleMissingEndpoint(Exception exception) {
+<span class="fc" id="L124">        return build(HttpStatus.NOT_FOUND, &quot;NOT_FOUND&quot;, &quot;Endpoint not found.&quot;);</span>
+    }
+
+    /**
+     * Handles unsupported HTTP methods on valid endpoints with a structured 405 response.
+     *
+     * @param exception Spring MVC's method-not-supported exception
+     * @return a 405 response with the API error body
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException exception) {
+<span class="fc" id="L136">        return build(HttpStatus.METHOD_NOT_ALLOWED, &quot;METHOD_NOT_ALLOWED&quot;, exception.getMessage());</span>
+    }
+
+    /**
+     * Handles unsupported Content-Type headers with a structured 415 response.
+     *
+     * @param exception Spring MVC's unsupported media type exception
+     * @return a 415 response with the API error body
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity&lt;ErrorDTO&gt; handleUnsupportedMediaType(
+            HttpMediaTypeNotSupportedException exception) {
+<span class="fc" id="L148">        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, &quot;UNSUPPORTED_MEDIA_TYPE&quot;, exception.getMessage());</span>
     }
 
     /**
@@ -117,8 +156,8 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity&lt;ErrorDTO&gt; handleUnexpectedException(Exception exception) {
-<span class="fc" id="L120">        logger.error(&quot;Unhandled API exception&quot;, exception);</span>
-<span class="fc" id="L121">        return build(</span>
+<span class="fc" id="L159">        logger.error(&quot;Unhandled API exception&quot;, exception);</span>
+<span class="fc" id="L160">        return build(</span>
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 &quot;INTERNAL_SERVER_ERROR&quot;,
                 &quot;An unexpected error occurred.&quot;
@@ -135,8 +174,8 @@ import com.alexu.cse223.labyrinth.domain.model.exceptions.NotFoundException;
      */
     private ResponseEntity&lt;ErrorDTO&gt; build(HttpStatus status, String code, String message) {
         // Exception messages may be null or blank; keep the error response useful.
-<span class="pc bpc" id="L138" title="2 of 4 branches missed.">        String safeMessage = message == null || message.isBlank() ? status.getReasonPhrase() : message;</span>
-<span class="fc" id="L139">        return ResponseEntity.status(status).body(new ErrorDTO(status.value(), code, safeMessage));</span>
+<span class="pc bpc" id="L177" title="2 of 4 branches missed.">        String safeMessage = message == null || message.isBlank() ? status.getReasonPhrase() : message;</span>
+<span class="fc" id="L178">        return ResponseEntity.status(status).body(new ErrorDTO(status.value(), code, safeMessage));</span>
     }
 }
 

@@ -32,7 +32,12 @@ import java.util.function.Supplier;
 public class GameFacade {
     private final GameRegistry registry;
     private final HudDtoAdapter hudDtoAdapter = new HudDtoAdapter();
-    private final ConcurrentHashMap<String, ReentrantLock> sessionLocks = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, LockHolder> sessionLocks = new ConcurrentHashMap<>();
+
+    private static final class LockHolder {
+        final ReentrantLock lock = new ReentrantLock();
+        int refs = 0;
+    }
     
     /**
      * Receives the registry as explicit dependencies.
@@ -192,32 +197,35 @@ public class GameFacade {
     public void deleteGame(String gameId) {
         withGameLock(gameId, () -> {
             registry.removeGame(gameId);
-            if (gameId != null) {
-                ReentrantLock lock = sessionLocks.get(gameId);
-                if (lock != null && !lock.hasQueuedThreads()) {
-                    sessionLocks.remove(gameId, lock);
-                }
-            }
             return null;
         });
     }
 
     /**
-     * Serializes concurrent operations targeting the same {@code gameId} without
-     * blocking requests for other game sessions. Verifies the game exists before
-     * allocating a lock so unknown IDs never leak entries in {@code sessionLocks}.
+     * Serializes concurrent operations targeting the same {@code gameId} using
+     * reference-counted {@link LockHolder} entries so locks are never removed while
+     * another thread is waiting on them and never leak after all callers finish.
      */
     private <T> T withGameLock(String gameId, Supplier<T> action) {
         if (gameId == null || gameId.isBlank()) {
             return action.get();
         }
-        registry.getGame(gameId);
-        ReentrantLock lock = sessionLocks.computeIfAbsent(gameId, id -> new ReentrantLock());
-        lock.lock();
+        LockHolder holder = sessionLocks.compute(gameId, (id, existing) -> {
+            LockHolder h = (existing != null) ? existing : new LockHolder();
+            h.refs++;
+            return h;
+        });
+        holder.lock.lock();
         try {
             return action.get();
         } finally {
-            lock.unlock();
+            holder.lock.unlock();
+            sessionLocks.computeIfPresent(gameId, (id, existing) -> {
+                if (existing == holder && --existing.refs == 0) {
+                    return null;
+                }
+                return existing;
+            });
         }
     }
 

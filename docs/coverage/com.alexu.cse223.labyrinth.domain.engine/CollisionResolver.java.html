@@ -56,57 +56,47 @@ import java.util.List;
 
         // 1. Check EXIT first: reaching an exit immediately wins the game.
 <span class="fc bfc" id="L58" title="All 2 branches covered.">        if (cellType == CellType.EXIT) {</span>
-<span class="fc" id="L59">            hero.setJustTeleported(false);</span>
-<span class="fc" id="L60">            state.setStatus(GameStatus.WON);</span>
-<span class="fc" id="L61">            return new CollisionResult(null, null, null, null, GameStatus.WON);</span>
+<span class="fc" id="L59">            state.setStatus(GameStatus.WON);</span>
+<span class="fc" id="L60">            return new CollisionResult(null, null, null, null, GameStatus.WON);</span>
         }
 
         // 2. Check WELL: hero loses 1 life, returns to ENTRANCE, and loses if lives reach 0.
-<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (cellType == CellType.WELL) {</span>
-<span class="fc" id="L66">            applyLifeLoss(maze, hero, state);</span>
-<span class="fc" id="L67">            return new CollisionResult(LifeLossCause.WELL, null, null, null, state.getStatus());</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (cellType == CellType.WELL) {</span>
+<span class="fc" id="L65">            applyLifeLoss(maze, hero, state);</span>
+<span class="fc" id="L66">            return new CollisionResult(LifeLossCause.WELL, null, null, null, state.getStatus());</span>
         }
 
-        // 3. Check LOOPHOLE: teleport to partner unless hero just arrived via teleportation.
-<span class="fc" id="L71">        Position teleportFrom = null;</span>
-<span class="fc" id="L72">        Position teleportTo = null;</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (cellType == CellType.LOOPHOLE) {</span>
-<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (!hero.isJustTeleported()) {</span>
-<span class="fc" id="L75">                Position partner = maze.loopholePartner(heroPos);</span>
-<span class="pc bpc" id="L76" title="1 of 2 branches missed.">                if (partner != null) {</span>
-<span class="fc" id="L77">                    teleportFrom = heroPos;</span>
-<span class="fc" id="L78">                    teleportTo = partner;</span>
-<span class="fc" id="L79">                    hero.setPosition(partner);</span>
-                    // Mark justTeleported = true so arriving at the partner does not immediately
-                    // bounce the hero back to the original loophole.
-<span class="fc" id="L82">                    hero.setJustTeleported(true);</span>
-<span class="fc" id="L83">                    heroPos = partner;</span>
-                }
-<span class="fc" id="L85">            } else {</span>
-                // Hero already arrived via loophole; clear the flag without re-triggering.
-<span class="fc" id="L87">                hero.setJustTeleported(false);</span>
+        // 3. Check LOOPHOLE: teleport to partner. Because resolveHeroStep runs once per move,
+        // arriving at the partner cell never re-triggers teleportation, while stepping onto
+        // an adjacent loophole on the next turn teleports normally.
+<span class="fc" id="L72">        Position teleportFrom = null;</span>
+<span class="fc" id="L73">        Position teleportTo = null;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (cellType == CellType.LOOPHOLE) {</span>
+<span class="fc" id="L75">            Position partner = maze.loopholePartner(heroPos);</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">            if (partner != null) {</span>
+<span class="fc" id="L77">                teleportFrom = heroPos;</span>
+<span class="fc" id="L78">                teleportTo = partner;</span>
+<span class="fc" id="L79">                hero.setPosition(partner);</span>
+<span class="fc" id="L80">                heroPos = partner;</span>
             }
-        } else {
-            // Stepping onto any non-loophole cell clears the teleportation guard for future moves.
-<span class="fc" id="L91">            hero.setJustTeleported(false);</span>
         }
 
         // 4. Check GEM pickup: if a gem is at the hero's current cell, collect it.
-<span class="fc" id="L95">        Gem collectedGem = collectGemAt(heroPos, hero, activeGems, state);</span>
+<span class="fc" id="L85">        Gem collectedGem = collectGemAt(heroPos, hero, activeGems, state);</span>
 
         // 5. Check ENEMY contact: if an enemy occupies the hero's current cell, lose 1 life.
-<span class="pc bpc" id="L98" title="1 of 2 branches missed.">        if (isEnemyAt(heroPos, enemies)) {</span>
-<span class="nc" id="L99">            applyLifeLoss(maze, hero, state);</span>
-<span class="nc" id="L100">            return new CollisionResult(</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        if (isEnemyAt(heroPos, enemies)) {</span>
+<span class="nc" id="L89">            applyLifeLoss(maze, hero, state);</span>
+<span class="nc" id="L90">            return new CollisionResult(</span>
                     LifeLossCause.ENEMY,
                     collectedGem,
                     teleportFrom,
                     teleportTo,
-<span class="nc" id="L105">                    state.getStatus()</span>
+<span class="nc" id="L95">                    state.getStatus()</span>
             );
         }
 
-<span class="fc" id="L109">        return new CollisionResult(null, collectedGem, teleportFrom, teleportTo, state.getStatus());</span>
+<span class="fc" id="L99">        return new CollisionResult(null, collectedGem, teleportFrom, teleportTo, state.getStatus());</span>
     }
 
     /**
@@ -125,59 +115,58 @@ import java.util.List;
             List&lt;Enemy&gt; enemies,
             GameState state
     ) {
-<span class="pc bpc" id="L128" title="4 of 8 branches missed.">        if (maze == null || hero == null || enemies == null || state == null) {</span>
-<span class="nc" id="L129">            throw new IllegalArgumentException(&quot;Maze, hero, enemies, and state must not be null.&quot;);</span>
+<span class="pc bpc" id="L118" title="4 of 8 branches missed.">        if (maze == null || hero == null || enemies == null || state == null) {</span>
+<span class="nc" id="L119">            throw new IllegalArgumentException(&quot;Maze, hero, enemies, and state must not be null.&quot;);</span>
         }
 
         // Do not process collisions if the game has already ended.
-<span class="pc bpc" id="L133" title="1 of 2 branches missed.">        if (state.getStatus() != GameStatus.PLAYING) {</span>
-<span class="nc" id="L134">            return CollisionResult.none(state.getStatus());</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">        if (state.getStatus() != GameStatus.PLAYING) {</span>
+<span class="nc" id="L124">            return CollisionResult.none(state.getStatus());</span>
         }
 
-<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (isEnemyAt(hero.getPosition(), enemies)) {</span>
-<span class="fc" id="L138">            applyLifeLoss(maze, hero, state);</span>
-<span class="fc" id="L139">            return new CollisionResult(LifeLossCause.ENEMY, null, null, null, state.getStatus());</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (isEnemyAt(hero.getPosition(), enemies)) {</span>
+<span class="fc" id="L128">            applyLifeLoss(maze, hero, state);</span>
+<span class="fc" id="L129">            return new CollisionResult(LifeLossCause.ENEMY, null, null, null, state.getStatus());</span>
         }
 
-<span class="fc" id="L142">        return CollisionResult.none(state.getStatus());</span>
+<span class="fc" id="L132">        return CollisionResult.none(state.getStatus());</span>
     }
 
     // Applies the shared life-loss rule: decrement lives, return hero to ENTRANCE,
-    // reset teleportation guard, and transition to LOST if no lives remain.
+    // and transition to LOST if no lives remain.
     private void applyLifeLoss(Maze maze, Hero hero, GameState state) {
-<span class="fc" id="L148">        hero.loseLife();</span>
-<span class="fc" id="L149">        hero.setPosition(maze.entrance());</span>
-<span class="fc" id="L150">        hero.setJustTeleported(false);</span>
+<span class="fc" id="L138">        hero.loseLife();</span>
+<span class="fc" id="L139">        hero.setPosition(maze.entrance());</span>
 
-<span class="fc bfc" id="L152" title="All 2 branches covered.">        if (hero.getLives() &lt;= 0) {</span>
-<span class="fc" id="L153">            state.setStatus(GameStatus.LOST);</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        if (hero.getLives() &lt;= 0) {</span>
+<span class="fc" id="L142">            state.setStatus(GameStatus.LOST);</span>
         }
-<span class="fc" id="L155">    }</span>
+<span class="fc" id="L144">    }</span>
 
     // Finds and removes a gem at the given position, granting 1 life (capped at Hero.MAX_LIVES)
     // and incrementing the total gems collected counter in GameState.
     private Gem collectGemAt(Position position, Hero hero, List&lt;Gem&gt; activeGems, GameState state) {
-<span class="fc" id="L160">        Iterator&lt;Gem&gt; iterator = activeGems.iterator();</span>
-<span class="fc bfc" id="L161" title="All 2 branches covered.">        while (iterator.hasNext()) {</span>
-<span class="fc" id="L162">            Gem gem = iterator.next();</span>
-<span class="pc bpc" id="L163" title="1 of 2 branches missed.">            if (gem.getPosition().equals(position)) {</span>
-<span class="fc" id="L164">                iterator.remove();</span>
-<span class="fc" id="L165">                hero.gainLife();</span>
-<span class="fc" id="L166">                state.setGemsCollected(state.getGemsCollected() + 1);</span>
-<span class="fc" id="L167">                return gem;</span>
+<span class="fc" id="L149">        Iterator&lt;Gem&gt; iterator = activeGems.iterator();</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        while (iterator.hasNext()) {</span>
+<span class="fc" id="L151">            Gem gem = iterator.next();</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">            if (gem.getPosition().equals(position)) {</span>
+<span class="fc" id="L153">                iterator.remove();</span>
+<span class="fc" id="L154">                hero.gainLife();</span>
+<span class="fc" id="L155">                state.setGemsCollected(state.getGemsCollected() + 1);</span>
+<span class="fc" id="L156">                return gem;</span>
             }
-<span class="nc" id="L169">        }</span>
-<span class="fc" id="L170">        return null;</span>
+<span class="nc" id="L158">        }</span>
+<span class="fc" id="L159">        return null;</span>
     }
 
     // Returns true if any enemy in the list currently occupies the given position.
     private boolean isEnemyAt(Position position, List&lt;Enemy&gt; enemies) {
-<span class="fc bfc" id="L175" title="All 2 branches covered.">        for (Enemy enemy : enemies) {</span>
-<span class="fc bfc" id="L176" title="All 2 branches covered.">            if (enemy.getPosition().equals(position)) {</span>
-<span class="fc" id="L177">                return true;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (Enemy enemy : enemies) {</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (enemy.getPosition().equals(position)) {</span>
+<span class="fc" id="L166">                return true;</span>
             }
-<span class="fc" id="L179">        }</span>
-<span class="fc" id="L180">        return false;</span>
+<span class="fc" id="L168">        }</span>
+<span class="fc" id="L169">        return false;</span>
     }
 
     private void validateInputs(
@@ -187,9 +176,9 @@ import java.util.List;
             List&lt;Gem&gt; activeGems,
             GameState state
     ) {
-<span class="pc bpc" id="L190" title="5 of 10 branches missed.">        if (maze == null || hero == null || enemies == null || activeGems == null || state == null) {</span>
-<span class="nc" id="L191">            throw new IllegalArgumentException(&quot;Maze, hero, enemies, activeGems, and state must not be null.&quot;);</span>
+<span class="pc bpc" id="L179" title="5 of 10 branches missed.">        if (maze == null || hero == null || enemies == null || activeGems == null || state == null) {</span>
+<span class="nc" id="L180">            throw new IllegalArgumentException(&quot;Maze, hero, enemies, activeGems, and state must not be null.&quot;);</span>
         }
-<span class="fc" id="L193">    }</span>
+<span class="fc" id="L182">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

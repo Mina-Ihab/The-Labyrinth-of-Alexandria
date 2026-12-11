@@ -33,6 +33,14 @@ export class MazeBoard implements OnInit {
     this.store.clearError();
   }
 
+  restartGame(): void {
+    this.store.restartGame();
+  }
+
+  exitGame(): void {
+    this.store.resetStore();
+  }
+
   // Initialization
   ngOnInit() {
     this.store.gameState$
@@ -48,7 +56,7 @@ export class MazeBoard implements OnInit {
         this.maze.set(maze);
       },
       error: (error) => {
-        console.error('Failed to load maze:', error);
+        this.store.reportError(error);
       },
     });
 
@@ -61,7 +69,7 @@ export class MazeBoard implements OnInit {
           }
         },
         error: (error) => {
-          console.error('Failed to load game:', error);
+          this.store.reportError(error);
         },
       });
     }
@@ -115,6 +123,11 @@ export class MazeBoard implements OnInit {
    */
   @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent): void {
+    // Never intercept browser/OS shortcuts like Ctrl+S, Cmd+A, or Alt+Arrow.
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+
     let direction: Direction | undefined;
 
     switch (event.key) {
