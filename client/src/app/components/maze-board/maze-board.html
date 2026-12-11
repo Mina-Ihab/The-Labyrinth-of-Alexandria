@@ -27,22 +27,31 @@
     <div
       class="maze-grid"
       [style.grid-template-columns]="'repeat(' + currentMaze.width + ', 1fr)'"
+      [style.--cols]="currentMaze.width"
     >
       @for (row of currentMaze.cells; track $index; let y = $index) {
         @for (cell of row; track $index) {
-          <div class="maze-cell" [class]="cell.toLowerCase()">
+          <div class="maze-cell" [class]="cell.toLowerCase()" [attr.title]="cell">
             @if (isHero($index, y)) {
-              <span class="hero">H</span>
+              <span class="hero">☥</span>
             } @else if (isEnemy($index, y)) {
-              <span class="enemy">E</span>
+              <span class="enemy">☠</span>
             } @else if (isGem($index, y)) {
-              <span class="gem">G</span>
-            } @else {
-              {{ cell }}
+              <span class="gem">◆</span>
             }
           </div>
         }
       }
     </div>
+
+    <ul class="maze-legend" aria-label="Legend">
+      <li><i class="swatch entrance"></i>Entrance</li>
+      <li><i class="swatch exit"></i>Exit</li>
+      <li><i class="swatch well"></i>Well</li>
+      <li><i class="swatch loophole"></i>Loophole</li>
+      <li><span class="sym hero-sym">☥</span>You</li>
+      <li><span class="sym enemy-sym">☠</span>Guardian</li>
+      <li><span class="sym gem-sym">◆</span>Gem</li>
+    </ul>
   }
 </div>

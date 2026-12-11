@@ -2,11 +2,15 @@
   @if (hud$ | async; as hud) {
     <div class="hud-item">
       <span>Lives</span>
-      <strong>{{ hud.lives }}</strong>
+      <strong class="hearts">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <i class="heart" [class.empty]="n > hud.lives">♥</i>
+        }
+      </strong>
     </div>
     <div class="hud-item">
       <span>Gems</span>
-      <strong>{{ hud.gems }}</strong>
+      <strong><i class="gem-icon">◆</i> {{ hud.gems }}</strong>
     </div>
     <div class="hud-item">
       <span>Turn</span>
@@ -17,8 +21,16 @@
       <strong>({{ hud.position.x }}, {{ hud.position.y }})</strong>
     </div>
     <div class="hud-item">
-      <span>Bearing</span>
-      <strong>{{ hud.bearing | number:'1.0-0' }}&deg;</strong>
+      <span>Level</span>
+      <strong>{{ hud.level }}</strong>
+    </div>
+    <div class="hud-item compass-item">
+      <span>Exit</span>
+      <div class="compass" [attr.aria-label]="'Exit bearing ' + (hud.bearing | number:'1.0-0') + ' degrees'">
+        <i class="compass-n">N</i>
+        <div class="compass-arrow" [style.transform]="'rotate(' + hud.bearing + 'deg)'"></div>
+      </div>
+      <small>{{ hud.bearing | number:'1.0-0' }}&deg;</small>
     </div>
   } @else {
     <p class="hud-loading">Loading HUD...</p>

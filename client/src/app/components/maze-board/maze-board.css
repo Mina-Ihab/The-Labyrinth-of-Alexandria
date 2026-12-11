@@ -1,189 +1,40 @@
 :host {
   display: block;
   padding: 8px 16px;
-  color: #261f18;
+  color: var(--text);
 }
 
 .maze-container {
   max-width: 1060px;
   margin: 0 auto;
   padding: 24px;
-  background: #fbf7ee;
-  border: 1px solid #cbb694;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 14px 32px rgba(66, 46, 24, 0.12);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .maze-header {
-  text-align: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 20px;
 }
 
 .maze-header h2 {
-  color: #5c3a18;
-  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
-  font-weight: 800;
-  margin: 0 0 6px;
+  margin: 0 0 4px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  letter-spacing: 0.04em;
+  color: var(--gold-soft);
 }
 
 .maze-header p {
-  color: #6b5740;
-  font-size: 0.92rem;
   margin: 0;
-}
-
-.maze-grid {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 10px;
-  background: #dfd3bc;
-  border: 1px solid #b9a27c;
-  border-radius: 12px;
-}
-
-.maze-cell {
-  aspect-ratio: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  font-size: clamp(7px, 1vw, 12px);
-  font-weight: 700;
-  transition: transform 0.12s ease, filter 0.15s ease;
-}
-
-.maze-cell.wall {
-  background: #6f6253;
-  color: transparent;
-  border: 1px solid #5c5043;
-}
-
-.maze-cell.floor {
-  background: #f7f0e1;
-  color: #a8957a;
-  border: 1px solid #e4d7be;
-}
-
-.maze-cell.entrance {
-  background: #e6b86a;
-  color: #3b240b;
-  border: 1px solid #c2913e;
-}
-
-.maze-cell.exit {
-  background: #4e9a6c;
-  color: #f4fbf6;
-  border: 1px solid #397952;
-}
-
-.maze-cell.well {
-  background: #5b82b8;
-  color: #f3f7fc;
-  border: 1px solid #436494;
-}
-
-.maze-cell.loophole {
-  background: #8c6bb1;
-  color: #faf6ff;
-  border: 1px solid #6f5094;
-}
-
-.maze-cell:not(.wall):hover {
-  filter: brightness(1.06);
-  transform: scale(1.03);
-  z-index: 1;
-}
-
-.maze-cell .hero {
-  color: #143666;
-  background: #fff9db;
-  width: 82%;
-  height: 82%;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(11px, 1.4vw, 17px);
-  font-weight: 900;
-  border: 1px solid #143666;
-}
-
-.maze-cell .enemy {
-  color: #ffffff;
-  background: #c83e3b;
-  width: 82%;
-  height: 82%;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(11px, 1.4vw, 17px);
-  font-weight: 900;
-  border: 1px solid #8c2320;
-}
-
-.maze-cell .gem {
-  color: #4a2d00;
-  background: #f5c842;
-  width: 82%;
-  height: 82%;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(11px, 1.4vw, 17px);
-  font-weight: 900;
-  border: 1px solid #b8890b;
-}
-
-@media (max-width: 600px) {
-  :host {
-    padding: 6px 8px;
-  }
-
-  .maze-container {
-    padding: 14px;
-    border-radius: 14px;
-  }
-
-  .maze-grid {
-    gap: 2px;
-    padding: 6px;
-  }
-}
-
-.board-error {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 8px 0;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: #4c1d24;
-  color: #fca5a5;
-  border: 1px solid #991b1b;
   font-size: 0.9rem;
-}
-
-.board-error-dismiss {
-  background: transparent;
-  color: #fecaca;
-  border: 1px solid #f87171;
-  border-radius: 4px;
-  padding: 2px 8px;
-  cursor: pointer;
-}
-
-.maze-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  color: var(--muted);
 }
 
 .maze-actions {
@@ -192,25 +43,194 @@
 }
 
 .action-btn {
-  padding: 6px 14px;
-  border-radius: 6px;
-  border: 1px solid #4c566a;
-  background: #2e3440;
-  color: #eceff4;
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--stone);
+  color: var(--text);
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .action-btn:hover {
-  background: #3b4252;
+  background: #3b2e1d;
+  border-color: var(--gold);
 }
 
 .exit-btn {
-  border-color: #991b1b;
-  background: #4c1d24;
-  color: #fecaca;
+  border-color: #7a2f2b;
+  color: #f3b4b0;
 }
 
 .exit-btn:hover {
-  background: #7f1d1d;
+  background: #4a1d1a;
+  border-color: var(--danger);
+}
+
+.board-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #3a1715;
+  color: #f7b8b4;
+  border: 1px solid #8c2f2a;
+  font-size: 0.9rem;
+}
+
+.board-error-dismiss {
+  background: transparent;
+  color: #fecaca;
+  border: 1px solid #e0564f;
+  border-radius: 6px;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+
+/* ---------- grid ---------- */
+
+.maze-grid {
+  container-type: inline-size;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px;
+  background: #0a0705;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8), 0 0 24px rgba(217, 164, 65, 0.12);
+}
+
+.maze-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  font-size: 12px;
+  /* symbols scale with the board, so a 40x40 maze still looks right */
+  font-size: calc(100cqw / var(--cols, 20) * 0.7);
+  line-height: 1;
+}
+
+.maze-cell:not(.wall):hover {
+  filter: brightness(1.25);
+}
+
+/* ---------- terrain (shared by cells and legend swatches) ---------- */
+
+.maze-cell.wall {
+  background: linear-gradient(145deg, #5b4a35, #3b2f21);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.maze-cell.floor {
+  background: #241c12;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.maze-cell.entrance,
+.swatch.entrance {
+  background: radial-gradient(circle, #6b4f1c 0 40%, #2e2418 41%);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.maze-cell.exit,
+.swatch.exit {
+  background: radial-gradient(circle, #eaffef 0 18%, var(--good) 19% 60%, #1d4a31 61%);
+  animation: exit-glow 2s ease-in-out infinite;
+}
+
+.maze-cell.well,
+.swatch.well {
+  background: radial-gradient(circle, #02060c 0 45%, #1c4f7a 46% 70%, #0d2740 71%);
+}
+
+.maze-cell.loophole,
+.swatch.loophole {
+  background: radial-gradient(circle, #1a0f2b 0 25%, #9a6bd1 26% 45%, #1a0f2b 46% 60%, #6b3fa0 61%);
+}
+
+@keyframes exit-glow {
+  0%, 100% { box-shadow: 0 0 4px rgba(95, 174, 123, 0.5); }
+  50% { box-shadow: 0 0 12px rgba(95, 174, 123, 0.95); }
+}
+
+/* ---------- things standing on cells ---------- */
+
+.maze-cell .hero,
+.maze-cell .enemy,
+.maze-cell .gem {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', sans-serif;
+}
+
+.hero,
+.hero-sym {
+  color: var(--gold-soft);
+  text-shadow: 0 0 6px var(--gold), 0 0 14px rgba(217, 164, 65, 0.8);
+}
+
+.enemy,
+.enemy-sym {
+  color: var(--danger);
+  text-shadow: 0 0 6px rgba(224, 86, 79, 0.9);
+}
+
+.gem,
+.gem-sym {
+  color: var(--gem);
+  text-shadow: 0 0 6px rgba(111, 211, 255, 0.9);
+}
+
+/* ---------- legend ---------- */
+
+.maze-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.maze-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.sym {
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', sans-serif;
+  font-size: 1rem;
+}
+
+@media (max-width: 600px) {
+  :host { padding: 6px 8px; }
+  .maze-container { padding: 14px; border-radius: 14px; }
+  .maze-grid { gap: 1px; padding: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maze-cell.exit,
+  .swatch.exit { animation: none; }
 }

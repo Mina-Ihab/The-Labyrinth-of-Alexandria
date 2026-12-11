@@ -1,19 +1,48 @@
 :host {
+  --bg: #0e0b08;
+  --panel: #1a1410;
+  --panel-2: #231b13;
+  --stone: #2e2418;
+  --line: #4a3a25;
+  --gold: #d9a441;
+  --gold-soft: #f0cd7e;
+  --text: #efe4cd;
+  --muted: #a8977a;
+  --danger: #e0564f;
+  --good: #5fae7b;
+  --gem: #6fd3ff;
+
   display: block;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(180, 120, 52, 0.14) 0%, transparent 55%),
-    linear-gradient(180deg, #f3ecde 0%, #e8dec8 60%, #dfd2b6 100%);
-  color: #261f18;
-  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  min-height: 100vh;
   padding: 28px 16px 48px;
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(217, 164, 65, 0.22), transparent 70%),
+    radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.6), transparent 60%),
+    var(--bg);
 }
 
 h1 {
   margin: 0 0 28px;
   text-align: center;
-  font-size: clamp(1.65rem, 3.2vw, 2.45rem);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #3b2612;
-  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.85);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, var(--gold-soft), var(--gold) 60%, #8a5f1c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(217, 164, 65, 0.35));
+}
+
+h1::after {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 2px;
+  margin: 12px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
