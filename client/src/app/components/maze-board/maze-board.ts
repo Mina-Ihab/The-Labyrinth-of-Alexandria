@@ -8,6 +8,7 @@ import { Direction } from '../../models/direction.model';
 import { Hud } from '../hud/hud';
 import { GameStoreService } from '../../services/game-store.service';
 import { buildTiles, enemyKind, gemKind } from './maze-theme';
+import { debounceTime, filter } from 'rxjs';
 
 @Component({
   imports: [AsyncPipe, Hud],
@@ -47,6 +48,23 @@ export class MazeBoard implements OnInit {
     const sheet = dir === 'left' ? 'right' : dir;
     return `hero-${sheet}` + (dir === 'left' ? ' flip' : '') + (this.walking() ? ' walking' : '');
   });
+  /** Which dialog is open over the board, or null. */
+readonly dialog = signal<'restart' | 'exit' | 'menu' | null>(null);
+
+/** Asks first while a game is running, so nobody loses it by mistake. */
+ask(action: 'restart' | 'exit'): void {
+  if (this.game()?.status === 'PLAYING') {
+    this.dialog.set(action);
+  } else {
+    this.confirm(action);
+  }
+}
+
+confirm(action: 'restart' | 'exit'): void {
+  this.dialog.set(null);
+  if (action === 'restart') this.restartGame();
+  else this.exitGame();
+}
 
   clearError(): void {
     this.store.clearError();
@@ -62,6 +80,13 @@ export class MazeBoard implements OnInit {
 
   // Initialization
   ngOnInit() {
+    this.store.error$
+  .pipe(
+    debounceTime(2500),
+    filter((message) => !!message && !!this.maze()),
+    takeUntilDestroyed(this.destroyRef),
+  )
+  .subscribe(() => this.store.clearError());
     this.destroyRef.onDestroy(() => clearTimeout(this.walkTimer));
 
     this.store.gameState$
@@ -197,6 +222,11 @@ export class MazeBoard implements OnInit {
     if (event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
+        if (event.key === 'Escape' && this.game()?.status === 'PLAYING') {
+      this.dialog.set(this.dialog() ? null : 'menu');
+      return;
+    }
+    if (this.dialog()) return; // the hero does not move behind a dialog
 
     let direction: Direction | undefined;
 

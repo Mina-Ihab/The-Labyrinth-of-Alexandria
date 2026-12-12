@@ -31,6 +31,9 @@ export class StartGameForm implements OnInit {
   loading = signal(false);
   errorMessage = signal('');
 
+  // the "how to play" window is open
+  help = signal(false);
+
   canStart = computed(
     () =>
       this.playerName().trim() !== '' &&
@@ -60,6 +63,21 @@ export class StartGameForm implements OnInit {
       },
       error: (error: ApiError) => this.errorMessage.set(error.message),
     });
+  }
+
+  /**
+   * Selects the next maze (+1) or the previous one (-1) in the list,
+   * going around at both ends, so any number of mazes fits in one small control.
+   * @param delta +1 for the next maze, -1 for the previous one.
+   */
+  stepMaze(delta: number): void {
+    const list = this.mazes();
+    if (list.length === 0) {
+      return;
+    }
+    const current = list.findIndex((m) => m.id === this.mazeId());
+    const next = (current + delta + list.length) % list.length;
+    this.mazeId.set(list[next].id);
   }
 
   /**

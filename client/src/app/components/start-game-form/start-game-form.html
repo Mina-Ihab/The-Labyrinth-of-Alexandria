@@ -1,39 +1,83 @@
-<form class="start-form" (ngSubmit)="start()">
-  <h2>New Game</h2>
+<div class="title-stage">
+  <div class="title-card">
+    <img class="title-art" src="/assets/ui/panels/title.webp" alt="Labyrinth of Alexandria" />
 
-  <label>
-    Player name
-    <input name="playerName" type="text" maxlength="20" [(ngModel)]="playerName" />
-  </label>
+    <div class="title-form">
+      <div class="row">
+        <input
+          class="g-input name"
+          name="playerName"
+          type="text"
+          maxlength="20"
+          placeholder="Your name"
+          autocomplete="off"
+          aria-label="Player name"
+          [(ngModel)]="playerName"
+          (keydown.enter)="start()"
+        />
+        <div class="maze-picker" role="group" aria-label="Maze">
+          <button type="button" class="g-btn brown step" aria-label="Previous maze" (click)="stepMaze(-1)">◀</button>
+          <span class="g-text maze-name">{{ mazeId() }}</span>
+          <button type="button" class="g-btn brown step" aria-label="Next maze" (click)="stepMaze(1)">▶</button>
+        </div>
+      </div>
 
-  <label>
-    Maze
-    <select name="maze" [(ngModel)]="mazeId">
-      @for (m of mazes(); track m.id) {
-        <option [value]="m.id">{{ m.id }} ({{ m.width }}×{{ m.height }})</option>
-      }
-    </select>
-  </label>
+      <div class="levels" role="group" aria-label="Difficulty">
+        @for (l of levels(); track l; let i = $index) {
+          <button
+            type="button"
+            class="g-btn level"
+            [class]="['green', 'blue', 'red'][i % 3]"
+            [class.selected]="level() === l"
+            [disabled]="!playerName().trim() || !mazeId() || loading()"
+            (click)="level.set(l); start()"
+          >
+            <span class="g-star">{{ '★'.repeat(i + 1) }}</span>
+            {{ l }}
+          </button>
+        }
+      </div>
 
-  <label>
-    Level
-    <select name="level" [(ngModel)]="level">
-      @for (l of levels(); track l) {
-        <option [value]="l">{{ l }}</option>
-      }
-    </select>
-  </label>
+      <div class="row foot">
+        <label class="seed">
+          <span class="g-text">Seed</span>
+          <input
+            class="g-input"
+            name="seed"
+            type="number"
+            placeholder="random"
+            aria-label="Seed (optional)"
+            [(ngModel)]="seed"
+          />
+        </label>
 
-  <label>
-    Seed (optional)
-    <input name="seed" type="number" placeholder="random" [(ngModel)]="seed" />
-  </label>
+        @if (errorMessage()) {
+          <p class="error" role="alert">{{ errorMessage() }}</p>
+        } @else if (!playerName().trim()) {
+          <p class="hint">Type your name first</p>
+        } @else if (loading()) {
+          <p class="hint">Entering the labyrinth...</p>
+        } @else {
+          <p class="hint">Choose a difficulty</p>
+        }
 
-  @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
+        <button type="button" class="g-btn brown help-btn" (click)="help.set(true)">How to play</button>
+      </div>
+    </div>
+  </div>
+
+  @if (help()) {
+    <div class="overlay" role="dialog" aria-modal="true" aria-label="How to play" (click)="help.set(false)">
+      <div class="help-card" (click)="$event.stopPropagation()">
+        <img class="help-art" src="/assets/ui/panels/help.webp" alt="" />
+        <ul class="help-rules">
+          <li>WASD works too</li>
+          <li>Gems: +1 life</li>
+          <li>Wells cost a life</li>
+          <li>Portals teleport</li>
+        </ul>
+        <button type="button" class="help-back" aria-label="Back" (click)="help.set(false)"></button>
+      </div>
+    </div>
   }
-
-  <button type="submit" [disabled]="!canStart()">
-    {{ loading() ? 'Starting...' : 'Start Game' }}
-  </button>
-</form>
+</div>

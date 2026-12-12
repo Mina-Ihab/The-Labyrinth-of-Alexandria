@@ -1,32 +1,33 @@
-<div class="maze-container">
-  <div class="maze-header">
-    <div>
-      <h2>The Labyrinth of Alexandria</h2>
-      <p>Explore the maze and find the exit.</p>
+<div class="screen">
+  <div class="topbar">
+    <div class="hud-slot">
+      @if (maze()) {
+        <app-hud [gameId]="gameId()" />
+      }
     </div>
-    <div class="maze-actions">
-      <button type="button" class="action-btn restart-btn" (click)="restartGame()">
-        Restart
+
+    <div class="actions">
+      <button type="button" class="g-icon-btn" title="Restart" aria-label="Restart" (click)="ask('restart')">
+        <img src="/assets/ui/icons/restart.webp" alt="" />
       </button>
-      <button type="button" class="action-btn exit-btn" (click)="exitGame()">
-        Exit
+      <button type="button" class="g-icon-btn" title="Main menu" aria-label="Exit to main menu" (click)="ask('exit')">
+        <img src="/assets/ui/icons/home.webp" alt="" />
       </button>
     </div>
   </div>
 
   @if (error$ | async; as errorMessage) {
-    <div class="board-error" role="alert">
+    <div class="board-error g-text" role="alert">
       <span>{{ errorMessage }}</span>
-      <button type="button" class="board-error-dismiss" (click)="clearError()">Dismiss</button>
+      <button type="button" class="g-btn red dismiss" (click)="clearError()">OK</button>
     </div>
   }
 
   @if (maze(); as currentMaze) {
-    <app-hud [gameId]="gameId()" />
-
     <div
       class="maze-grid"
       [style.grid-template-columns]="'repeat(' + currentMaze.width + ', 1fr)'"
+      [style.--ar]="currentMaze.width / currentMaze.height"
     >
       @for (row of tiles(); track $index) {
         @for (t of row; track t.x) {
@@ -61,3 +62,18 @@
     </ul>
   }
 </div>
+
+@if (dialog(); as d) {
+  <div class="dialog-overlay" role="dialog" aria-modal="true">
+    <div class="g-plate dialog-box">
+      <h2 class="g-text">{{ d === 'menu' ? 'Menu' : d === 'restart' ? 'Restart game?' : 'Leave game?' }}</h2>
+      <button type="button" class="g-btn blue" (click)="dialog.set(null)">Resume</button>
+      @if (d !== 'exit') {
+        <button type="button" class="g-btn green" (click)="confirm('restart')">Restart</button>
+      }
+      @if (d !== 'restart') {
+        <button type="button" class="g-btn red" (click)="confirm('exit')">Main menu</button>
+      }
+    </div>
+  </div>
+}

@@ -1,41 +1,44 @@
 @if (gameState$ | async; as state) {
-  <section class="end-screen" [class.won]="state.status === 'WON'" [class.lost]="state.status === 'LOST'">
-    <header class="end-header">
-      <h2>{{ state.status === 'WON' ? 'Victory! You Escaped the Labyrinth' : 'Defeat! The Labyrinth Claimed You' }}</h2>
-      <p class="status-badge">{{ state.status }}</p>
-    </header>
+  <div class="overlay" role="dialog" aria-modal="true" [attr.aria-label]="state.status === 'WON' ? 'Victory' : 'Game over'">
+    <section class="end-card" [class.won]="state.status === 'WON'" [class.lost]="state.status === 'LOST'">
+      <img class="end-art" src="/assets/ui/panels/end-frame.webp" alt="" />
 
-    <div class="score-highlight">
-      <span class="score-label">Final Score</span>
-      <strong class="score-value">{{ state.score ?? 0 }}</strong>
-    </div>
+      <div class="end-content">
+        <h2 class="end-title g-text">{{ state.status === 'WON' ? 'Victory!' : 'Game over' }}</h2>
 
-    <dl class="stats-grid">
-      <div class="stat-card">
-        <dt>Gems Collected</dt>
-        <dd>{{ state.gems }}</dd>
-      </div>
-      <div class="stat-card">
-        <dt>Turns Taken</dt>
-        <dd>{{ state.turn }}</dd>
-      </div>
-      <div class="stat-card">
-        <dt>Lives Remaining</dt>
-        <dd>{{ (hud$ | async)?.lives ?? 0 }}</dd>
-      </div>
-      <div class="stat-card">
-        <dt>Elapsed Time</dt>
-        <dd>{{ (formattedTime$ | async) ?? '00:00 (0s)' }}</dd>
-      </div>
-    </dl>
+        <div class="score">
+          <small class="g-text">Final score</small>
+          <strong class="g-text">{{ state.score ?? 0 }}</strong>
+        </div>
 
-    <div class="actions">
-      <button type="button" class="btn-primary" [disabled]="(loading$ | async) ?? false" (click)="restart()">
-        {{ (loading$ | async) ? 'Restarting...' : 'Play Again' }}
-      </button>
-      <button type="button" class="btn-secondary" [disabled]="(loading$ | async) ?? false" (click)="newGame()">
-        New Game
-      </button>
-    </div>
-  </section>
+        <dl class="stats">
+          <div class="stat">
+            <img class="ico" src="/assets/ui/gem.webp" alt="" />
+            <div><dt>Gems</dt><dd class="g-text">{{ state.gems }}</dd></div>
+          </div>
+          <div class="stat">
+            <img class="ico" src="/assets/ui/icons/scarab.webp" alt="" />
+            <div><dt>Turns</dt><dd class="g-text">{{ state.turn }}</dd></div>
+          </div>
+          <div class="stat">
+            <img class="ico" src="/assets/ui/heart.webp" alt="" />
+            <div><dt>Lives left</dt><dd class="g-text">{{ (hud$ | async)?.lives ?? 0 }}</dd></div>
+          </div>
+          <div class="stat">
+            <img class="ico" src="/assets/ui/icons/hourglass.webp" alt="" />
+            <div><dt>Time</dt><dd class="g-text">{{ (formattedTime$ | async) ?? '00:00 (0s)' }}</dd></div>
+          </div>
+        </dl>
+
+        <div class="actions">
+          <button type="button" class="g-btn blue" [disabled]="(loading$ | async) ?? false" (click)="restart()">
+            {{ (loading$ | async) ? 'Restarting...' : 'Play again' }}
+          </button>
+          <button type="button" class="g-btn brown" [disabled]="(loading$ | async) ?? false" (click)="newGame()">
+            Main menu
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
 }

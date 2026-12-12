@@ -22,7 +22,7 @@ export interface TileView {
 
 const PLAIN_FLOORS = 4;
 const ORNATE_FLOORS = 5;
-const DECOR = ['vase', 'urn', 'statue', 'lamp', 'pillar1', 'pillar2', 'rocks1', 'rocks2', 'brazier'];
+const DECOR = ['vase', 'urn', 'statue', 'lamp', 'pillar1', 'pillar2', 'rocks1', 'rocks2'];
 const ENEMY_KINDS = ['mummy', 'scarab', 'spirit', 'guardian'];
 const GEM_KINDS = ['yellow', 'blue', 'purple'];
 
@@ -44,7 +44,7 @@ export function buildTiles(maze: MazeDto): TileView[][] {
       x,
       y,
       type,
-      variant: variantFor(type, x, y),
+      variant: variantFor(type, x, y) + ' ' + depthFor(maze, x, y),
       decor: type === 'WALL' ? decorFor(maze, x, y) : null,
     })),
   );
@@ -73,26 +73,41 @@ function variantFor(type: CellType, x: number, y: number): string {
   return '';
 }
 
+/** 'face': wall seen from the front, 'top': wall seen from above, 'shaded': cell under a wall. */
+function depthFor(maze: MazeDto, x: number, y: number): string {
+  if (maze.cells[y][x] === 'WALL') {
+    const below = maze.cells[y + 1]?.[x];
+    return below !== undefined && below !== 'WALL' ? 'face' : 'top';
+  }
+  return maze.cells[y - 1]?.[x] === 'WALL' ? 'shaded' : '';
+}
+
+/**
+ * Props only stand on walls, never on floor, so the player never mistakes
+ * a decoration for something he cannot walk through.
+ */
 /**
  * Props only stand on walls, never on floor, so the player never mistakes
  * a decoration for something he cannot walk through.
  */
 function decorFor(maze: MazeDto, x: number, y: number): string | null {
-  const touchesCorridor = [
-    [x + 1, y],
-    [x - 1, y],
-    [x, y + 1],
-    [x, y - 1],
-  ].some(([nx, ny]) => {
+  const isOpen = (nx: number, ny: number) => {
     const cell = maze.cells[ny]?.[nx];
     return cell !== undefined && cell !== 'WALL';
-  });
-  if (!touchesCorridor || hash(x, y, 6) % 100 >= 14) {
+  };
+  const facing = isOpen(x, y + 1);
+  if (!facing && !isOpen(x + 1, y) && !isOpen(x - 1, y) && !isOpen(x, y - 1)) {
+    return null;
+  }
+  // torches at regular spacing on wall fronts
+  if (facing && (x * 2 + y) % 7 === 0) {
+    return 'brazier';
+  }
+  if (hash(x, y, 6) % 100 >= 22) {
     return null;
   }
   return DECOR[hash(x, y, 7) % DECOR.length];
 }
-
 /**
  * @param index the enemy's place in the server's list (stable during a game).
  * @returns the sprite name for that enemy.

@@ -1,71 +1,34 @@
+/* The board sits straight on the game scene: no card, no page header. */
+
 :host {
   display: block;
-  padding: 8px 16px;
   color: var(--text);
 }
 
-.maze-container {
-  max-width: 1060px;
-  margin: 0 auto;
-  padding: 24px;
-  background: linear-gradient(180deg, var(--panel-2), var(--panel));
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-.maze-header {
+.screen {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  width: 100%;
 }
 
-.maze-header h2 {
-  margin: 0 0 4px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
-  letter-spacing: 0.04em;
-  color: var(--gold-soft);
+.hud-slot {
+  flex: 1;
+  min-width: 0;
 }
 
-.maze-header p {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.maze-actions {
+.actions {
   display: flex;
   gap: 8px;
-}
-
-.action-btn {
-  padding: 7px 16px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--stone);
-  color: var(--text);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.action-btn:hover {
-  background: #3b2e1d;
-  border-color: var(--gold);
-}
-
-.exit-btn {
-  border-color: #7a2f2b;
-  color: #f3b4b0;
-}
-
-.exit-btn:hover {
-  background: #4a1d1a;
-  border-color: var(--danger);
 }
 
 .board-error {
@@ -73,37 +36,39 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 14px;
-  padding: 9px 12px;
+  width: min(100%, 760px);
+  padding: 8px 12px;
+  background: rgba(58, 23, 21, 0.92);
+  border: 2px solid #8c2f2a;
   border-radius: 8px;
-  background: #3a1715;
-  color: #f7b8b4;
-  border: 1px solid #8c2f2a;
-  font-size: 0.9rem;
+  font-size: 1rem;
+  -webkit-text-stroke-width: 2px;
 }
 
-.board-error-dismiss {
-  background: transparent;
-  color: #fecaca;
-  border: 1px solid #e0564f;
-  border-radius: 6px;
-  padding: 2px 10px;
-  cursor: pointer;
+.dismiss {
+  --b: 10px;
+  border-width: var(--b);
+  border-image-width: var(--b);
+  min-height: 0;
+  font-size: 0.9rem;
 }
 
 /* ---------- grid ---------- */
 
+/* as wide as the screen allows, but never taller than the window, and always made of square cells */
 .maze-grid {
   display: grid;
   gap: 0; /* tiles touch each other, so the floor looks like one surface */
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
+  width: min(100%, calc((100vh - 170px) * var(--ar, 1)));
   padding: 14px 10px 10px;
   background: #0a0705;
-  border: 2px solid var(--line);
-  border-radius: 12px;
-  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8), 0 0 24px rgba(217, 164, 65, 0.12);
+  border: 4px solid #6b4a1e;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px #2a1a0a,
+    inset 0 0 30px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(217, 164, 65, 0.25),
+    0 18px 40px rgba(0, 0, 0, 0.6);
 }
 
 .maze-cell {
@@ -313,11 +278,152 @@
 .swatch.loophole   { width: 13px; height: 19px; background-image: url('/assets/sprites/portal.webp');     background-size: 400% 100%; }
 
 @media (max-width: 600px) {
-  :host { padding: 6px 8px; }
-  .maze-container { padding: 14px; border-radius: 14px; }
   .maze-grid { padding: 10px 6px 6px; }
+  .maze-legend { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sprite, .gem, .decor-brazier, .maze-cell.exit, .swatch.exit { animation: none !important; }
+}
+
+/* ---------- fit the game in one screen ---------- */
+
+.screen {
+  position: relative;
+}
+
+/* the error floats over the board instead of pushing it down */
+.board-error {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+.maze-grid {
+  box-sizing: border-box;
+  width: min(100%, calc((100dvh - 165px) * var(--ar, 1)));
+}
+
+.maze-legend {
+  margin: 0;
+}
+
+/* ---------- depth ---------- */
+
+/* wall front: bright bricks */
+.maze-cell.wall {
+  --wall-shade: linear-gradient(rgba(20, 10, 4, 0.15), rgba(20, 10, 4, 0.15));
+}
+
+/* wall top: dark stone */
+.maze-cell.wall.top {
+  background-image:
+    linear-gradient(rgba(30, 18, 10, 0.78), rgba(30, 18, 10, 0.78)),
+    url('/assets/tiles/wall-0.webp');
+}
+
+/* calmer floor, so walls, hero and gems stand out */
+.maze-cell.floor::after,
+.maze-cell.loophole::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(40, 24, 18, 0.35);
+  pointer-events: none;
+}
+
+/* shadow of the wall above */
+.maze-cell.floor.shaded::after,
+.maze-cell.loophole.shaded::after {
+  background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(40, 24, 18, 0.35) 55%);
+}
+
+/* ---------- lighting ---------- */
+
+/* warm light around torches and lamps */
+.maze-cell.wall:has(.decor-brazier, .decor-lamp)::before {
+  content: '';
+  position: absolute;
+  inset: -130%;
+  z-index: 1;
+  background: radial-gradient(circle, rgba(255, 150, 40, 0.45), transparent 68%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: flicker 1.6s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+/* darker edges of the board */
+.maze-grid {
+  position: relative;
+}
+
+.maze-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  box-shadow: inset 0 0 70px 15px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maze-cell.wall::before { animation: none !important; }
+}
+
+/* ---------- wall / floor contrast ---------- */
+
+/* floor: darker and cooler */
+.maze-cell.floor::after,
+.maze-cell.loophole::after {
+  background: rgba(22, 14, 24, 0.55);
+}
+
+.maze-cell.floor.shaded::after,
+.maze-cell.loophole.shaded::after {
+  background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(22, 14, 24, 0.55) 35%);
+}
+
+/* wall front: warm, with a lit upper edge */
+.maze-cell.wall {
+  --wall-shade: linear-gradient(rgba(255, 180, 70, 0.14), rgba(255, 180, 70, 0.14));
+  box-shadow: inset 0 3px 0 #ffd27a, inset 0 -5px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* wall seen from above: framed block */
+.maze-cell.wall.top {
+  box-shadow: inset 0 0 0 2px #b9823a, inset 0 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.dialog-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(90vw, 320px);
+  padding: 20px 24px;
+  text-align: center;
+}
+
+.dialog-box h2 { margin: 0; font-weight: 400; }
+
+.maze-cell.well,
+.swatch.well {
+  background-image: url('/assets/tiles/well.webp');
+  background-size: 100% 100%;
 }

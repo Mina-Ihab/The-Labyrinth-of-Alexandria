@@ -31,4 +31,13 @@ export class EventLogComponent {
     if (message.startsWith('GAME_ENDED')) return 'badge-end';
     return 'badge-move';
   }
+  /** Turns a server message into a short line; returns null for noisy movement events. */
+ view(message: string): { icon: string; text: string } | null {
+   if (message.startsWith('ENEMY_MOVED') || message.startsWith('HERO_MOVED')) return null;
+   if (message.startsWith('LIFE_LOST')) return { icon: '💔', text: 'You lost a life' };
+   if (message.startsWith('GEM_COLLECTED')) return { icon: '💎', text: 'Gem collected' };
+   if (message.startsWith('GEM_SPAWNED')) return { icon: '✨', text: 'A gem appeared' };   if (message.startsWith('TELEPORTED')) return { icon: '🌀', text: 'Pulled through a loophole' };
+   if (message.startsWith('GAME_')) return { icon: '🏺', text: message.replace(/_/g, ' ') };
+ return { icon: '•', text: message };
+}
 }
