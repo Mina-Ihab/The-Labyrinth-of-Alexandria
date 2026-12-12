@@ -4,13 +4,13 @@
       <span>Lives</span>
       <strong class="hearts">
         @for (n of [1, 2, 3, 4, 5]; track n) {
-          <i class="heart" [class.empty]="n > hud.lives">♥</i>
+          <img class="heart" [class.empty]="n > hud.lives" src="/assets/ui/heart.webp" alt="" />
         }
       </strong>
     </div>
     <div class="hud-item">
       <span>Gems</span>
-      <strong><i class="gem-icon">◆</i> {{ hud.gems }}</strong>
+      <strong><img class="gem-icon" src="/assets/ui/gem.webp" alt="" /> {{ hud.gems }}</strong>
     </div>
     <div class="hud-item">
       <span>Turn</span>
@@ -24,12 +24,15 @@
       <span>Level</span>
       <strong>{{ hud.level }}</strong>
     </div>
-    <div class="hud-item compass-item">
+    <div class="hud-item">
       <span>Exit</span>
-      <div class="compass" [attr.aria-label]="'Exit bearing ' + (hud.bearing | number:'1.0-0') + ' degrees'">
-        <i class="compass-n">N</i>
-        <div class="compass-arrow" [style.transform]="'rotate(' + hud.bearing + 'deg)'"></div>
-      </div>
+      <img
+        class="compass"
+        src="/assets/ui/compass.webp"
+        [style.transform]="'rotate(' + hud.bearing + 'deg)'"
+        [attr.aria-label]="'Exit bearing ' + (hud.bearing | number:'1.0-0') + ' degrees'"
+        alt=""
+      />
       <small>{{ hud.bearing | number:'1.0-0' }}&deg;</small>
     </div>
   } @else {

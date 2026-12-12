@@ -27,17 +27,23 @@
     <div
       class="maze-grid"
       [style.grid-template-columns]="'repeat(' + currentMaze.width + ', 1fr)'"
-      [style.--cols]="currentMaze.width"
     >
-      @for (row of currentMaze.cells; track $index; let y = $index) {
-        @for (cell of row; track $index) {
-          <div class="maze-cell" [class]="cell.toLowerCase()" [attr.title]="cell">
-            @if (isHero($index, y)) {
-              <span class="hero">☥</span>
-            } @else if (isEnemy($index, y)) {
-              <span class="enemy">☠</span>
-            } @else if (isGem($index, y)) {
-              <span class="gem">◆</span>
+      @for (row of tiles(); track $index) {
+        @for (t of row; track t.x) {
+          <div class="maze-cell" [class]="t.type.toLowerCase() + ' ' + t.variant" [attr.title]="t.type">
+            @if (t.decor) {
+              <span class="decor" [class]="'decor-' + t.decor"></span>
+            }
+            @if (t.type === 'LOOPHOLE') {
+              <span class="sprite portal"></span>
+            }
+
+            @if (isHero(t.x, t.y)) {
+              <span class="sprite hero" [class]="heroClass()"></span>
+            } @else if (enemyKindAt(t.x, t.y); as kind) {
+              <span class="sprite enemy" [class]="'enemy-' + kind"></span>
+            } @else if (isGem(t.x, t.y)) {
+              <span class="item gem" [class]="'gem-' + gemKindAt(t.x, t.y)"></span>
             }
           </div>
         }
@@ -49,9 +55,9 @@
       <li><i class="swatch exit"></i>Exit</li>
       <li><i class="swatch well"></i>Well</li>
       <li><i class="swatch loophole"></i>Loophole</li>
-      <li><span class="sym hero-sym">☥</span>You</li>
-      <li><span class="sym enemy-sym">☠</span>Guardian</li>
-      <li><span class="sym gem-sym">◆</span>Gem</li>
+      <li><i class="swatch hero-sw"></i>You</li>
+      <li><i class="swatch enemy-sw"></i>Guardian</li>
+      <li><i class="swatch gem-sw"></i>Gem</li>
     </ul>
   }
 </div>

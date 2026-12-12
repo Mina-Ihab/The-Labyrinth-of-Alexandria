@@ -94,13 +94,12 @@
 /* ---------- grid ---------- */
 
 .maze-grid {
-  container-type: inline-size;
   display: grid;
-  gap: 2px;
+  gap: 0; /* tiles touch each other, so the floor looks like one surface */
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: 10px;
+  padding: 14px 10px 10px;
   background: #0a0705;
   border: 2px solid var(--line);
   border-radius: 12px;
@@ -108,88 +107,174 @@
 }
 
 .maze-cell {
+  --wall-shade: linear-gradient(rgba(14, 8, 22, 0.66), rgba(14, 8, 22, 0.66));
+  position: relative; /* sprites are placed inside the cell */
   aspect-ratio: 1;
   min-width: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 2px;
-  font-size: 12px;
-  /* symbols scale with the board, so a 40x40 maze still looks right */
-  font-size: calc(100cqw / var(--cols, 20) * 0.7);
-  line-height: 1;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
 .maze-cell:not(.wall):hover {
-  filter: brightness(1.25);
+  filter: brightness(1.15);
 }
 
-/* ---------- terrain (shared by cells and legend swatches) ---------- */
+/* ---------- tiles (images in public/assets/tiles) ---------- */
 
-.maze-cell.wall {
-  background: linear-gradient(145deg, #5b4a35, #3b2f21);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
+.maze-cell.floor,
+.maze-cell.loophole,
+.maze-cell.floor-0 { background-image: url('/assets/tiles/floor-0.webp'); }
+.maze-cell.floor-1 { background-image: url('/assets/tiles/floor-1.webp'); }
+.maze-cell.floor-2 { background-image: url('/assets/tiles/floor-2.webp'); }
+.maze-cell.floor-3 { background-image: url('/assets/tiles/floor-3.webp'); }
+.maze-cell.floor-d0 { background-image: url('/assets/tiles/floor-d0.webp'); }
+.maze-cell.floor-d1 { background-image: url('/assets/tiles/floor-d1.webp'); }
+.maze-cell.floor-d2 { background-image: url('/assets/tiles/floor-d2.webp'); }
+.maze-cell.floor-d3 { background-image: url('/assets/tiles/floor-d3.webp'); }
+.maze-cell.floor-d4 { background-image: url('/assets/tiles/floor-d4.webp'); }
 
-.maze-cell.floor {
-  background: #241c12;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
-}
+/* walls get a dark layer on top of the picture, so they never look like corridors */
+.maze-cell.wall,
+.maze-cell.wall-0 { background-image: var(--wall-shade), url('/assets/tiles/wall-0.webp'); }
+.maze-cell.wall-1 { background-image: var(--wall-shade), url('/assets/tiles/wall-1.webp'); }
+.maze-cell.wall-2 { background-image: var(--wall-shade), url('/assets/tiles/wall-2.webp'); }
+.maze-cell.wall-3 { background-image: var(--wall-shade), url('/assets/tiles/wall-3.webp'); }
+.maze-cell.wall-4 { background-image: var(--wall-shade), url('/assets/tiles/wall-4.webp'); }
+.maze-cell.wall-5 { background-image: var(--wall-shade), url('/assets/tiles/wall-5.webp'); }
 
 .maze-cell.entrance,
-.swatch.entrance {
-  background: radial-gradient(circle, #6b4f1c 0 40%, #2e2418 41%);
-  box-shadow: inset 0 0 0 1px var(--gold);
-}
+.swatch.entrance { background-image: url('/assets/tiles/entrance.webp'); background-size: 100% 100%; }
 
 .maze-cell.exit,
 .swatch.exit {
-  background: radial-gradient(circle, #eaffef 0 18%, var(--good) 19% 60%, #1d4a31 61%);
+  background-image: url('/assets/tiles/exit.webp');
+  background-size: 100% 100%;
   animation: exit-glow 2s ease-in-out infinite;
 }
 
+/* The well has no picture yet. When you add tiles/well.webp, swap the two lines below. */
 .maze-cell.well,
 .swatch.well {
-  background: radial-gradient(circle, #02060c 0 45%, #1c4f7a 46% 70%, #0d2740 71%);
-}
-
-.maze-cell.loophole,
-.swatch.loophole {
-  background: radial-gradient(circle, #1a0f2b 0 25%, #9a6bd1 26% 45%, #1a0f2b 46% 60%, #6b3fa0 61%);
+  background-image: radial-gradient(circle, #02060c 0 45%, #1c4f7a 46% 70%, #0d2740 71%);
+  /* background-image: url('/assets/tiles/well.webp'); background-size: 100% 100%; */
 }
 
 @keyframes exit-glow {
-  0%, 100% { box-shadow: 0 0 4px rgba(95, 174, 123, 0.5); }
-  50% { box-shadow: 0 0 12px rgba(95, 174, 123, 0.95); }
+  0%, 100% { box-shadow: 0 0 4px rgba(217, 164, 65, 0.4); }
+  50% { box-shadow: 0 0 12px rgba(240, 205, 126, 0.95); }
 }
 
-/* ---------- things standing on cells ---------- */
+/* ---------- animated sprites (strips in public/assets/sprites) ---------- */
 
-.maze-cell .hero,
-.maze-cell .enemy,
-.maze-cell .gem {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', sans-serif;
+@keyframes play {
+  to { background-position: 100% 0; }
 }
 
-.hero,
-.hero-sym {
-  color: var(--gold-soft);
-  text-shadow: 0 0 6px var(--gold), 0 0 14px rgba(217, 164, 65, 0.8);
+.sprite {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 3;
 }
 
-.enemy,
-.enemy-sym {
-  color: var(--danger);
-  text-shadow: 0 0 6px rgba(224, 86, 79, 0.9);
+/* hero: taller than the cell, so he stands out over the cell above */
+.hero { height: 135%; aspect-ratio: 80 / 140; filter: drop-shadow(0 0 3px rgba(240, 205, 126, 0.7)); }
+.hero.flip { transform: translateX(-50%) scaleX(-1); }
+
+.hero-front { background-image: url('/assets/sprites/hero-front.webp'); background-size: 300% 100%; }
+.hero-back  { background-image: url('/assets/sprites/hero-back.webp');  background-size: 400% 100%; }
+.hero-right { background-image: url('/assets/sprites/hero-right.webp'); background-size: 500% 100%; }
+
+.hero-front.walking { animation: play 0.36s steps(3, jump-none) infinite; }
+.hero-back.walking  { animation: play 0.36s steps(4, jump-none) infinite; }
+.hero-right.walking { animation: play 0.36s steps(5, jump-none) infinite; }
+
+.enemy {
+  height: 120%;
+  aspect-ratio: 76 / 108;
+  background-size: 500% 100%;
+  animation: play 0.9s steps(5, jump-none) infinite;
+  filter: drop-shadow(0 0 3px rgba(224, 86, 79, 0.7));
+}
+.enemy-mummy    { background-image: url('/assets/sprites/mummy.webp'); }
+.enemy-scarab   { background-image: url('/assets/sprites/scarab.webp'); }
+.enemy-spirit   { background-image: url('/assets/sprites/spirit.webp'); }
+.enemy-guardian { background-image: url('/assets/sprites/guardian.webp'); }
+
+/* loophole: a portal standing on a floor tile */
+.portal {
+  bottom: 0;
+  z-index: 1;
+  height: 108%;
+  aspect-ratio: 95 / 136;
+  background-image: url('/assets/sprites/portal.webp');
+  background-size: 400% 100%;
+  animation: play 0.8s steps(4, jump-none) infinite;
 }
 
-.gem,
-.gem-sym {
-  color: var(--gem);
-  text-shadow: 0 0 6px rgba(111, 211, 255, 0.9);
+/* ---------- gems ---------- */
+
+.item {
+  position: absolute;
+  inset: 12%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gem { animation: bob 1.4s ease-in-out infinite; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.55)); }
+.gem-yellow { background-image: url('/assets/items/gem-yellow.webp'); }
+.gem-blue   { background-image: url('/assets/items/gem-blue.webp'); }
+.gem-purple { background-image: url('/assets/items/gem-purple.webp'); }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9%); }
+}
+
+/* ---------- decoration: props that stand on wall cells only ---------- */
+
+.decor {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 10%;
+  height: 112%;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-size: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.decor-vase    { background-image: url('/assets/decor/vase.webp'); }
+.decor-urn     { background-image: url('/assets/decor/urn.webp'); }
+.decor-statue  { background-image: url('/assets/decor/statue.webp'); }
+.decor-lamp    { background-image: url('/assets/decor/lamp.webp'); }
+.decor-pillar1 { background-image: url('/assets/decor/pillar1.webp'); }
+.decor-pillar2 { background-image: url('/assets/decor/pillar2.webp'); }
+.decor-rocks1  { background-image: url('/assets/decor/rocks1.webp'); height: 70%; }
+.decor-rocks2  { background-image: url('/assets/decor/rocks2.webp'); height: 70%; }
+
+.decor-brazier {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  aspect-ratio: 54 / 104;
+  background-image: url('/assets/decor/brazier.webp');
+  background-size: 500% 100%;
+  background-position: 0 0;
+  animation: play 0.6s steps(5, jump-none) infinite;
 }
 
 /* ---------- legend ---------- */
@@ -198,6 +283,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: 8px 18px;
   margin: 16px 0 0;
   padding: 0;
@@ -214,23 +300,24 @@
 
 .swatch {
   display: inline-block;
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
-.sym {
-  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', sans-serif;
-  font-size: 1rem;
-}
+.swatch.hero-sw    { width: 11px; height: 19px; background-image: url('/assets/sprites/hero-front.webp'); background-size: 300% 100%; }
+.swatch.enemy-sw   { width: 13px; height: 19px; background-image: url('/assets/sprites/guardian.webp');   background-size: 500% 100%; }
+.swatch.gem-sw     { background-image: url('/assets/items/gem-blue.webp'); background-size: contain; background-position: center; }
+.swatch.loophole   { width: 13px; height: 19px; background-image: url('/assets/sprites/portal.webp');     background-size: 400% 100%; }
 
 @media (max-width: 600px) {
   :host { padding: 6px 8px; }
   .maze-container { padding: 14px; border-radius: 14px; }
-  .maze-grid { gap: 1px; padding: 6px; }
+  .maze-grid { padding: 10px 6px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .maze-cell.exit,
-  .swatch.exit { animation: none; }
+  .sprite, .gem, .decor-brazier, .maze-cell.exit, .swatch.exit { animation: none !important; }
 }

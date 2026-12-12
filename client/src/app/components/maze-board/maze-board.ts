@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, HostListener, inject, input, OnInit, signal } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GameApiService } from '../../services/game-api.service';
@@ -7,6 +7,7 @@ import { GameStateDto } from '../../models/game-state-dto.model';
 import { Direction } from '../../models/direction.model';
 import { Hud } from '../hud/hud';
 import { GameStoreService } from '../../services/game-store.service';
+import { buildTiles, enemyKind, gemKind } from './maze-theme';
 
 @Component({
   imports: [AsyncPipe, Hud],
@@ -29,6 +30,24 @@ export class MazeBoard implements OnInit {
   readonly game = signal<GameStateDto | undefined>(undefined);
   readonly error$ = this.store.error$;
 
+  // Picture choices for every cell, computed once when the maze arrives (display only).
+  readonly tiles = computed(() => {
+    const maze = this.maze();
+    return maze ? buildTiles(maze) : [];
+  });
+
+  // Which way the hero sprite looks, and whether his walk animation is playing (display only).
+  private readonly facing = signal<'front' | 'back' | 'right' | 'left'>('front');
+  private readonly walking = signal(false);
+  private walkTimer?: ReturnType<typeof setTimeout>;
+
+  /** CSS classes of the hero sprite: direction, mirrored when going left, walking while moving. */
+  readonly heroClass = computed(() => {
+    const dir = this.facing();
+    const sheet = dir === 'left' ? 'right' : dir;
+    return `hero-${sheet}` + (dir === 'left' ? ' flip' : '') + (this.walking() ? ' walking' : '');
+  });
+
   clearError(): void {
     this.store.clearError();
   }
@@ -43,10 +62,13 @@ export class MazeBoard implements OnInit {
 
   // Initialization
   ngOnInit() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.walkTimer));
+
     this.store.gameState$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((state) => {
         if (state && state.gameId === this.gameId()) {
+          this.trackHeroMove(this.game(), state);
           this.game.set(state);
         }
       });
@@ -76,6 +98,33 @@ export class MazeBoard implements OnInit {
   }
 
   /**
+   * Turns the hero sprite towards the cell he just stepped to and plays his walk animation.
+   * A jump of more than one cell (loophole, or sent back to the entrance) is ignored.
+   * This only changes the picture, the server alone decides where the hero is.
+   * @param before the previous game state, if any.
+   * @param after the state that just arrived.
+   */
+  private trackHeroMove(before: GameStateDto | undefined, after: GameStateDto): void {
+    if (!before) {
+      return;
+    }
+    const dx = after.hero.x - before.hero.x;
+    const dy = after.hero.y - before.hero.y;
+    if (Math.abs(dx) + Math.abs(dy) !== 1) {
+      return;
+    }
+
+    if (dx === 1) this.facing.set('right');
+    else if (dx === -1) this.facing.set('left');
+    else if (dy === -1) this.facing.set('back'); // going up the screen: we see his back
+    else this.facing.set('front');
+
+    this.walking.set(true);
+    clearTimeout(this.walkTimer);
+    this.walkTimer = setTimeout(() => this.walking.set(false), 350);
+  }
+
+  /**
    * Check if this position is the hero's position.
    * @param x the column in the grid.
    * @param y the row in the grid.
@@ -95,12 +144,33 @@ export class MazeBoard implements OnInit {
   }
 
   /**
+   * Sprite name of the enemy standing on this position.
+   * @param x the column in the grid.
+   * @param y the row in the grid.
+   * @returns 'mummy', 'scarab', 'spirit' or 'guardian', or null when no enemy is here.
+   */
+  enemyKindAt(x: number, y: number): string | null {
+    const list = this.game()?.enemies ?? [];
+    const index = list.findIndex((enemy) => enemy.x === x && enemy.y === y);
+    return index >= 0 ? enemyKind(index) : null;
+  }
+
+  /**
    * Check if this position contains a gem.
    * @param x the column in the grid.
    * @param y the row in the grid.
    */
   isGem(x: number, y: number): boolean {
     return this.game()?.gemsOnBoard.some((gem) => gem.x === x && gem.y === y) ?? false;
+  }
+
+  /**
+   * Colour of the gem lying on this position.
+   * @param x the column in the grid.
+   * @param y the row in the grid.
+   */
+  gemKindAt(x: number, y: number): string {
+    return gemKind(x, y);
   }
 
   /**
