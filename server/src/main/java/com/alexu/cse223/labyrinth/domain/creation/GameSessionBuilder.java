@@ -13,10 +13,12 @@ import com.alexu.cse223.labyrinth.domain.model.GameState;
 import com.alexu.cse223.labyrinth.domain.model.Gem;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.VisibilityMap;
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
 import com.alexu.cse223.labyrinth.domain.model.enums.Level;
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import com.alexu.cse223.labyrinth.repository.SavedGameSnapshot;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -226,6 +228,108 @@ public class GameSessionBuilder {
                 mazeId,
                 maze,
                 level,
+                state,
+                hero,
+                enemies,
+                activeGems,
+                turnEngine,
+                hudProjector,
+                eventLogListener,
+                visibilityMap
+        );
+    }
+
+    /**
+     * Reconstructs a {@link GameSession} from a persisted {@link SavedGameSnapshot}
+     * and its corresponding {@link Maze}.
+     *
+     * @param snapshot persisted snapshot of the saved session.
+     * @param maze     the validated maze layout matching {@code snapshot.mazeId()}.
+     * @return a fully wired {@link GameSession} ready to resume play.
+     * @throws IllegalArgumentException if {@code snapshot} or {@code maze} is {@code null}.
+     */
+    public static GameSession fromSnapshot(SavedGameSnapshot snapshot, Maze maze) {
+        if (snapshot == null || maze == null) {
+            throw new IllegalArgumentException("Snapshot and maze must not be null.");
+        }
+
+        GameEntityFactory factory = GameEntityFactory.forLevel(snapshot.level());
+        EnemyMovementStrategy strategy = factory.createEnemyStrategy();
+        Random sessionRandom = new Random(snapshot.seed());
+
+        Hero hero = new Hero(snapshot.heroPosition());
+        // Adjust hero lives from START_LIVES (3) to the persisted heroLives count.
+        while (hero.getLives() > snapshot.heroLives()) {
+            hero.loseLife();
+        }
+        while (hero.getLives() < snapshot.heroLives()) {
+            hero.gainLife();
+        }
+
+        List<Enemy> enemies = new ArrayList<>();
+        if (snapshot.enemyPositions() != null) {
+            for (Position pos : snapshot.enemyPositions()) {
+                enemies.add(new Enemy(pos));
+            }
+        }
+
+        List<Gem> activeGems = new ArrayList<>();
+        if (snapshot.gemPositions() != null) {
+            for (Position pos : snapshot.gemPositions()) {
+                activeGems.add(factory.createGem(pos));
+            }
+        }
+
+        GameState state = new GameState(
+                snapshot.turn(),
+                snapshot.gemsCollected(),
+                snapshot.status(),
+                snapshot.startedAt(),
+                snapshot.seed()
+        );
+        VisibilityMap visibilityMap = new VisibilityMap(maze.getWidth(), maze.getHeight(), false);
+        visibilityMap.update(hero.getPosition(), state.getTurn());
+
+        CollisionResolver resolver = new CollisionResolver();
+        GemSpawner spawner = new GemSpawner(
+                sessionRandom,
+                GemSpawner.DEFAULT_SPAWN_PROBABILITY,
+                GemSpawner.DEFAULT_MAX_GEMS,
+                factory::createGem
+        );
+
+        GameEventPublisher publisher = new GameEventPublisher();
+        HudProjector hudProjector = new HudProjector(
+                hero.getPosition(),
+                hero.getLives(),
+                state.getGemsCollected(),
+                state.getStatus(),
+                null
+        );
+        EventLogListener eventLogListener = new EventLogListener();
+        publisher.subscribe(hudProjector);
+        publisher.subscribe(eventLogListener);
+
+        TurnEngine turnEngine = new TurnEngine(
+                state,
+                maze,
+                hero,
+                enemies,
+                activeGems,
+                resolver,
+                spawner,
+                strategy,
+                publisher,
+                sessionRandom,
+                visibilityMap
+        );
+
+        return new GameSession(
+                snapshot.gameId(),
+                snapshot.playerName(),
+                snapshot.mazeId(),
+                maze,
+                snapshot.level(),
                 state,
                 hero,
                 enemies,

@@ -36,6 +36,7 @@ describe('StartGameForm', () => {
         useValue: {
           listMazes: () => of([{ id: 'maze-1', width: 8, height: 8 }]),
           getLevels: () => of(['EASY']),
+          listGames: () => of([]),
           createGame: createGameSpy,
         },
       }],

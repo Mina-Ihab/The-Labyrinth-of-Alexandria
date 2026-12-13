@@ -41,6 +41,7 @@ describe('MazeBoard', () => {
             error$: of(null),
             refreshHud: () => {},
             move: moveSpy,
+            saveCurrentGame: () => {},
             restartGame: restartSpy,
             resetStore: resetSpy,
             clearError: () => {},

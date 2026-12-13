@@ -72,6 +72,13 @@ export class MazeBoard implements OnInit {
 
   /** Which dialog is open over the board, or null. */
   readonly dialog = signal<'restart' | 'exit' | 'menu' | null>(null);
+  readonly savedNotice = signal(false);
+
+  saveGame(): void {
+    this.store.saveCurrentGame();
+    this.savedNotice.set(true);
+    setTimeout(() => this.savedNotice.set(false), 1800);
+  }
 
   /** Asks first while a game is running, so nobody loses it by mistake. */
   ask(action: 'restart' | 'exit'): void {

@@ -78,6 +78,14 @@ export class GameApiService {
   }
 
   /**
+   * Explicitly persists the current game session on the server.
+   * @param gameId of the game to save.
+   */
+  saveGame(gameId: string) {
+    return this.http.post<GameStateDto>(`/api/games/${gameId}/save`, null);
+  }
+
+  /**
    * Delete a game from the api directory
    * @param gameId of the game to be deleted
    */

@@ -9,10 +9,12 @@
           name="playerName"
           type="text"
           maxlength="20"
-          placeholder="Your name"
+          [placeholder]="nameFocused() ? '' : 'Type your name first'"
           autocomplete="off"
           aria-label="Player name"
           [(ngModel)]="playerName"
+          (focus)="nameFocused.set(true)"
+          (blur)="nameFocused.set(false)"
           (keydown.enter)="start()"
         />
         <select
@@ -64,18 +66,52 @@
 
         @if (errorMessage()) {
           <p class="error" role="alert">{{ errorMessage() }}</p>
-        } @else if (!playerName().trim()) {
-          <p class="hint">Type your name first</p>
         } @else if (loading()) {
           <p class="hint">Entering the labyrinth...</p>
-        } @else {
+        } @else if (playerName().trim()) {
           <p class="hint">Choose a difficulty</p>
+        } @else {
+          <span class="hint" aria-hidden="true"></span>
         }
 
-        <button type="button" class="g-btn brown help-btn" (click)="openHelp()">How to play</button>
+        <div class="foot-actions">
+          <button type="button" class="g-btn blue foot-btn" (click)="openSavedGames()">
+            Saved ({{ savedGames().length }})
+          </button>
+          <button type="button" class="g-btn brown help-btn foot-btn" (click)="openHelp()">How to play</button>
+        </div>
       </div>
     </div>
   </div>
+
+  @if (showSaved()) {
+    <div class="overlay" role="dialog" aria-modal="true" aria-label="Saved games" (click)="showSaved.set(false)">
+      <div class="saved-card" (click)="$event.stopPropagation()">
+        <div class="saved-header">
+          <h2 class="g-text">Saved Games</h2>
+          <button type="button" class="g-btn brown" (click)="showSaved.set(false)">Close</button>
+        </div>
+        @if (savedGames().length === 0) {
+          <p class="saved-empty g-text">No saved games yet. Start playing and exit anytime to resume later.</p>
+        } @else {
+          <ul class="saved-list">
+            @for (g of savedGames(); track g.gameId) {
+              <li class="saved-item">
+                <div class="saved-meta g-text">
+                  <strong>{{ g.playerName }}</strong>
+                  <span>{{ g.mazeId }} &bull; {{ g.level }} &bull; T{{ g.turn }} &bull; &#9829;{{ g.lives }} &bull; &#9670;{{ g.gems }}</span>
+                </div>
+                <div class="saved-actions">
+                  <button type="button" class="g-btn green" (click)="resumeSavedGame(g.gameId)">Load</button>
+                  <button type="button" class="g-btn red" (click)="deleteSavedGame(g.gameId)">Delete</button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
 
   @if (help()) {
     <div class="overlay" role="dialog" aria-modal="true" aria-label="How to play" (click)="help.set(false)">
