@@ -17,4 +17,6 @@ export interface GameStateDto {
   enemies: Position[];
   gemsOnBoard: Position[];
   events: string[];
+  fogOfWar: boolean;
+  revealedCells: boolean[][];
 }

@@ -172,4 +172,20 @@ class CollisionResolverTest {
         assertEquals(ENTRANCE, hero.getPosition());
         assertEquals(GameStatus.PLAYING, state.getStatus());
     }
+
+    @Test
+    void enemyWithUnsafeStartingPositionRespawnsAtLeastFiveCellsFromEntrance() {
+        Maze maze = createTestMaze();
+        Position unsafeStart = new Position(2, 1);
+        Hero hero = new Hero(unsafeStart);
+        Enemy enemy = new Enemy(unsafeStart);
+        List<Enemy> enemies = new ArrayList<>(List.of(enemy));
+        GameState state = newPlayingState();
+
+        new CollisionResolver().resolveEnemyCollisions(maze, hero, enemies, state);
+
+        assertTrue(Enemy.isSafeSpawnPosition(enemy.getPosition(), ENTRANCE));
+        assertEquals(CellType.FLOOR, maze.cellAt(enemy.getPosition()));
+        assertEquals(ENTRANCE, hero.getPosition());
+    }
 }

@@ -5,4 +5,5 @@ export interface StartGameRequest {
   mazeId: string;
   level: Level;
   seed?: number;      // "?" means optional
+  fogOfWar: boolean;
 }

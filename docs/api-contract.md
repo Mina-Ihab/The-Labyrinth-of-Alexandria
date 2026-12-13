@@ -20,7 +20,7 @@ The server owns all game rules. The client only sends choices and displays resul
 | 1 | `GET /mazes` | Lists available mazes with their dimensions. | none | 200 `MazeInfoDto[]` | none |
 | 2 | `GET /mazes/{mazeId}` | Gets one maze, including its full cell grid. | none | 200 `MazeDto` | 404 unknown maze |
 | 3 | `GET /levels` | Lists the difficulty levels available when starting a game. | none | 200 `string[]`, e.g. `["EASY","MEDIUM","HARD"]` | none |
-| 4 | `POST /games` | Starts a new game on the selected maze and level. | `{playerName, mazeId, level, seed?}` | 201 `GameStateDto` | 400 missing field, unknown `mazeId`, unknown `level` |
+| 4 | `POST /games` | Starts a new game on the selected maze, level, and visibility mode. | `{playerName, mazeId, level, seed?, fogOfWar?}` | 201 `GameStateDto` | 400 missing field, unknown `mazeId`, unknown `level` |
 | 5 | `GET /games` | Lists saved games, optionally filtered by status. | optional `?status=PLAYING\|WON\|LOST` | 200 `GameSummaryDto[]` (empty list if none) | 400 invalid `status` |
 | 6 | `GET /games/{id}` | Gets the current state of one game. | none | 200 `GameStateDto` | 404 unknown game |
 | 7 | `POST /games/{id}/moves` | Moves the hero one turn and returns the updated state, events, and HUD. | `{direction}` | 200 `MoveResponseDto` | 404 unknown game; 400 missing or invalid direction, illegal move; 409 game finished |
@@ -32,6 +32,8 @@ The server owns all game rules. The client only sends choices and displays resul
 - An illegal move (into a wall or off the grid) returns **400**, and the turn is **not** consumed.
 - A move on a game whose status is `WON` or `LOST` returns **409**.
 - Restart is allowed in any status. It keeps the maze, level, seed and player name, and resets everything else.
+- `fogOfWar` is optional and defaults to `false`. Restart preserves the selected visibility mode but starts discovery again from the entrance.
+- Fog memory is measured in accepted turns, not wall-clock time. An illegal move does not age remembered cells.
 - An unknown `mazeId` in the body of `POST /games` is **400**. An unknown `mazeId` in the URL of `GET /mazes/{mazeId}` is **404**.
 - Games live in memory. They disappear when the server stops.
 - The same `seed` gives an identical game (all randomness is injected).
@@ -58,7 +60,7 @@ Enums are sent as upper-case text.
 
 `StartGameRequest`
 ```json
-{ "playerName": "Mina", "mazeId": "maze1", "level": "EASY", "seed": 42 }
+{ "playerName": "Mina", "mazeId": "maze1", "level": "EASY", "seed": 42, "fogOfWar": true }
 ```
 
 `MoveRequest`
@@ -93,9 +95,13 @@ Enums are sent as upper-case text.
   "hero": { "x": 1, "y": 2 },
   "enemies": [ { "x": 4, "y": 4 } ],
   "gemsOnBoard": [ { "x": 3, "y": 1 } ],
-  "events": ["HeroMoved", "LifeLost"] }
+  "events": ["HeroMoved", "LifeLost"],
+  "fogOfWar": true,
+  "revealedCells": [[true, true], [false, true]] }
 ```
-`events` lists what happened in the last turn. It is empty for GET and restart.
+`events` lists what happened in the last turn. It is empty for GET and restart. `revealedCells` is a row-major boolean matrix (`revealedCells[y][x]`); it is all `true` in normal mode. In fog mode, it marks cells currently visible or remembered. The shortened matrix above is illustrative; the real matrix matches the maze dimensions.
+
+Fog mode reveals the hero's cell, up to two cells along each cardinal direction, and the four diagonally adjacent cells. Each cell remains revealed for three accepted turns after it was last in view, then becomes fogged again.
 
 `MoveResponseDto` is returned by a successful move so Angular gets both updates
 from the same response, without making a second HUD request:
@@ -107,7 +113,9 @@ from the same response, without making a second HUD request:
     "hero": { "x": 1, "y": 2 },
     "enemies": [ { "x": 4, "y": 4 } ],
     "gemsOnBoard": [ { "x": 3, "y": 1 } ],
-    "events": ["HeroMoved"]
+    "events": ["HeroMoved"],
+    "fogOfWar": false,
+    "revealedCells": [[true, true], [true, true]]
   },
   "hud": {
     "lives": 3, "position": { "x": 1, "y": 2 }, "turn": 6,

@@ -123,10 +123,25 @@ class GameEntityFactoryTest {
         for (Enemy enemy : hardEnemies) {
             Position pos = enemy.getPosition();
             assertNotEquals(heroStart, pos);
+            assertTrue(Enemy.isSafeSpawnPosition(pos, heroStart));
             assertEquals(CellType.FLOOR, maze.cellAt(pos));
             assertTrue(uniquePositions.add(pos), "Enemies should not spawn on the same cell");
         }
 
         verify(random, atLeastOnce()).nextInt(anyInt());
     }
+
+    @Test
+    void createEnemiesDoesNotSpawnInsideFiveCellsOfEntrance() {
+        Position entrance = new Position(1, 1);
+        when(maze.getWidth()).thenReturn(4);
+        when(maze.getHeight()).thenReturn(4);
+
+        List<Enemy> enemies = GameEntityFactory.forLevel(Level.EASY)
+                .createEnemies(maze, entrance, random);
+
+        assertTrue(enemies.isEmpty());
+        verifyNoInteractions(random);
+    }
+
 }

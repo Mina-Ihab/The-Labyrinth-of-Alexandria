@@ -1,4 +1,5 @@
 import { CellType } from '../../models/cell-type.model';
+import { GameStateDto } from '../../models/game-state-dto.model';
 import { MazeDto } from '../../models/maze-dto.model';
 
 /**
@@ -23,7 +24,11 @@ export interface TileView {
 const PLAIN_FLOORS = 4;
 const ORNATE_FLOORS = 5;
 const DECOR = ['vase', 'urn', 'statue', 'lamp', 'pillar1', 'pillar2', 'rocks1', 'rocks2'];
-const ENEMY_KINDS = ['mummy', 'scarab', 'spirit', 'guardian'];
+const ENEMY_KINDS_BY_LEVEL = new Map([
+  ['EASY', 'mummy'],
+  ['MEDIUM', 'scarab'],
+  ['HARD', 'guardian'],
+]);
 const GEM_KINDS = ['yellow', 'blue', 'purple'];
 
 /** Small deterministic hash, the same result for the same (x, y, salt). */
@@ -86,10 +91,6 @@ function depthFor(maze: MazeDto, x: number, y: number): string {
  * Props only stand on walls, never on floor, so the player never mistakes
  * a decoration for something he cannot walk through.
  */
-/**
- * Props only stand on walls, never on floor, so the player never mistakes
- * a decoration for something he cannot walk through.
- */
 function decorFor(maze: MazeDto, x: number, y: number): string | null {
   const isOpen = (nx: number, ny: number) => {
     const cell = maze.cells[ny]?.[nx];
@@ -108,12 +109,22 @@ function decorFor(maze: MazeDto, x: number, y: number): string | null {
   }
   return DECOR[hash(x, y, 7) % DECOR.length];
 }
-/**
- * @param index the enemy's place in the server's list (stable during a game).
- * @returns the sprite name for that enemy.
- */
-export function enemyKind(index: number): string {
-  return ENEMY_KINDS[index % ENEMY_KINDS.length];
+/** Returns whether a cell's contents are visible in the selected game mode. */
+export function isCellDiscovered(
+  game: Pick<GameStateDto, 'fogOfWar' | 'revealedCells'> | undefined,
+  x: number,
+  y: number,
+): boolean {
+  return game !== undefined && (!game.fogOfWar || game.revealedCells?.[y]?.[x] === true);
+}
+
+/** Returns the sprite shared by every enemy in the selected difficulty. */
+export function enemyKind(level: string): string {
+  const kind = ENEMY_KINDS_BY_LEVEL.get(level);
+  if (!kind) {
+    throw new Error(`Unsupported enemy art difficulty: ${level}`);
+  }
+  return kind;
 }
 
 /**

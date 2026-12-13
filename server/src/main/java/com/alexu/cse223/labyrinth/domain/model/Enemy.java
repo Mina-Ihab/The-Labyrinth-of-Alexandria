@@ -7,6 +7,8 @@ import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
  * and enforcing which cell types an enemy is allowed to enter.
  */
 public class Enemy {
+    public static final int MIN_SPAWN_DISTANCE_FROM_ENTRANCE = 5;
+
     private Position position;
     private final Position startingPos;
 
@@ -35,6 +37,15 @@ public class Enemy {
      * @return the enemy's starting position
      */
     public Position getStartingPos() {return this.startingPos;}
+
+    /**
+     * Checks whether a spawn position is at least five Manhattan steps from the entrance.
+     */
+    public static boolean isSafeSpawnPosition(Position position, Position entrance) {
+        return position != null
+                && entrance != null
+                && position.manhattanDistanceTo(entrance) >= MIN_SPAWN_DISTANCE_FROM_ENTRANCE;
+    }
 
     /**
      * @param position the starter position of the enemy.

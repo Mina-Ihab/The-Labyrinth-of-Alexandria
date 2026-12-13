@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { MazeDto } from '../../models/maze-dto.model';
 import { GameStateDto } from '../../models/game-state-dto.model';
 import { Direction } from '../../models/direction.model';
-import { enemyKind, gemKind } from '../maze-board/maze-theme';
+import { enemyKind, gemKind, isCellDiscovered } from '../maze-board/maze-theme';
 import { CAMERA_STRATEGIES } from './camera-strategies';
 import {
   buildMaze, cellCenter, disposeObject, faceCamera, loadTexture, nudgeTowardCamera, playSheet,
@@ -39,12 +39,16 @@ export class Maze3d implements OnDestroy {
   facing = input<Direction>('DOWN');
 
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
+  private readonly fogTransform = new THREE.Object3D();
 
   private renderer?: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(70, 1, 0.05, 100);
   private lamp = new THREE.PointLight(0xffaa55, 20, 11, 2);
   private mazeGroup?: THREE.Group;
+  private fogOverlay?: THREE.InstancedMesh;
+  private fogGeometry?: THREE.BoxGeometry;
+  private fogMaterial?: THREE.MeshBasicMaterial;
   private mazeAnims: SheetAnim[] = [];
   // Standing pictures (the loophole portals) that are nudged towards the camera every frame.
   private billboards: THREE.Object3D[] = [];
@@ -126,10 +130,56 @@ export class Maze3d implements OnDestroy {
     this.mazeAnims = built.anims;
     this.billboards = built.billboards;
     this.scene.add(this.mazeGroup);
+    this.rebuildFog(maze);
+  }
+
+  private rebuildFog(maze: MazeDto): void {
+    if (this.fogOverlay) {
+      this.scene.remove(this.fogOverlay);
+      this.fogGeometry?.dispose();
+      this.fogMaterial?.dispose();
+    }
+
+    const count = maze.width * maze.height;
+    this.fogGeometry = new THREE.BoxGeometry(1.005, 2.1, 1.005);
+    this.fogMaterial = new THREE.MeshBasicMaterial({ color: 0x070605 });
+    this.fogOverlay = new THREE.InstancedMesh(this.fogGeometry, this.fogMaterial, count);
+    this.fogOverlay.frustumCulled = false;
+
+    let index = 0;
+    for (let y = 0; y < maze.height; y++) {
+      for (let x = 0; x < maze.width; x++) {
+        this.fogTransform.position.set(x + 0.5, 1.05, y + 0.5);
+        this.fogTransform.updateMatrix();
+        this.fogOverlay.setMatrixAt(index++, this.fogTransform.matrix);
+      }
+    }
+    this.fogOverlay.instanceMatrix.needsUpdate = true;
+    this.scene.add(this.fogOverlay);
+  }
+
+  private syncFog(game: GameStateDto): void {
+    const overlay = this.fogOverlay;
+    if (!overlay) {
+      return;
+    }
+
+    const maze = this.maze();
+    let index = 0;
+    for (let y = 0; y < maze.height; y++) {
+      for (let x = 0; x < maze.width; x++) {
+        const hidden = game.fogOfWar && !isCellDiscovered(game, x, y);
+        this.fogTransform.position.set(x + 0.5, hidden ? 1.05 : -1000, y + 0.5);
+        this.fogTransform.updateMatrix();
+        overlay.setMatrixAt(index++, this.fogTransform.matrix);
+      }
+    }
+    overlay.instanceMatrix.needsUpdate = true;
   }
 
   /** Mirrors the server state into the scene. */
   private syncGame(game: GameStateDto): void {
+    this.syncFog(game);
     this.heroTarget.copy(cellCenter(game.hero));
     if (!this.hasHero) {
       this.heroPos.copy(this.heroTarget);
@@ -138,7 +188,7 @@ export class Maze3d implements OnDestroy {
 
     // Enemies: reuse one sprite per slot, only the target cell changes
     game.enemies.forEach((e, i) => {
-      const kind = enemyKind(i);
+      const kind = enemyKind(game.level);
       let view = this.enemies[i];
       const isNew = !view || view.kind !== kind;
       if (isNew) {
@@ -149,6 +199,7 @@ export class Maze3d implements OnDestroy {
         this.enemyGroup.add(sprite);
       }
       view.target.set(e.x + 0.5, 0, e.y + 0.5);
+      view.sprite.visible = isCellDiscovered(game, e.x, e.y);
       if (isNew) view.pos.copy(view.target);
     });
     while (this.enemies.length > game.enemies.length) {
@@ -158,6 +209,9 @@ export class Maze3d implements OnDestroy {
     // Gems: cheap sprites sharing one material per colour
     this.gemGroup.clear();
     for (const g of game.gemsOnBoard) {
+      if (!isCellDiscovered(game, g.x, g.y)) {
+        continue;
+      }
       const kind = gemKind(g.x, g.y);
       let mat = this.gemMaterials.get(kind);
       if (!mat) {
@@ -230,6 +284,8 @@ export class Maze3d implements OnDestroy {
     cancelAnimationFrame(this.frame);
     this.observer?.disconnect();
     if (this.mazeGroup) disposeObject(this.mazeGroup);
+    this.fogGeometry?.dispose();
+    this.fogMaterial?.dispose();
     this.renderer?.dispose();
     this.renderer?.forceContextLoss(); // free the GPU context right away (browsers allow ~16)
     this.renderer?.domElement.remove();

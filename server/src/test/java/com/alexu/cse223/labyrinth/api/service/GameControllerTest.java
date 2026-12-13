@@ -6,6 +6,7 @@ import com.alexu.cse223.labyrinth.api.dto.HudDTO;
 import com.alexu.cse223.labyrinth.api.dto.MazeDTO;
 import com.alexu.cse223.labyrinth.api.dto.MazeInfoDTO;
 import com.alexu.cse223.labyrinth.api.dto.MoveResponseDTO;
+import com.alexu.cse223.labyrinth.api.dto.StartGameRequest;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
@@ -21,6 +22,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Arrays;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -46,6 +48,15 @@ class GameControllerTest {
     private GameFacade gameFacade;
 
     private GameStateDTO sampleState(String gameId, GameStatus status, int turn, List<String> events) {
+        return sampleState(gameId, status, turn, events, false);
+    }
+
+    private GameStateDTO sampleState(
+            String gameId, GameStatus status, int turn, List<String> events, boolean fogOfWar) {
+        boolean[][] revealedCells = new boolean[8][8];
+        for (boolean[] row : revealedCells) {
+            Arrays.fill(row, true);
+        }
         return new GameStateDTO(
                 gameId,
                 "maze-1",
@@ -60,7 +71,9 @@ class GameControllerTest {
                 new Position(1, 1),
                 List.of(new Position(4, 4)),
                 List.of(),
-                events
+                events,
+                fogOfWar,
+                revealedCells
         );
     }
 
@@ -82,16 +95,24 @@ class GameControllerTest {
      * Verifies a valid game creation request returns HTTP 201.
      */
     void startGameReturnsCreated() throws Exception {
-        when(gameFacade.startGame(any())).thenReturn(sampleState("g-1", GameStatus.PLAYING, 0, List.of()));
+        when(gameFacade.startGame(any()))
+                .thenReturn(sampleState("g-1", GameStatus.PLAYING, 0, List.of(), true));
 
         mockMvc.perform(post("/api/games")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"playerName":"Justin","mazeId":"maze-1","level":"EASY","seed":42}
+                                {"playerName":"Justin","mazeId":"maze-1","level":"EASY","seed":42,"fogOfWar":true}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.gameId").value("g-1"))
-                .andExpect(jsonPath("$.status").value("PLAYING"));
+                .andExpect(jsonPath("$.status").value("PLAYING"))
+                .andExpect(jsonPath("$.fogOfWar").value(true))
+                .andExpect(jsonPath("$.revealedCells[1][1]").value(true));
+
+        org.mockito.ArgumentCaptor<StartGameRequest> requestCaptor =
+                org.mockito.ArgumentCaptor.forClass(StartGameRequest.class);
+        org.mockito.Mockito.verify(gameFacade).startGame(requestCaptor.capture());
+        org.junit.jupiter.api.Assertions.assertTrue(requestCaptor.getValue().fogOfWar());
     }
 
     @Test

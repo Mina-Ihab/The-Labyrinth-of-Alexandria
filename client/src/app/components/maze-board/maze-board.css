@@ -6,6 +6,7 @@
 }
 
 .screen {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -32,6 +33,12 @@
 }
 
 .board-error {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -57,9 +64,11 @@
 
 /* as wide as the screen allows, but never taller than the window, and always made of square cells */
 .maze-grid {
+  position: relative;
+  box-sizing: border-box;
   display: grid;
   gap: 0; /* tiles touch each other, so the floor looks like one surface */
-  width: min(100%, calc((100vh - 170px) * var(--ar, 1)));
+  width: min(100%, calc((100dvh - 165px) * var(--ar, 1)));
   padding: 14px 10px 10px;
   background: #0a0705;
   border: 4px solid #6b4a1e;
@@ -121,8 +130,13 @@
 /* The well has no picture yet. When you add tiles/well.webp, swap the two lines below. */
 .maze-cell.well,
 .swatch.well {
-  background-image: radial-gradient(circle, #02060c 0 45%, #1c4f7a 46% 70%, #0d2740 71%);
-  /* background-image: url('/assets/tiles/well.webp'); background-size: 100% 100%; */
+  background-image: url('/assets/tiles/well.webp');
+  background-size: 100% 100%;
+}
+
+.maze-cell.fogged {
+  background: #070605;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
 }
 
 @keyframes exit-glow {
@@ -250,7 +264,7 @@
   justify-content: center;
   align-items: center;
   gap: 8px 18px;
-  margin: 16px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: 0.82rem;
@@ -286,36 +300,12 @@
   .sprite, .gem, .decor-brazier, .maze-cell.exit, .swatch.exit { animation: none !important; }
 }
 
-/* ---------- fit the game in one screen ---------- */
-
-.screen {
-  position: relative;
-}
-
-/* the error floats over the board instead of pushing it down */
-.board-error {
-  position: absolute;
-  top: 70px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  box-sizing: border-box;
-}
-
-.maze-grid {
-  box-sizing: border-box;
-  width: min(100%, calc((100dvh - 165px) * var(--ar, 1)));
-}
-
-.maze-legend {
-  margin: 0;
-}
-
 /* ---------- depth ---------- */
 
 /* wall front: bright bricks */
 .maze-cell.wall {
-  --wall-shade: linear-gradient(rgba(20, 10, 4, 0.15), rgba(20, 10, 4, 0.15));
+  --wall-shade: linear-gradient(rgba(255, 180, 70, 0.14), rgba(255, 180, 70, 0.14));
+  box-shadow: inset 0 3px 0 #ffd27a, inset 0 -5px 0 rgba(0, 0, 0, 0.6);
 }
 
 /* wall top: dark stone */
@@ -323,6 +313,7 @@
   background-image:
     linear-gradient(rgba(30, 18, 10, 0.78), rgba(30, 18, 10, 0.78)),
     url('/assets/tiles/wall-0.webp');
+  box-shadow: inset 0 0 0 2px #b9823a, inset 0 0 0 4px rgba(0, 0, 0, 0.6);
 }
 
 /* calmer floor, so walls, hero and gems stand out */
@@ -331,14 +322,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(40, 24, 18, 0.35);
+  background: rgba(22, 14, 24, 0.55);
   pointer-events: none;
 }
 
 /* shadow of the wall above */
 .maze-cell.floor.shaded::after,
 .maze-cell.loophole.shaded::after {
-  background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(40, 24, 18, 0.35) 55%);
+  background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(22, 14, 24, 0.55) 35%);
 }
 
 /* ---------- lighting ---------- */
@@ -378,30 +369,6 @@
   .maze-cell.wall::before { animation: none !important; }
 }
 
-/* ---------- wall / floor contrast ---------- */
-
-/* floor: darker and cooler */
-.maze-cell.floor::after,
-.maze-cell.loophole::after {
-  background: rgba(22, 14, 24, 0.55);
-}
-
-.maze-cell.floor.shaded::after,
-.maze-cell.loophole.shaded::after {
-  background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(22, 14, 24, 0.55) 35%);
-}
-
-/* wall front: warm, with a lit upper edge */
-.maze-cell.wall {
-  --wall-shade: linear-gradient(rgba(255, 180, 70, 0.14), rgba(255, 180, 70, 0.14));
-  box-shadow: inset 0 3px 0 #ffd27a, inset 0 -5px 0 rgba(0, 0, 0, 0.6);
-}
-
-/* wall seen from above: framed block */
-.maze-cell.wall.top {
-  box-shadow: inset 0 0 0 2px #b9823a, inset 0 0 0 4px rgba(0, 0, 0, 0.6);
-}
-
 .dialog-overlay {
   position: fixed;
   inset: 0;
@@ -421,11 +388,5 @@
 }
 
 .dialog-box h2 { margin: 0; font-weight: 400; }
-
-.maze-cell.well,
-.swatch.well {
-  background-image: url('/assets/tiles/well.webp');
-  background-size: 100% 100%;
-}
 
 .scene3d { display: block; height: calc(100vh - 140px); }

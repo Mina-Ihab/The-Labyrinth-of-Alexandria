@@ -2,7 +2,9 @@ package com.alexu.cse223.labyrinth.config;
 
 import com.alexu.cse223.labyrinth.domain.model.input.MazeSource;
 import com.alexu.cse223.labyrinth.domain.model.input.TextMazeLoader;
+import com.alexu.cse223.labyrinth.repository.FileGameSaveStore;
 import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.repository.GameSaveStore;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,14 +37,25 @@ public class AppConfig implements WebMvcConfigurer {
     }
 
     /**
-     * Loads the bundled maze files ({@code maze-1} through {@code maze-7}) into {@link GameRegistry}
-     * when the Spring Boot application starts.
+     * Exposes a file-backed {@link GameSaveStore} persisting sessions under {@code ./saves}.
      *
-     * @param registry the injected {@link GameRegistry} singleton.
+     * @return the {@link GameSaveStore} bean.
+     */
+    @Bean
+    public GameSaveStore gameSaveStore() {
+        return new FileGameSaveStore(Path.of("saves"));
+    }
+
+    /**
+     * Loads the bundled maze files ({@code maze-1} through {@code maze-7}) into {@link GameRegistry}
+     * and restores any previously saved game sessions from disk when the server starts.
+     *
+     * @param registry  the injected {@link GameRegistry} singleton.
+     * @param saveStore the injected {@link GameSaveStore}.
      * @return a {@link CommandLineRunner} executed once at startup.
      */
     @Bean
-    public CommandLineRunner loadDefaultMazes(GameRegistry registry) {
+    public CommandLineRunner loadDefaultMazes(GameRegistry registry, GameSaveStore saveStore) {
         return args -> {
             MazeSource loader = new TextMazeLoader();
             registerBundledMaze(registry, loader, "maze-1", "mazes/maze-1.txt");
@@ -52,6 +65,7 @@ public class AppConfig implements WebMvcConfigurer {
             registerBundledMaze(registry, loader, "maze-5", "mazes/maze-5.txt");
             registerBundledMaze(registry, loader, "maze-6", "mazes/maze-6.txt");
             registerBundledMaze(registry, loader, "maze-7", "mazes/maze-7.txt");
+            saveStore.loadAll(registry);
         };
     }
 

@@ -8,7 +8,7 @@ import { GameStateDto } from '../../models/game-state-dto.model';
 import { Direction } from '../../models/direction.model';
 import { Hud } from '../hud/hud';
 import { GameStoreService } from '../../services/game-store.service';
-import { buildTiles, enemyKind, gemKind } from './maze-theme';
+import { buildTiles, enemyKind, gemKind, isCellDiscovered } from './maze-theme';
 import { debounceTime, filter } from 'rxjs';
 import { Maze3d } from '../maze-3d/maze-3d';
 import { CAMERA_STRATEGIES } from '../maze-3d/camera-strategies';
@@ -72,6 +72,13 @@ export class MazeBoard implements OnInit {
 
   /** Which dialog is open over the board, or null. */
   readonly dialog = signal<'restart' | 'exit' | 'menu' | null>(null);
+  readonly savedNotice = signal(false);
+
+  saveGame(): void {
+    this.store.saveCurrentGame();
+    this.savedNotice.set(true);
+    setTimeout(() => this.savedNotice.set(false), 1800);
+  }
 
   /** Asks first while a game is running, so nobody loses it by mistake. */
   ask(action: 'restart' | 'exit'): void {
@@ -181,7 +188,16 @@ export class MazeBoard implements OnInit {
    */
   isHero(x: number, y: number): boolean {
     const current = this.game();
-    return current?.hero.x === x && current?.hero.y === y;
+    return this.isDiscovered(x, y) && current?.hero.x === x && current?.hero.y === y;
+  }
+
+  /**
+   * Reads the server-computed discovery state for one cell.
+   * @param x the column in the grid.
+   * @param y the row in the grid.
+   */
+  isDiscovered(x: number, y: number): boolean {
+    return isCellDiscovered(this.game(), x, y);
   }
 
   /**
@@ -190,7 +206,8 @@ export class MazeBoard implements OnInit {
    * @param y the row in the grid.
    */
   isEnemy(x: number, y: number): boolean {
-    return this.game()?.enemies.some((enemy) => enemy.x === x && enemy.y === y) ?? false;
+    return this.isDiscovered(x, y)
+      && (this.game()?.enemies.some((enemy) => enemy.x === x && enemy.y === y) ?? false);
   }
 
   /**
@@ -200,9 +217,12 @@ export class MazeBoard implements OnInit {
    * @returns 'mummy', 'scarab', 'spirit' or 'guardian', or null when no enemy is here.
    */
   enemyKindAt(x: number, y: number): string | null {
-    const list = this.game()?.enemies ?? [];
-    const index = list.findIndex((enemy) => enemy.x === x && enemy.y === y);
-    return index >= 0 ? enemyKind(index) : null;
+    const game = this.game();
+    if (!game || !this.isDiscovered(x, y)
+      || !game.enemies.some((enemy) => enemy.x === x && enemy.y === y)) {
+      return null;
+    }
+    return enemyKind(game.level);
   }
 
   /**
@@ -211,7 +231,8 @@ export class MazeBoard implements OnInit {
    * @param y the row in the grid.
    */
   isGem(x: number, y: number): boolean {
-    return this.game()?.gemsOnBoard.some((gem) => gem.x === x && gem.y === y) ?? false;
+    return this.isDiscovered(x, y)
+      && (this.game()?.gemsOnBoard.some((gem) => gem.x === x && gem.y === y) ?? false);
   }
 
   /**

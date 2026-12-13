@@ -64,7 +64,7 @@ Domain Layer (com.alexu.cse223.labyrinth.domain)
 | `GET /api/mazes` | — | `List<MazeInfoDTO>` | List available mazes (`id`, `width`, `height`) |
 | `GET /api/mazes/{mazeId}` | — | `MazeDTO` | Get full maze grid and dimensions |
 | `GET /api/levels` | — | `List<Level>` | List supported difficulty levels |
-| `POST /api/games` | `{playerName, mazeId, level, seed?}` | `GameStateDTO` | Start a new game (`201 Created`) |
+| `POST /api/games` | `{playerName, mazeId, level, seed?, fogOfWar?}` | `GameStateDTO` | Start a new game (`201 Created`) |
 | `GET /api/games` | — *(optional `?status=`)* | `List<GameSummaryDTO>` | List saved games, optionally filtered by status |
 | `GET /api/games/{gameId}` | — | `GameStateDTO` | Get current game state |
 | `POST /api/games/{gameId}/moves` | `{direction}` | `MoveResponseDTO` | Play one turn (`UP`, `DOWN`, `LEFT`, `RIGHT`) |
@@ -81,7 +81,8 @@ Error responses use structured `ErrorDTO` JSON with `400 Bad Request` (illegal m
 - **Grid & Coordinates:** Top-left cell is `(0, 0)` where `x` is the column (`0 <= x < width`) and `y` is the row (`0 <= y < height`).
 - **Gem Spawning:** Default spawn probability `p = 0.15` per turn, capped at `G = 3` active gems on the board at once. Gems only spawn on free `FLOOR` cells not occupied by the hero, enemies, or existing gems.
 - **Determinism:** All randomness uses an injected `java.util.Random` initialized from the game's `seed` (never `Math.random()`).
-- **Visibility & Compass:** *(To be confirmed by team: full-map vs. fog-of-war; straight-line vs. BFS shortest-path compass bearing.)*
+- **Map Visibility:** The player chooses **Normal map** or **Fog of war** in the new-game form. This choice belongs to the individual game session; normal mode reveals every cell. Fog mode reveals the hero's cell, cells up to two steps away in each cardinal direction, and the four diagonal neighbours. Revealed cells remain remembered for three accepted turns after they leave the hero's view. Walls do not block this geometric view.
+- **Compass:** The HUD points toward the exit with the smallest Euclidean distance using a straight-line bearing.
 
 ---
 
@@ -89,7 +90,11 @@ Error responses use structured `ErrorDTO` JSON with `400 Bad Request` (illegal m
 
 - **Pattern Plan:** [docs/pattern-plan.md](docs/pattern-plan.md)
 - **Git Workflow & Rules:** [docs/git-rules.md](docs/git-rules.md)
-- **UML Diagrams:** `docs/uml/`
+- **UML Diagrams:** [Class diagram](docs/uml/Domain_Class_Diagram.drawio), [use case diagram](docs/uml/Use%20Case.drawio), and Draw.io sequence diagrams:
+  - [Start a game](docs/uml/Start_Game_Sequence.drawio)
+  - [Move and collect a gem](docs/uml/Move_Collect_Gem_Sequence.drawio)
+  - [Move, lose a life, and update the HUD](docs/uml/Move_Life_Loss_Sequence.drawio)
+  - [Retrieve the HUD snapshot](docs/uml/Get_HUD_Sequence.drawio)
 - **Javadoc HTML:** `docs/javadoc/` *(generated via `./mvnw javadoc:javadoc`)*
 - **JaCoCo Coverage Report:** `docs/coverage/` *(minimum 80% line coverage)*
 - **Project Report:** `docs/report.pdf`

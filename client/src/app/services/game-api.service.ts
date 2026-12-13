@@ -19,18 +19,26 @@ export class GameApiService {
   private http = inject(HttpClient);
 
   /**
-   * Create new game with the maze id and the level of the game.
+   * Create a game with the selected maze, level, and visibility mode.
    * @param playerName the user's character name.
    * @param mazeId the selected maze id.
    * @param level the level of the game (easy, medium, or hard).
+   * @param seed optional deterministic random seed.
+   * @param fogOfWar whether to enable session-specific fog of war.
    */
-    createGame(playerName: string, mazeId: string, level: Level, seed?: number) {
-      const body: StartGameRequest = { playerName, mazeId, level };
-      if (seed !== undefined) {
-        body.seed = seed;
-      }
-      return this.http.post<GameStateDto>('/api/games', body);
+  createGame(
+    playerName: string,
+    mazeId: string,
+    level: Level,
+    seed?: number,
+    fogOfWar = false,
+  ) {
+    const body: StartGameRequest = { playerName, mazeId, level, fogOfWar };
+    if (seed !== undefined) {
+      body.seed = seed;
     }
+    return this.http.post<GameStateDto>('/api/games', body);
+  }
 
   /**
    * Get a specific game from the api directory.
@@ -67,6 +75,14 @@ export class GameApiService {
    */
   restartGame(gameId: string) {
     return this.http.post<GameStateDto>(`/api/games/${gameId}/restart`, null);
+  }
+
+  /**
+   * Explicitly persists the current game session on the server.
+   * @param gameId of the game to save.
+   */
+  saveGame(gameId: string) {
+    return this.http.post<GameStateDto>(`/api/games/${gameId}/save`, null);
   }
 
   /**
