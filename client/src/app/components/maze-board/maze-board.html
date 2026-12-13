@@ -7,6 +7,15 @@
     </div>
 
     <div class="actions">
+      <button type="button" class="g-btn blue" (click)="toggleView()">
+        {{ viewMode() === '2d' ? '3D' : '2D' }}
+      </button>
+      @if (viewMode() === '3d') {
+        <button type="button" class="g-btn green" (click)="cycleCamera()">
+          {{ cameraLabel() }} (V)
+        </button>
+      }
+
       <button type="button" class="g-icon-btn" title="Restart" aria-label="Restart" (click)="ask('restart')">
         <img src="/assets/ui/icons/restart.webp" alt="" />
       </button>
@@ -24,42 +33,52 @@
   }
 
   @if (maze(); as currentMaze) {
-    <div
-      class="maze-grid"
-      [style.grid-template-columns]="'repeat(' + currentMaze.width + ', 1fr)'"
-      [style.--ar]="currentMaze.width / currentMaze.height"
-    >
-      @for (row of tiles(); track $index) {
-        @for (t of row; track t.x) {
-          <div class="maze-cell" [class]="t.type.toLowerCase() + ' ' + t.variant" [attr.title]="t.type">
-            @if (t.decor) {
-              <span class="decor" [class]="'decor-' + t.decor"></span>
-            }
-            @if (t.type === 'LOOPHOLE') {
-              <span class="sprite portal"></span>
-            }
+    @if (viewMode() === '2d') {
+      <div
+        class="maze-grid"
+        [style.grid-template-columns]="'repeat(' + currentMaze.width + ', 1fr)'"
+        [style.--ar]="currentMaze.width / currentMaze.height"
+      >
+        @for (row of tiles(); track $index) {
+          @for (t of row; track t.x) {
+            <div class="maze-cell" [class]="t.type.toLowerCase() + ' ' + t.variant" [attr.title]="t.type">
+              @if (t.decor) {
+                <span class="decor" [class]="'decor-' + t.decor"></span>
+              }
+              @if (t.type === 'LOOPHOLE') {
+                <span class="sprite portal"></span>
+              }
 
-            @if (isHero(t.x, t.y)) {
-              <span class="sprite hero" [class]="heroClass()"></span>
-            } @else if (enemyKindAt(t.x, t.y); as kind) {
-              <span class="sprite enemy" [class]="'enemy-' + kind"></span>
-            } @else if (isGem(t.x, t.y)) {
-              <span class="item gem" [class]="'gem-' + gemKindAt(t.x, t.y)"></span>
-            }
-          </div>
+              @if (isHero(t.x, t.y)) {
+                <span class="sprite hero" [class]="heroClass()"></span>
+              } @else if (enemyKindAt(t.x, t.y); as kind) {
+                <span class="sprite enemy" [class]="'enemy-' + kind"></span>
+              } @else if (isGem(t.x, t.y)) {
+                <span class="item gem" [class]="'gem-' + gemKindAt(t.x, t.y)"></span>
+              }
+            </div>
+          }
         }
-      }
-    </div>
+      </div>
 
-    <ul class="maze-legend" aria-label="Legend">
-      <li><i class="swatch entrance"></i>Entrance</li>
-      <li><i class="swatch exit"></i>Exit</li>
-      <li><i class="swatch well"></i>Well</li>
-      <li><i class="swatch loophole"></i>Loophole</li>
-      <li><i class="swatch hero-sw"></i>You</li>
-      <li><i class="swatch enemy-sw"></i>Guardian</li>
-      <li><i class="swatch gem-sw"></i>Gem</li>
-    </ul>
+      <ul class="maze-legend" aria-label="Legend">
+        <li><i class="swatch entrance"></i>Entrance</li>
+        <li><i class="swatch exit"></i>Exit</li>
+        <li><i class="swatch well"></i>Well</li>
+        <li><i class="swatch loophole"></i>Loophole</li>
+        <li><i class="swatch hero-sw"></i>You</li>
+        <li><i class="swatch enemy-sw"></i>Guardian</li>
+        <li><i class="swatch gem-sw"></i>Gem</li>
+      </ul>
+    } @else {
+      <app-maze-3d
+        class="scene3d"
+        [maze]="currentMaze"
+        [game]="game()"
+        [mode]="cameraMode()"
+        [facing]="facingDir()"
+      />
+    }
   }
 </div>
 

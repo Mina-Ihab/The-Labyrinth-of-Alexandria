@@ -427,3 +427,5 @@
   background-image: url('/assets/tiles/well.webp');
   background-size: 100% 100%;
 }
+
+.scene3d { display: block; height: calc(100vh - 140px); }

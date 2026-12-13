@@ -9,9 +9,11 @@ import { Hud } from '../hud/hud';
 import { GameStoreService } from '../../services/game-store.service';
 import { buildTiles, enemyKind, gemKind } from './maze-theme';
 import { debounceTime, filter } from 'rxjs';
+import { Maze3d } from '../maze-3d/maze-3d';
+import { CAMERA_STRATEGIES } from '../maze-3d/camera-strategies';
 
 @Component({
-  imports: [AsyncPipe, Hud],
+  imports: [AsyncPipe, Hud, Maze3d],
   selector: 'app-maze-board',
   styleUrl: './maze-board.css',
   templateUrl: './maze-board.html',
@@ -48,23 +50,41 @@ export class MazeBoard implements OnInit {
     const sheet = dir === 'left' ? 'right' : dir;
     return `hero-${sheet}` + (dir === 'left' ? ' flip' : '') + (this.walking() ? ' walking' : '');
   });
-  /** Which dialog is open over the board, or null. */
-readonly dialog = signal<'restart' | 'exit' | 'menu' | null>(null);
 
-/** Asks first while a game is running, so nobody loses it by mistake. */
-ask(action: 'restart' | 'exit'): void {
-  if (this.game()?.status === 'PLAYING') {
-    this.dialog.set(action);
-  } else {
-    this.confirm(action);
+  /** 2D or 3D view, and which camera strategy is active (display only). */
+  readonly viewMode = signal<'2d' | '3d'>('2d');
+  readonly cameraMode = signal('third');
+  readonly cameraLabel = computed(() => CAMERA_STRATEGIES.get(this.cameraMode())?.label ?? '');
+  /** The way the hero looks in 3D. View state only, the server never sees it. */
+  readonly facingDir = signal<Direction>('DOWN');
+
+  toggleView(): void {
+    this.viewMode.update((v) => (v === '2d' ? '3d' : '2d'));
   }
-}
 
-confirm(action: 'restart' | 'exit'): void {
-  this.dialog.set(null);
-  if (action === 'restart') this.restartGame();
-  else this.exitGame();
-}
+  cycleCamera(): void {
+    const keys = [...CAMERA_STRATEGIES.keys()];
+    const next = keys[(keys.indexOf(this.cameraMode()) + 1) % keys.length];
+    this.cameraMode.set(next);
+  }
+
+  /** Which dialog is open over the board, or null. */
+  readonly dialog = signal<'restart' | 'exit' | 'menu' | null>(null);
+
+  /** Asks first while a game is running, so nobody loses it by mistake. */
+  ask(action: 'restart' | 'exit'): void {
+    if (this.game()?.status === 'PLAYING') {
+      this.dialog.set(action);
+    } else {
+      this.confirm(action);
+    }
+  }
+
+  confirm(action: 'restart' | 'exit'): void {
+    this.dialog.set(null);
+    if (action === 'restart') this.restartGame();
+    else this.exitGame();
+  }
 
   clearError(): void {
     this.store.clearError();
@@ -81,12 +101,12 @@ confirm(action: 'restart' | 'exit'): void {
   // Initialization
   ngOnInit() {
     this.store.error$
-  .pipe(
-    debounceTime(2500),
-    filter((message) => !!message && !!this.maze()),
-    takeUntilDestroyed(this.destroyRef),
-  )
-  .subscribe(() => this.store.clearError());
+      .pipe(
+        debounceTime(2500),
+        filter((message) => !!message && !!this.maze()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.store.clearError());
     this.destroyRef.onDestroy(() => clearTimeout(this.walkTimer));
 
     this.store.gameState$
@@ -212,6 +232,48 @@ confirm(action: 'restart' | 'exit'): void {
     this.store.move(direction);
   }
 
+  private static readonly RIGHT_OF: Record<Direction, Direction> = {
+    DOWN: 'LEFT',
+    LEFT: 'UP',
+    UP: 'RIGHT',
+    RIGHT: 'DOWN',
+  };
+  private static readonly OPPOSITE: Record<Direction, Direction> = {
+    UP: 'DOWN',
+    DOWN: 'UP',
+    LEFT: 'RIGHT',
+    RIGHT: 'LEFT',
+  };
+
+  /**
+   * Turns the pressed key into the absolute direction the API expects.
+   * In 3D (any camera): Up = forward, Down = backward, Left/Right = turn in place
+   * (a turn only changes the view, so nothing is sent and no turn is consumed).
+   * In 2D the keys are absolute, as before.
+   * @param pressed the direction key the player pressed.
+   * @returns the direction to send, or null if the key only turned the camera.
+   */
+  private resolveDirection(pressed: Direction): Direction | null {
+    const relative = this.viewMode() === '3d';
+    if (!relative) {
+      this.facingDir.set(pressed);
+      return pressed;
+    }
+    const f = this.facingDir();
+    switch (pressed) {
+      case 'UP':
+        return f;
+      case 'DOWN':
+        return MazeBoard.OPPOSITE[f];
+      case 'RIGHT':
+        this.facingDir.set(MazeBoard.RIGHT_OF[f]);
+        return null;
+      case 'LEFT':
+        this.facingDir.set(MazeBoard.OPPOSITE[MazeBoard.RIGHT_OF[f]]);
+        return null;
+    }
+  }
+
   /**
    * Handles keyboard input to move the hero.
    * @param event the keyboard event.
@@ -222,7 +284,7 @@ confirm(action: 'restart' | 'exit'): void {
     if (event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
-        if (event.key === 'Escape' && this.game()?.status === 'PLAYING') {
+    if (event.key === 'Escape' && this.game()?.status === 'PLAYING') {
       this.dialog.set(this.dialog() ? null : 'menu');
       return;
     }
@@ -256,9 +318,15 @@ confirm(action: 'restart' | 'exit'): void {
         break;
     }
 
+    if (event.key === 'v' || event.key === 'V') {
+      this.cycleCamera();
+      return;
+    }
+
     if (direction) {
       event.preventDefault();
-      this.moveHero(direction);
+      const resolved = this.resolveDirection(direction);
+      if (resolved) this.moveHero(resolved);
     }
   }
 }
