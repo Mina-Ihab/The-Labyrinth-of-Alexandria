@@ -61,7 +61,7 @@
           <p class="hint">Choose a difficulty</p>
         }
 
-        <button type="button" class="g-btn brown help-btn" (click)="help.set(true)">How to play</button>
+        <button type="button" class="g-btn brown help-btn" (click)="openHelp()">How to play</button>
       </div>
     </div>
   </div>
@@ -71,13 +71,23 @@
       <div class="help-card" (click)="$event.stopPropagation()">
         <img class="help-art" src="/assets/ui/panels/help.webp" alt="" />
         <ul class="help-rules">
-          <li>WASD works too</li>
-          <li>Gems: +1 life</li>
-          <li>Wells cost a life</li>
-          <li>Portals teleport</li>
+          @if (helpPage() === '2d') {
+            <li>WASD works too</li>
+            <li>Gems: +1 life</li>
+            <li>Wells cost a life</li>
+            <li>Portals teleport</li>
+          } @else {
+            <li>W / S: move</li>
+            <li>A / D: turn</li>
+            <li>V: change camera</li>
+            <li>B: switch 2D / 3D</li>
+          }
         </ul>
         <button type="button" class="help-back" aria-label="Back" (click)="help.set(false)"></button>
       </div>
+      <button type="button" class="g-btn brown help-mode" (click)="toggleHelpPage(); $event.stopPropagation()">
+        {{ helpPage() === '2d' ? 'Controls for 3D ▶' : '◀ Controls for 2D' }}
+      </button>
     </div>
   }
 </div>

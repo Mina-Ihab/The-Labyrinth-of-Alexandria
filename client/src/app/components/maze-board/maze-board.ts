@@ -315,6 +315,12 @@ export class MazeBoard implements OnInit {
         break;
     }
 
+    // B switches between the 2D board and the 3D view, from either one
+    if (event.code === 'KeyB') {
+      this.toggleView();
+      return;
+    }
+
     if (event.code === 'KeyV' && this.viewMode() === '3d') {
       this.cycleCamera();
       return;

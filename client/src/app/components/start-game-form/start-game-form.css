@@ -196,3 +196,18 @@
 
 .help-back:hover { background: rgba(255, 255, 255, 0.12); border-radius: 8px; }
 .help-back:focus-visible { outline: 2px dashed var(--gold-text); }
+
+/* switch between the 2D and the 3D controls: fixed to the corner of the screen,
+   so it does not depend on the picture and is sized in pixels (it is outside the card) */
+.help-mode {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  --b: 10px;
+  border-width: var(--b);
+  border-image-width: var(--b);
+  min-height: 0;
+  font-size: 1rem;
+  -webkit-text-stroke-width: 2px;
+  white-space: nowrap;
+}

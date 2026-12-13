@@ -31,8 +31,20 @@ export class StartGameForm implements OnInit {
   loading = signal(false);
   errorMessage = signal('');
 
-  // the "how to play" window is open
+  // the "how to play" window is open, and which page of it is shown
   help = signal(false);
+  helpPage = signal<'2d' | '3d'>('2d');
+
+  /** Opens the "how to play" window on its first page (the 2D controls). */
+  openHelp(): void {
+    this.helpPage.set('2d');
+    this.help.set(true);
+  }
+
+  /** Switches the "how to play" window between the 2D controls and the 3D controls. */
+  toggleHelpPage(): void {
+    this.helpPage.update((p) => (p === '2d' ? '3d' : '2d'));
+  }
 
   canStart = computed(
     () =>
