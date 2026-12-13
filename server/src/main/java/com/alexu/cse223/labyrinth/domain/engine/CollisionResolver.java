@@ -10,6 +10,7 @@ import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
 import com.alexu.cse223.labyrinth.domain.model.enums.GameStatus;
 import com.alexu.cse223.labyrinth.domain.model.enums.LifeLossCause;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -133,18 +134,61 @@ public class CollisionResolver {
     }
 
     // Applies the shared life-loss rule: decrement lives, return hero to ENTRANCE,
-    // and transition to LOST if no lives remain.
+    // safely respawn enemies, and transition to LOST if no lives remain.
     private void applyLifeLoss(List<Enemy> enemies, Maze maze, Hero hero, GameState state) {
         hero.loseLife();
         hero.setPosition(maze.entrance());
 
-        for (Enemy enemy: enemies) {
-            enemy.setPosition(enemy.getStartingPos());
+        List<Position> reservedPositions = new ArrayList<>(enemies.size());
+        for (Enemy enemy : enemies) {
+            Position startingPosition = enemy.getStartingPos();
+            Position respawnPosition = isAvailableRespawnPosition(
+                    startingPosition, maze, reservedPositions)
+                    ? startingPosition
+                    : findSafeRespawnPosition(startingPosition, maze, reservedPositions);
+            if (respawnPosition == null) {
+                throw new IllegalStateException("No safe floor cell is available to respawn an enemy.");
+            }
+            enemy.setPosition(respawnPosition);
+            reservedPositions.add(respawnPosition);
         }
 
         if (hero.getLives() <= 0) {
             state.setStatus(GameStatus.LOST);
         }
+    }
+
+    private Position findSafeRespawnPosition(
+            Position preferredPosition,
+            Maze maze,
+            List<Position> reservedPositions
+    ) {
+        Position best = null;
+        int bestDistance = Integer.MAX_VALUE;
+        for (int y = 0; y < maze.getHeight(); y++) {
+            for (int x = 0; x < maze.getWidth(); x++) {
+                Position candidate = new Position(x, y);
+                if (!isAvailableRespawnPosition(candidate, maze, reservedPositions)) {
+                    continue;
+                }
+                int distance = candidate.manhattanDistanceTo(preferredPosition);
+                if (distance < bestDistance) {
+                    best = candidate;
+                    bestDistance = distance;
+                }
+            }
+        }
+        return best;
+    }
+
+    private boolean isAvailableRespawnPosition(
+            Position position,
+            Maze maze,
+            List<Position> reservedPositions
+    ) {
+        return Enemy.isSafeSpawnPosition(position, maze.entrance())
+                && maze.cellAt(position) == CellType.FLOOR
+                && !reservedPositions.contains(position);
     }
 
     // Finds and removes a gem at the given position, granting 1 life (capped at Hero.MAX_LIVES)

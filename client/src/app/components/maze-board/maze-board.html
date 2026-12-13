@@ -41,11 +41,14 @@
       >
         @for (row of tiles(); track $index) {
           @for (t of row; track t.x) {
-            <div class="maze-cell" [class]="t.type.toLowerCase() + ' ' + t.variant" [attr.title]="t.type">
-              @if (t.decor) {
+            <div
+              [class]="'maze-cell ' + (isDiscovered(t.x, t.y) ? t.type.toLowerCase() + ' ' + t.variant : 'fogged')"
+              [attr.title]="isDiscovered(t.x, t.y) ? t.type : null"
+            >
+              @if (isDiscovered(t.x, t.y) && t.decor) {
                 <span class="decor" [class]="'decor-' + t.decor"></span>
               }
-              @if (t.type === 'LOOPHOLE') {
+              @if (isDiscovered(t.x, t.y) && t.type === 'LOOPHOLE') {
                 <span class="sprite portal"></span>
               }
 

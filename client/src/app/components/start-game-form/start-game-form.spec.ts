@@ -73,4 +73,25 @@ describe('StartGameForm', () => {
       true,
     );
   });
+
+  it('lets the player select fog mode before choosing a difficulty', () => {
+    component.playerName.set('Explorer');
+    const visibilityPicker = fixture.nativeElement.querySelector(
+      '[name="visibilityMode"]',
+    ) as HTMLSelectElement;
+
+    visibilityPicker.selectedIndex = 1;
+    visibilityPicker.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    component.start();
+
+    expect(component.fogOfWar()).toBe(true);
+    expect(createGameSpy).toHaveBeenCalledWith(
+      'Explorer',
+      'maze-1',
+      'EASY',
+      undefined,
+      true,
+    );
+  });
 });

@@ -15,6 +15,17 @@
           [(ngModel)]="playerName"
           (keydown.enter)="start()"
         />
+        <select
+          class="g-input visibility-picker"
+          name="visibilityMode"
+          aria-label="Visibility mode"
+          [ngModel]="fogOfWar()"
+          (ngModelChange)="fogOfWar.set($event)"
+          [disabled]="loading()"
+        >
+          <option [ngValue]="false">Normal</option>
+          <option [ngValue]="true">Fog of War</option>
+        </select>
         <div class="maze-picker" role="group" aria-label="Maze">
           <button type="button" class="g-btn brown step" aria-label="Previous maze" (click)="stepMaze(-1)">◀</button>
           <span class="g-text maze-name">{{ mazeId() }}</span>

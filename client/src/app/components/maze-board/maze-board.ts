@@ -8,7 +8,7 @@ import { GameStateDto } from '../../models/game-state-dto.model';
 import { Direction } from '../../models/direction.model';
 import { Hud } from '../hud/hud';
 import { GameStoreService } from '../../services/game-store.service';
-import { buildTiles, enemyKind, gemKind } from './maze-theme';
+import { buildTiles, enemyKind, gemKind, isCellDiscovered } from './maze-theme';
 import { debounceTime, filter } from 'rxjs';
 import { Maze3d } from '../maze-3d/maze-3d';
 import { CAMERA_STRATEGIES } from '../maze-3d/camera-strategies';
@@ -190,9 +190,7 @@ export class MazeBoard implements OnInit {
    * @param y the row in the grid.
    */
   isDiscovered(x: number, y: number): boolean {
-    const current = this.game();
-    return current !== undefined
-      && (!current.fogOfWar || current.revealedCells[y]?.[x] === true);
+    return isCellDiscovered(this.game(), x, y);
   }
 
   /**
@@ -212,9 +210,12 @@ export class MazeBoard implements OnInit {
    * @returns 'mummy', 'scarab', 'spirit' or 'guardian', or null when no enemy is here.
    */
   enemyKindAt(x: number, y: number): string | null {
-    const list = this.game()?.enemies ?? [];
-    const index = list.findIndex((enemy) => enemy.x === x && enemy.y === y);
-    return index >= 0 ? enemyKind(index) : null;
+    const game = this.game();
+    if (!game || !this.isDiscovered(x, y)
+      || !game.enemies.some((enemy) => enemy.x === x && enemy.y === y)) {
+      return null;
+    }
+    return enemyKind(game.level);
   }
 
   /**

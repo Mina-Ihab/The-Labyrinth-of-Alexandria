@@ -96,7 +96,7 @@ public abstract class GameEntityFactory {
 
     /**
      * Spawns the default number of enemies for this factory's difficulty level on distinct
-     * {@link CellType#FLOOR} cells away from the hero's starting position.
+     * {@link CellType#FLOOR} cells at least five Manhattan steps from the hero's starting position.
      *
      * @param maze      the maze to populate.
      * @param heroStart the hero's initial position (excluded from enemy spawns).
@@ -109,8 +109,9 @@ public abstract class GameEntityFactory {
     }
 
     /**
-     * Spawns {@code count} enemies on distinct {@link CellType#FLOOR} cells away from
-     * {@code heroStart} using deterministic row-major candidate scanning and {@code random}.
+     * Spawns {@code count} enemies on distinct {@link CellType#FLOOR} cells at least five
+     * Manhattan steps from {@code heroStart}, using deterministic row-major candidate scanning
+     * and {@code random}.
      *
      * @param maze      the maze to populate.
      * @param heroStart the hero's initial position (excluded from enemy spawns).
@@ -134,7 +135,7 @@ public abstract class GameEntityFactory {
         for (int y = 0; y < maze.getHeight(); y++) {
             for (int x = 0; x < maze.getWidth(); x++) {
                 Position pos = new Position(x, y);
-                if (!pos.equals(heroStart) && maze.cellAt(pos) == CellType.FLOOR) {
+                if (Enemy.isSafeSpawnPosition(pos, heroStart) && maze.cellAt(pos) == CellType.FLOOR) {
                     candidates.add(pos);
                 }
             }

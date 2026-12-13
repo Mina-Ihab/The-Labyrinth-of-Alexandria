@@ -46,7 +46,13 @@ export class GameStoreService {
     this.playerNameSubject.next(name);
   }
 
-  startGame(playerName: string, mazeId: string, level: Level, seed?: number): void {
+  startGame(
+    playerName: string,
+    mazeId: string,
+    level: Level,
+    seed?: number,
+    fogOfWar = false,
+  ): void {
     this.loadingSubject.next(true);
     this.errorSubject.next(null);
     this.playerNameSubject.next(playerName);

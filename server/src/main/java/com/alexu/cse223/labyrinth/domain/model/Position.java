@@ -17,4 +17,17 @@ public record Position(int x, int y) {
     public Position move(Direction d) {
         return new Position(x + d.dx(), y + d.dy());
     }
+
+    /**
+     * Returns the number of grid steps between this position and another using Manhattan distance.
+     *
+     * @param other the position to measure to.
+     * @return the sum of the horizontal and vertical coordinate differences.
+     */
+    public int manhattanDistanceTo(Position other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Position must not be null.");
+        }
+        return Math.abs(x - other.x) + Math.abs(y - other.y);
+    }
 }

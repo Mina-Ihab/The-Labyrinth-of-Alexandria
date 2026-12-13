@@ -89,6 +89,14 @@
   gap: 1.2cqw;
 }
 
+.visibility-picker {
+  flex: 0 0 15cqw;
+  min-width: 0;
+  padding: 0.3cqw 0.5cqw;
+  border-width: 0.4cqw;
+  font-size: 1.8cqw;
+}
+
 .level {
   min-width: 0;
   white-space: nowrap;
