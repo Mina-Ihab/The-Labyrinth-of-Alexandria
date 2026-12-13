@@ -98,4 +98,4 @@ Error responses use structured `ErrorDTO` JSON with `400 Bad Request` (illegal m
 - **Javadoc HTML:** `docs/javadoc/` *(generated via `./mvnw javadoc:javadoc`)*
 - **JaCoCo Coverage Report:** `docs/coverage/` *(minimum 80% line coverage)*
 - **Project Report:** `docs/report.pdf`
-- **Presentation Video:** *(link to be added before submission)*
+- **Presentation Video:** [*(link to be added before submission)*](https://drive.google.com/file/d/14WElR4aQ9R1uHUL15Aqd6b49XnT6V-fj/view?usp=sharing)
