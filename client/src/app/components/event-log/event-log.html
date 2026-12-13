@@ -7,12 +7,14 @@
     } @else {
       <ul class="event-log-list">
         @for (entry of entries; track $index) {
-          <li class="event-log-item">
-            <span class="event-turn">T{{ entry.turn }}</span>
-            <span class="event-badge" [class]="badgeClass(entry.message)">
-              {{ entry.message }}
-            </span>
-          </li>
+          @if (view(entry.message); as v) {
+            <li class="event-log-item">
+              <span class="event-turn">T{{ entry.turn }}</span>
+              <span class="event-badge" [class]="badgeClass(entry.message)">
+                {{ v.icon }} {{ v.text }}
+              </span>
+            </li>
+          }
         }
       </ul>
     }

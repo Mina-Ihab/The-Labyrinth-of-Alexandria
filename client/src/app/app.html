@@ -1,14 +1,17 @@
-<h1>The Labyrinth of Alexandria</h1>
+<h1 class="sr-only">The Labyrinth of Alexandria</h1>
+
+<app-sound-settings class="global-sound-btn" />
 
 @if (gameState(); as state) {
-  @if (isFinished()) {
-    <app-end-score-screen />
-  } @else {
+  <div class="play">
     <app-maze-board
       [mazeId]="state.mazeId"
       [gameId]="state.gameId"
     />
     <app-event-log />
+  </div>
+  @if (isFinished()) {
+    <app-end-score-screen />
   }
 } @else {
   <app-start-game-form (gameStarted)="onGameStarted($event)" />

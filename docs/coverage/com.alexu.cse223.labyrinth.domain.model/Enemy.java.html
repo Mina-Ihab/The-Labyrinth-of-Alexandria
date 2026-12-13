@@ -8,38 +8,45 @@ import com.alexu.cse223.labyrinth.domain.model.enums.CellType;
  */
 public class Enemy {
     private Position position;
+    private final Position startingPos;
 
     /**
      * Construct the enemy, with its starter position.
      * @param enemyPos the starter position of the enemy.
      * @throws IllegalArgumentException when the position is null value.
      */
-<span class="fc" id="L17">    public Enemy(Position enemyPos) {</span>
-<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (enemyPos == null) {</span>
-<span class="fc" id="L19">            throw new IllegalArgumentException(&quot;Positions must be a non null value.&quot;);</span>
+<span class="fc" id="L18">    public Enemy(Position enemyPos) {</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        if (enemyPos == null) {</span>
+<span class="fc" id="L20">            throw new IllegalArgumentException(&quot;Positions must be a non null value.&quot;);</span>
         }
 
-<span class="fc" id="L22">        this.position = enemyPos;</span>
-<span class="fc" id="L23">    }</span>
+<span class="fc" id="L23">        this.startingPos = enemyPos;</span>
+<span class="fc" id="L24">        this.position = enemyPos;</span>
+<span class="fc" id="L25">    }</span>
 
     /**
      * @return the enemy's position.
      */
     public Position getPosition() {
-<span class="fc" id="L29">        return this.position;</span>
+<span class="fc" id="L31">        return this.position;</span>
     }
+
+    /**
+     * @return the enemy's starting position
+     */
+<span class="fc" id="L37">    public Position getStartingPos() {return this.startingPos;}</span>
 
     /**
      * @param position the starter position of the enemy.
      * @throws IllegalArgumentException when the position is null value.
      */
     public void setPosition(Position position) {
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (position == null) {</span>
-<span class="fc" id="L38">            throw new IllegalArgumentException(&quot;Positions must be a non null value.&quot;);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (position == null) {</span>
+<span class="fc" id="L45">            throw new IllegalArgumentException(&quot;Positions must be a non null value.&quot;);</span>
         }
 
-<span class="fc" id="L41">        this.position = position;</span>
-<span class="fc" id="L42">    }</span>
+<span class="fc" id="L48">        this.position = position;</span>
+<span class="fc" id="L49">    }</span>
 
     /**
      * Checks whether an enemy is legally allowed to enter a cell of the given type.
@@ -50,7 +57,7 @@ public class Enemy {
      */
     public static boolean canEnter(CellType cellType) {
         // Reject null (out-of-bounds) and forbidden terrain types (WALL, WELL, LOOPHOLE).
-<span class="fc bfc" id="L53" title="All 6 branches covered.">        return cellType == CellType.FLOOR</span>
+<span class="fc bfc" id="L60" title="All 6 branches covered.">        return cellType == CellType.FLOOR</span>
                 || cellType == CellType.ENTRANCE
                 || cellType == CellType.EXIT;
     }

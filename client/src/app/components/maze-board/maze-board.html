@@ -1,62 +1,98 @@
-<div class="maze-container">
-  <div class="maze-header">
-    <div>
-      <h2>The Labyrinth of Alexandria</h2>
-      <p>Explore the maze and find the exit.</p>
+<div class="screen">
+  <div class="topbar">
+    <div class="hud-slot">
+      @if (maze()) {
+        <app-hud [gameId]="gameId()" [facing]="viewMode() === '3d' ? facingDir() : null" />
+      }
     </div>
-    <div class="maze-actions">
-      <button type="button" class="action-btn restart-btn" (click)="restartGame()">
-        Restart
+
+    <div class="actions">
+      <button type="button" class="g-btn blue" (click)="toggleView()">
+        {{ viewMode() === '2d' ? '3D' : '2D' }}
       </button>
-      <button type="button" class="action-btn exit-btn" (click)="exitGame()">
-        Exit
+      @if (viewMode() === '3d') {
+        <button type="button" class="g-btn green" (click)="cycleCamera()">
+          {{ cameraLabel() }} (V)
+        </button>
+      }
+
+      <button type="button" class="g-icon-btn" title="Restart" aria-label="Restart" (click)="ask('restart')">
+        <img src="/assets/ui/icons/restart.webp" alt="" />
+      </button>
+      <button type="button" class="g-icon-btn" title="Main menu" aria-label="Exit to main menu" (click)="ask('exit')">
+        <img src="/assets/ui/icons/home.webp" alt="" />
       </button>
     </div>
   </div>
 
   @if (error$ | async; as errorMessage) {
-    <div class="board-error" role="alert">
+    <div class="board-error g-text" role="alert">
       <span>{{ errorMessage }}</span>
-      <button type="button" class="board-error-dismiss" (click)="clearError()">Dismiss</button>
+      <button type="button" class="g-btn red dismiss" (click)="clearError()">OK</button>
     </div>
   }
 
   @if (maze(); as currentMaze) {
-    <app-hud [gameId]="gameId()" />
+    @if (viewMode() === '2d') {
+      <div
+        class="maze-grid"
+        [style.grid-template-columns]="'repeat(' + currentMaze.width + ', 1fr)'"
+        [style.--ar]="currentMaze.width / currentMaze.height"
+      >
+        @for (row of tiles(); track $index) {
+          @for (t of row; track t.x) {
+            <div class="maze-cell" [class]="t.type.toLowerCase() + ' ' + t.variant" [attr.title]="t.type">
+              @if (t.decor) {
+                <span class="decor" [class]="'decor-' + t.decor"></span>
+              }
+              @if (t.type === 'LOOPHOLE') {
+                <span class="sprite portal"></span>
+              }
 
-    <div
-      class="maze-grid"
-      [style.grid-template-columns]="'repeat(' + currentMaze.width + ', 1fr)'"
-      [style.--cols]="currentMaze.width"
-    >
-      @for (row of currentMaze.cells; track $index; let y = $index) {
-        @for (cell of row; track $index) {
-          <div
-            class="maze-cell"
-            [class]="isDiscovered($index, y) ? cell.toLowerCase() : 'unknown'"
-            [class.fogged]="!isDiscovered($index, y)"
-            [attr.title]="isDiscovered($index, y) ? cell : 'Undiscovered'"
-          >
-            @if (isHero($index, y)) {
-              <span class="hero">☥</span>
-            } @else if (isEnemy($index, y)) {
-              <span class="enemy">☠</span>
-            } @else if (isGem($index, y)) {
-              <span class="gem">◆</span>
-            }
-          </div>
+              @if (isHero(t.x, t.y)) {
+                <span class="sprite hero" [class]="heroClass()"></span>
+              } @else if (enemyKindAt(t.x, t.y); as kind) {
+                <span class="sprite enemy" [class]="'enemy-' + kind"></span>
+              } @else if (isGem(t.x, t.y)) {
+                <span class="item gem" [class]="'gem-' + gemKindAt(t.x, t.y)"></span>
+              }
+            </div>
+          }
         }
-      }
-    </div>
+      </div>
 
-    <ul class="maze-legend" aria-label="Legend">
-      <li><i class="swatch entrance"></i>Entrance</li>
-      <li><i class="swatch exit"></i>Exit</li>
-      <li><i class="swatch well"></i>Well</li>
-      <li><i class="swatch loophole"></i>Loophole</li>
-      <li><span class="sym hero-sym">☥</span>You</li>
-      <li><span class="sym enemy-sym">☠</span>Guardian</li>
-      <li><span class="sym gem-sym">◆</span>Gem</li>
-    </ul>
+      <ul class="maze-legend" aria-label="Legend">
+        <li><i class="swatch entrance"></i>Entrance</li>
+        <li><i class="swatch exit"></i>Exit</li>
+        <li><i class="swatch well"></i>Well</li>
+        <li><i class="swatch loophole"></i>Loophole</li>
+        <li><i class="swatch hero-sw"></i>You</li>
+        <li><i class="swatch enemy-sw"></i>Guardian</li>
+        <li><i class="swatch gem-sw"></i>Gem</li>
+      </ul>
+    } @else {
+      <app-maze-3d
+        class="scene3d"
+        [maze]="currentMaze"
+        [game]="game()"
+        [mode]="cameraMode()"
+        [facing]="facingDir()"
+      />
+    }
   }
 </div>
+
+@if (dialog(); as d) {
+  <div class="dialog-overlay" role="dialog" aria-modal="true">
+    <div class="g-plate dialog-box">
+      <h2 class="g-text">{{ d === 'menu' ? 'Menu' : d === 'restart' ? 'Restart game?' : 'Leave game?' }}</h2>
+      <button type="button" class="g-btn blue" (click)="dialog.set(null)">Resume</button>
+      @if (d !== 'exit') {
+        <button type="button" class="g-btn green" (click)="confirm('restart')">Restart</button>
+      }
+      @if (d !== 'restart') {
+        <button type="button" class="g-btn red" (click)="confirm('exit')">Main menu</button>
+      }
+    </div>
+  </div>
+}
