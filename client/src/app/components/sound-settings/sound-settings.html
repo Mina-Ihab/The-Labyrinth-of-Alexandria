@@ -1,0 +1,45 @@
+<button
+  type="button"
+  class="g-icon-btn"
+  [title]="muted() ? 'Unmute' : 'Mute'"
+  [attr.aria-label]="muted() ? 'Unmute' : 'Mute'"
+  (click)="toggle()"
+>
+  <img [src]="muted() ? '/assets/ui/icons/mute.webp' : '/assets/ui/icons/sound.webp'" alt="" />
+</button>
+
+@if (open()) {
+  <div class="sound-overlay" (click)="close()"></div>
+
+  <div class="sound-panel" (click)="$event.stopPropagation()">
+    <div class="row">
+      <span class="g-text label">Music</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        [value]="musicVolume() * 100"
+        [disabled]="muted()"
+        aria-label="Music volume"
+        (input)="onMusicInput($any($event.target).value)"
+      />
+    </div>
+
+    <div class="row">
+      <span class="g-text label">SFX</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        [value]="sfxVolume() * 100"
+        [disabled]="muted()"
+        aria-label="Sound effects volume"
+        (input)="onSfxInput($any($event.target).value)"
+      />
+    </div>
+
+    <button type="button" class="g-btn brown mute-btn" (click)="toggleMute()">
+      {{ muted() ? 'Unmute' : 'Mute all' }}
+    </button>
+  </div>
+}

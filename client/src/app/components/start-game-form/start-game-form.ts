@@ -1,6 +1,7 @@
-import { Component, computed, inject, OnInit, output, signal } from '@angular/core';
+import { Component, computed, HostBinding, inject, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { GameApiService } from '../../services/game-api.service';
+import { GameStoreService } from '../../services/game-store.service';
 import { ApiError } from '../../interceptors/error-interceptor';
 import { MazeInfoDto } from '../../models/maze-info-dto.model';
 import { Level } from '../../models/level.model';
@@ -17,6 +18,7 @@ export class StartGameForm implements OnInit {
   gameStarted = output<GameStateDto>();
 
   private gameApiService = inject(GameApiService);
+  private readonly store = inject(GameStoreService);
 
   // lists loaded from the server
   mazes = signal<MazeInfoDto[]>([]);
@@ -34,6 +36,17 @@ export class StartGameForm implements OnInit {
   // the "how to play" window is open, and which page of it is shown
   help = signal(false);
   helpPage = signal<'2d' | '3d'>('2d');
+
+  /**
+   * Raises this component's own z-index above the global sound button (1000)
+   * only while the "how to play" overlay is open, so the overlay covers it.
+   * The rest of the time the host keeps the normal z-index set by the parent
+   * (app.css), leaving the sound button clickable as usual.
+   */
+  @HostBinding('style.z-index')
+  get hostZIndex(): number | null {
+    return this.help() ? 1100 : null;
+  }
 
   /** Opens the "how to play" window on its first page (the 2D controls). */
   openHelp(): void {
@@ -112,6 +125,9 @@ export class StartGameForm implements OnInit {
       .subscribe({
         next: (game) => {
           this.loading.set(false);
+          // recorded here (rather than read from the DTO) because the server's
+          // GameStateDto does not echo the player's name back
+          this.store.setPlayerName(this.playerName().trim());
           this.gameStarted.emit(game);
         },
         error: (error: ApiError) => {

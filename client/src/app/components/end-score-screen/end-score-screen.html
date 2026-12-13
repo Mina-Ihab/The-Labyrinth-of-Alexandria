@@ -4,7 +4,16 @@
       <img class="end-art" src="/assets/ui/panels/end-frame.webp" alt="" />
 
       <div class="end-content">
-        <h2 class="end-title g-text">{{ state.status === 'WON' ? 'Victory!' : 'Game over' }}</h2>
+        <div class="title-block">
+          <h2 class="end-title g-text">{{ state.status === 'WON' ? 'Victory!' : 'Game over' }}</h2>
+          @if (playerName$ | async; as name) {
+            <p class="end-subtitle g-text">
+              {{ state.status === 'WON'
+                ? name + ' survived the labyrinth'
+                : 'The labyrinth claimed ' + name }}
+            </p>
+          }
+        </div>
 
         <div class="score">
           <small class="g-text">Final score</small>

@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, HostListener, inject, input, OnInit, s
 import { AsyncPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GameApiService } from '../../services/game-api.service';
+import { AudioService } from '../../services/audio.service';
 import { MazeDto } from '../../models/maze-dto.model';
 import { GameStateDto } from '../../models/game-state-dto.model';
 import { Direction } from '../../models/direction.model';
@@ -26,6 +27,7 @@ export class MazeBoard implements OnInit {
   // Inject API service and centralized store
   gameApiService = inject(GameApiService);
   private readonly store = inject(GameStoreService);
+  private readonly audio = inject(AudioService);
   private readonly destroyRef = inject(DestroyRef);
 
   // Signals ensure zoneless change detection updates the board whenever data arrives
@@ -143,9 +145,10 @@ export class MazeBoard implements OnInit {
   }
 
   /**
-   * Turns the hero sprite towards the cell he just stepped to and plays his walk animation.
-   * A jump of more than one cell (loophole, or sent back to the entrance) is ignored.
-   * This only changes the picture, the server alone decides where the hero is.
+   * Turns the hero sprite towards the cell he just stepped to and plays his walk animation
+   * and footstep sound. A jump of more than one cell (loophole, or sent back to the entrance)
+   * is ignored — that case already has its own sound effect from the store's event log.
+   * This only changes the picture/sound, the server alone decides where the hero is.
    * @param before the previous game state, if any.
    * @param after the state that just arrived.
    */
@@ -167,6 +170,8 @@ export class MazeBoard implements OnInit {
     this.walking.set(true);
     clearTimeout(this.walkTimer);
     this.walkTimer = setTimeout(() => this.walking.set(false), 350);
+
+    this.audio.playSfx('walk');
   }
 
   /**

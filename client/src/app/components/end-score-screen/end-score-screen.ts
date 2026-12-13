@@ -16,6 +16,7 @@ export class EndScoreScreen {
   readonly gameState$ = this.store.gameState$;
   readonly hud$ = this.store.hud$;
   readonly loading$ = this.store.loading$;
+  readonly playerName$ = this.store.playerName$;
 
   readonly isWon$ = this.store.gameState$.pipe(
     map((state) => state?.status === 'WON')

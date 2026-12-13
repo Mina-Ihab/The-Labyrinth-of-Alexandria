@@ -51,6 +51,13 @@
 /* the empty middle of the frame */
 .end-content { left: 13%; top: 22%; width: 74%; height: 64%; }
 
+.title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5cqw;
+}
+
 .end-title {
   margin: 0;
   text-align: center;
@@ -62,6 +69,23 @@
 
 .won .end-title { color: var(--gold-text); }
 .lost .end-title { color: #ff5a47; }
+
+/* "<name> survived the labyrinth" / "The labyrinth claimed <name>" */
+.end-subtitle {
+  margin: 0;
+  text-align: center;
+  font-size: 4.5cqw;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: #e4d3ad;
+  -webkit-text-stroke-width: 0.5cqw;
+  /* keeps a long typed name from breaking the layout */
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.won .end-subtitle { color: #f0cd7e; }
+.lost .end-subtitle { color: #d99a92; }
 
 .score {
   display: flex;

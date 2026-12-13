@@ -1,0 +1,111 @@
+:host {
+  position: relative;
+  display: inline-block;
+}
+
+.sound-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: transparent;
+}
+
+.sound-panel {
+  position: fixed;
+  top: 58px;
+  right: 16px;
+  z-index: 1001; /* above the sound button itself and the event log */
+  width: 220px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  /* solid card look so it doesn't blend into whatever is behind it (e.g. the event log) */
+  background: linear-gradient(180deg, #241c14, #170f0a);
+  border: 3px solid var(--line, #4a3a25);
+  border-radius: 10px;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(217, 164, 65, 0.15);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.label {
+  flex: 0 0 56px;
+  font-size: 0.85rem;
+  -webkit-text-stroke-width: 2px;
+}
+
+/*
+ * Explicit, self-contained range styling.
+ * ui-kit.css resets native inputs globally (appearance/border/background removed) for the
+ * pixel-art buttons, which also strips the slider's own look down to nothing. Everything
+ * below is re-declared here so the slider is visible and usable no matter what the global
+ * reset does to <input>.
+ */
+.row input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.row input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #060912;
+  border: 1px solid var(--line, #9a6a24);
+}
+
+.row input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #060912;
+  border: 1px solid var(--line, #9a6a24);
+}
+
+.row input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px; /* centers the thumb on the 6px track */
+  border-radius: 50%;
+  background: var(--gold, #d9a441);
+  border: 2px solid #3b2606;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.row input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold, #d9a441);
+  border: 2px solid #3b2606;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.row input[type='range']:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mute-btn {
+  --b: 8px;
+  border-width: var(--b);
+  border-image-width: var(--b);
+  min-height: 0;
+  font-size: 0.85rem;
+  padding: 4px 0;
+}

@@ -8,7 +8,6 @@
   min-height: calc(100vh - 40px);
 }
 
-/* the card keeps the proportions of the picture, so everything inside can be placed in percentages */
 .title-card {
   position: relative;
   width: min(94vw, 1000px, calc((100vh - 24px) * 515 / 420));
@@ -25,7 +24,6 @@
   image-rendering: pixelated;
 }
 
-/* the dark plate drawn at the bottom of the picture */
 .title-form {
   position: absolute;
   left: 19.6%;
@@ -53,7 +51,6 @@
   border-width: 0.5cqw;
 }
 
-/* ◀ maze-3 ▶ : one small control, however many mazes there are */
 .maze-picker {
   display: flex;
   flex: 0 0 auto;
@@ -69,7 +66,6 @@
   white-space: nowrap;
 }
 
-/* every .g-btn size is set from the card width, so the form shrinks with the picture */
 .g-btn {
   --b: 2.2cqw;
   border-width: var(--b);
@@ -142,7 +138,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 2000;
   display: grid;
   place-items: center;
   background: rgba(0, 0, 0, 0.72);
@@ -163,7 +159,6 @@
   image-rendering: pixelated;
 }
 
-/* text goes in the empty area the picture leaves to the right of the hero */
 .help-rules {
   position: absolute;
   left: 47%;
@@ -182,7 +177,6 @@
   color: #ffe58a;
 }
 
-/* invisible button on top of the BACK button that is part of the picture */
 .help-back {
   position: absolute;
   left: 33.5%;
@@ -197,8 +191,6 @@
 .help-back:hover { background: rgba(255, 255, 255, 0.12); border-radius: 8px; }
 .help-back:focus-visible { outline: 2px dashed var(--gold-text); }
 
-/* switch between the 2D and the 3D controls: fixed to the corner of the screen,
-   so it does not depend on the picture and is sized in pixels (it is outside the card) */
 .help-mode {
   position: fixed;
   top: 16px;
