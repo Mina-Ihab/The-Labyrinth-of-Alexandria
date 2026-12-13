@@ -292,33 +292,30 @@ export class MazeBoard implements OnInit {
 
     let direction: Direction | undefined;
 
-    switch (event.key) {
+    // event.code is the physical key, so WASD and V work on any keyboard language (Arabic too).
+    switch (event.code) {
       case 'ArrowUp':
-      case 'w':
-      case 'W':
+      case 'KeyW':
         direction = 'UP';
         break;
 
       case 'ArrowDown':
-      case 's':
-      case 'S':
+      case 'KeyS':
         direction = 'DOWN';
         break;
 
       case 'ArrowLeft':
-      case 'a':
-      case 'A':
+      case 'KeyA':
         direction = 'LEFT';
         break;
 
       case 'ArrowRight':
-      case 'd':
-      case 'D':
+      case 'KeyD':
         direction = 'RIGHT';
         break;
     }
 
-    if (event.key === 'v' || event.key === 'V') {
+    if (event.code === 'KeyV' && this.viewMode() === '3d') {
       this.cycleCamera();
       return;
     }

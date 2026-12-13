@@ -40,7 +40,7 @@ export interface SheetAnim {
 export interface BuiltMaze {
   group: THREE.Group;
   anims: SheetAnim[];
-  /** Upright pictures that must be turned towards the camera every frame (see uprightSheet). */
+  /** Standing sprites that must be nudged towards the camera every frame (see faceCamera). */
   billboards: THREE.Object3D[];
 }
 
@@ -80,31 +80,29 @@ export function sheetSprite(
 }
 
 /**
- * Like sheetSprite, but the picture stays perfectly VERTICAL and only turns around the
- * up axis to face the camera. A normal Sprite leans back when the camera looks down at
- * it, and the leaning part sinks into the wall cell behind it (it looks "eaten").
- * Call faceCamera() on the returned mesh every frame.
+ * Places a standing sprite at `base`, slid a little towards the camera (horizontally).
+ * A Sprite always faces the camera, so when the camera looks down at it the picture leans
+ * back and its top sinks into the wall cell behind it (heads cut off, portals "eaten").
+ * Sliding the feet towards the camera makes the picture lean around the middle of its own
+ * cell instead, so no part of it ends up inside a wall. Call it every frame, after the
+ * camera has been placed. Display only, the game position is not changed.
+ * @param obj    the sprite to place.
+ * @param base   where its feet really are (centre of its cell, y = 0).
+ * @param camera the camera looking at it.
+ * @param amount how far to slide, in cells (0.42 keeps it inside its own cell).
  */
-export function uprightSheet(
-  path: string, frames: number, aspect: number, height: number, fps: number,
-): { mesh: THREE.Mesh; anim: SheetAnim } {
-  const tex = loadTexture(path);
-  tex.repeat.set(1 / frames, 1);
-  const geo = new THREE.PlaneGeometry(1, 1);
-  geo.translate(0, 0.5, 0); // pivot at the feet
-  const mesh = new THREE.Mesh(
-    geo,
-    new THREE.MeshBasicMaterial({
-      map: tex, transparent: true, alphaTest: 0.02, depthWrite: false, color: SPRITE_TINT,
-    }),
-  );
-  mesh.scale.set(height * aspect, height, 1);
-  return { mesh, anim: { tex, frames, fps } };
+export function nudgeTowardCamera(
+  obj: THREE.Object3D, base: THREE.Vector3, camera: THREE.Camera, amount = 0.42,
+): void {
+  const dx = camera.position.x - base.x;
+  const dz = camera.position.z - base.z;
+  const len = Math.hypot(dx, dz) || 1;
+  obj.position.set(base.x + (dx / len) * amount, base.y, base.z + (dz / len) * amount);
 }
 
-/** Turns an upright picture around the vertical axis so it looks at the camera. */
+/** Same as nudgeTowardCamera for a static sprite whose cell centre is in obj.userData['base']. */
 export function faceCamera(obj: THREE.Object3D, camera: THREE.Camera): void {
-  obj.rotation.y = Math.atan2(camera.position.x - obj.position.x, camera.position.z - obj.position.z);
+  nudgeTowardCamera(obj, obj.userData['base'] as THREE.Vector3, camera);
 }
 
 /** A billboard with a single picture; its width follows the picture's proportions. */
@@ -277,11 +275,13 @@ export function buildMaze(maze: MazeDto): BuiltMaze {
     }
 
     if (t.type === 'LOOPHOLE') {
-      const { mesh, anim } = uprightSheet('sprites/portal.webp', 4, 95 / 136, 1, 5);
-      mesh.position.set(cx, 0, cz);
-      group.add(mesh);
+      const { sprite, anim } = sheetSprite('sprites/portal.webp', 4, 95 / 136, 1, 5, 0.02);
+      sprite.material.depthWrite = false; // soft glow blends instead of cutting a hard outline
+      sprite.userData['base'] = new THREE.Vector3(cx, 0, cz);
+      sprite.position.set(cx, 0, cz);
+      group.add(sprite);
       anims.push(anim);
-      billboards.push(mesh);
+      billboards.push(sprite);
     }
 
     if (t.type === 'EXIT') {

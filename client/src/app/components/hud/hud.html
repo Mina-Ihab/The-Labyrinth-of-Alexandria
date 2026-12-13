@@ -17,7 +17,7 @@
     <img
       class="compass"
       src="/assets/ui/compass.webp"
-      [style.transform]="'rotate(' + hud.bearing + 'deg)'"
+      [style.transform]="'rotate(' + compassAngle(hud.bearing) + 'deg)'"
       [attr.aria-label]="'Exit is at ' + (hud.bearing | number:'1.0-0') + ' degrees'"
       alt=""
     />

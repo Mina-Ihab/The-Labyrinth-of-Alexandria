@@ -6,15 +6,18 @@ import { Direction } from '../../models/direction.model';
 import { enemyKind, gemKind } from '../maze-board/maze-theme';
 import { CAMERA_STRATEGIES } from './camera-strategies';
 import {
-  buildMaze, cellCenter, disposeObject, faceCamera, loadTexture, playSheet, setFrame, sheetSprite, yawOf,
-  SheetAnim,
+  buildMaze, cellCenter, disposeObject, faceCamera, loadTexture, nudgeTowardCamera, playSheet,
+  setFrame, sheetSprite, yawOf, SheetAnim,
 } from './scene-builder';
 
 interface EnemyView {
   kind: string;
   sprite: THREE.Sprite;
   anim: SheetAnim;
+  /** The cell the enemy really is in (world coordinates). */
   target: THREE.Vector3;
+  /** Smoothed position gliding towards target; the sprite is drawn slightly in front of it. */
+  pos: THREE.Vector3;
 }
 
 /**
@@ -43,7 +46,7 @@ export class Maze3d implements OnDestroy {
   private lamp = new THREE.PointLight(0xffaa55, 20, 11, 2);
   private mazeGroup?: THREE.Group;
   private mazeAnims: SheetAnim[] = [];
-  // Flat pictures (the loophole portals) that must be turned to face the camera every frame.
+  // Standing pictures (the loophole portals) that are nudged towards the camera every frame.
   private billboards: THREE.Object3D[] = [];
   private enemyGroup = new THREE.Group();
   private gemGroup = new THREE.Group();
@@ -89,15 +92,11 @@ export class Maze3d implements OnDestroy {
     const { sprite, anim } = sheetSprite('sprites/hero-back.webp', 4, 80 / 140, 1, 11);
     this.heroSprite = sprite;
     this.heroAnim = anim;
-    // The hero is a flat picture tilted back by the camera; without this his head sinks into the wall behind him.
-    this.heroSprite.material.depthTest = false;
-    this.heroSprite.renderOrder = 10;
     this.scene.add(this.lamp, this.heroSprite, this.enemyGroup, this.gemGroup);
 
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(el);
     this.resize();
-
 
     this.rebuildMaze(this.maze());
     const g = this.game();
@@ -145,12 +144,12 @@ export class Maze3d implements OnDestroy {
       if (isNew) {
         if (view) this.removeEnemy(view);
         const { sprite, anim } = sheetSprite(`sprites/${kind}.webp`, 5, 76 / 108, 1, 5.5);
-        view = { kind, sprite, anim, target: new THREE.Vector3() };
+        view = { kind, sprite, anim, target: new THREE.Vector3(), pos: new THREE.Vector3() };
         this.enemies[i] = view;
         this.enemyGroup.add(sprite);
       }
       view.target.set(e.x + 0.5, 0, e.y + 0.5);
-      if (isNew) view.sprite.position.copy(view.target);
+      if (isNew) view.pos.copy(view.target);
     });
     while (this.enemies.length > game.enemies.length) {
       this.removeEnemy(this.enemies.pop()!);
@@ -206,20 +205,22 @@ export class Maze3d implements OnDestroy {
     setFrame(this.heroAnim, moving ? Math.floor(t * 11) % this.heroAnim.frames : 0);
     for (const e of this.enemies) {
       playSheet(e.anim, t);
-      if (e.sprite.position.distanceTo(e.target) > 1.6) e.sprite.position.copy(e.target);
-      else e.sprite.position.lerp(e.target, 1 - Math.exp(-dt * 10));
+      if (e.pos.distanceTo(e.target) > 1.6) e.pos.copy(e.target);
+      else e.pos.lerp(e.target, 1 - Math.exp(-dt * 10));
     }
     this.gemGroup.children.forEach((g, i) => (g.position.y = 0.12 + Math.sin(t * 3 + i) * 0.05));
 
-    this.heroSprite.position.set(this.heroPos.x, 0, this.heroPos.z);
     this.lamp.position.set(this.heroPos.x, 1.3, this.heroPos.z);
 
     const strategy = CAMERA_STRATEGIES.get(this.mode()) ?? CAMERA_STRATEGIES.get('third')!;
     this.heroSprite.visible = strategy.showHero;
     strategy.update(this.camera, this.heroPos, this.yaw);
 
-    // The loophole pictures are flat: turn each one towards the camera every frame,
-    // after the camera has been placed for this frame.
+    // Standing pictures lean back when the camera looks down at them, and their top would
+    // sink into the wall behind. Slide their feet towards the camera (display only), after
+    // the camera has been placed for this frame.
+    nudgeTowardCamera(this.heroSprite, this.heroPos, this.camera);
+    for (const e of this.enemies) nudgeTowardCamera(e.sprite, e.pos, this.camera);
     for (const b of this.billboards) faceCamera(b, this.camera);
 
     this.renderer?.render(this.scene, this.camera);
@@ -230,6 +231,7 @@ export class Maze3d implements OnDestroy {
     this.observer?.disconnect();
     if (this.mazeGroup) disposeObject(this.mazeGroup);
     this.renderer?.dispose();
+    this.renderer?.forceContextLoss(); // free the GPU context right away (browsers allow ~16)
     this.renderer?.domElement.remove();
   }
 }

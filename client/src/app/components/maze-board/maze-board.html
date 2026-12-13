@@ -2,7 +2,7 @@
   <div class="topbar">
     <div class="hud-slot">
       @if (maze()) {
-        <app-hud [gameId]="gameId()" />
+        <app-hud [gameId]="gameId()" [facing]="viewMode() === '3d' ? facingDir() : null" />
       }
     </div>
 
