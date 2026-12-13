@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.api.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.alexu.cse223.labyrinth.api.dto.HudDTO;
@@ -20,6 +21,8 @@ import com.alexu.cse223.labyrinth.adapter.HudDtoAdapter;
 import com.alexu.cse223.labyrinth.domain.creation.GameSession;
 import com.alexu.cse223.labyrinth.domain.creation.GameSessionBuilder;
 import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.repository.GameSaveStore;
+import com.alexu.cse223.labyrinth.repository.SavedGameSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +34,7 @@ import java.util.function.Supplier;
 @Service 
 public class GameFacade {
     private final GameRegistry registry;
+    private final GameSaveStore saveStore;
     private final HudDtoAdapter hudDtoAdapter = new HudDtoAdapter();
     private final ConcurrentHashMap<String, LockHolder> sessionLocks = new ConcurrentHashMap<>();
 
@@ -38,13 +42,24 @@ public class GameFacade {
         final ReentrantLock lock = new ReentrantLock();
         int refs = 0;
     }
-    
+
     /**
-     * Receives the registry as explicit dependencies.
-     * Session assembly itself is delegated to GameSessionBuilder.
+     * Convenience constructor for unit tests without disk persistence.
+     *
+     * @param registry the game registry.
      */
     public GameFacade(GameRegistry registry) {
+        this(registry, GameSaveStore.noop());
+    }
+
+    /**
+     * Receives the registry and save store as explicit dependencies.
+     * Session assembly itself is delegated to GameSessionBuilder.
+     */
+    @Autowired
+    public GameFacade(GameRegistry registry, GameSaveStore saveStore) {
         this.registry = registry;
+        this.saveStore = (saveStore != null) ? saveStore : GameSaveStore.noop();
     }
 
     /**
@@ -113,6 +128,7 @@ public class GameFacade {
                 .build();
 
         registry.saveGame(session);
+        saveStore.save(session);
         return toGameStateDTO(session, List.of());
     }
 
@@ -142,6 +158,7 @@ public class GameFacade {
         return withGameLock(gameId, () -> {
             GameSession session = registry.getGame(gameId);
             session.getTurnEngine().move(request.direction());
+            saveStore.save(session);
             List<String> events = session.getEventLogListener().drainEvents();
             return new MoveResponseDTO(
                     toGameStateDTO(session, events),
@@ -184,7 +201,43 @@ public class GameFacade {
                     .build();
 
             registry.saveGame(restartedSession);
+            saveStore.save(restartedSession);
             return toGameStateDTO(restartedSession, List.of());
+        });
+    }
+
+    /**
+     * Creates a new independent save-slot snapshot of {@code gameId} under a fresh
+     * game ID so newer manual saves never overwrite older saves of the same session,
+     * character, maze, or level.
+     *
+     * @param gameId ID of the active game to snapshot.
+     * @return the newly created saved-slot {@link GameStateDTO}.
+     */
+    public GameStateDTO saveGame(String gameId) {
+        return withGameLock(gameId, () -> {
+            GameSession source = registry.getGame(gameId);
+            SavedGameSnapshot base = SavedGameSnapshot.fromSession(source);
+            String saveSlotId = UUID.randomUUID().toString();
+            SavedGameSnapshot slotSnapshot = new SavedGameSnapshot(
+                    saveSlotId,
+                    base.playerName(),
+                    base.mazeId(),
+                    base.level(),
+                    base.status(),
+                    base.turn(),
+                    base.gemsCollected(),
+                    base.seed(),
+                    base.startedAt(),
+                    base.heroPosition(),
+                    base.heroLives(),
+                    base.enemyPositions(),
+                    base.gemPositions()
+            );
+            GameSession savedSession = GameSessionBuilder.fromSnapshot(slotSnapshot, source.getMaze());
+            registry.saveGame(savedSession);
+            saveStore.save(savedSession);
+            return toGameStateDTO(savedSession, List.of());
         });
     }
 
@@ -197,6 +250,7 @@ public class GameFacade {
     public void deleteGame(String gameId) {
         withGameLock(gameId, () -> {
             registry.removeGame(gameId);
+            saveStore.delete(gameId);
             return null;
         });
     }

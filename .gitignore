@@ -13,3 +13,6 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Runtime saved game snapshots
+saves/

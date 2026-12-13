@@ -1,4 +1,5 @@
 import { Component, computed, HostBinding, inject, OnInit, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { GameApiService } from '../../services/game-api.service';
 import { GameStoreService } from '../../services/game-store.service';
@@ -23,9 +24,12 @@ export class StartGameForm implements OnInit {
   // lists loaded from the server
   mazes = signal<MazeInfoDto[]>([]);
   levels = signal<Level[]>([]);
+  readonly savedGames = toSignal(this.store.savedGames$, { initialValue: [] });
+  showSaved = signal(false);
 
   // form values
   playerName = signal('');
+  nameFocused = signal(false);
   mazeId = signal('');
   level = signal('');
   seed = signal<number | null>(null);
@@ -88,6 +92,22 @@ export class StartGameForm implements OnInit {
       },
       error: (error: ApiError) => this.errorMessage.set(error.message),
     });
+
+    this.store.refreshSavedGames('PLAYING');
+  }
+
+  openSavedGames(): void {
+    this.store.refreshSavedGames('PLAYING');
+    this.showSaved.set(true);
+  }
+
+  resumeSavedGame(gameId: string): void {
+    this.showSaved.set(false);
+    this.store.loadGame(gameId);
+  }
+
+  deleteSavedGame(gameId: string): void {
+    this.store.deleteSavedGame(gameId);
   }
 
   /**

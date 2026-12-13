@@ -136,6 +136,17 @@ public class GameController {
     }
 
     /**
+     * Explicitly persists a saved game snapshot to disk.
+     *
+     * @param gameId ID of the game to save
+     * @return the current game state
+     */
+    @PostMapping("/games/{id}/save")
+    public GameStateDTO saveGame(@PathVariable("id") String gameId) {
+        return facade.saveGame(gameId);
+    }
+
+    /**
      * Deletes a saved game and returns no response body.
      *
      * @param gameId ID from the request path

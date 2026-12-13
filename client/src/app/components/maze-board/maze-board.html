@@ -16,6 +16,9 @@
         </button>
       }
 
+      <button type="button" class="g-btn green" (click)="saveGame()">
+        {{ savedNotice() ? 'Saved!' : 'Save' }}
+      </button>
       <button type="button" class="g-icon-btn" title="Restart" aria-label="Restart" (click)="ask('restart')">
         <img src="/assets/ui/icons/restart.webp" alt="" />
       </button>
